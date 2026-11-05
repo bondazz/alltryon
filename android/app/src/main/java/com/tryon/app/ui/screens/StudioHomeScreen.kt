@@ -408,6 +408,90 @@ fun StudioHomeScreen(
             }
         }
 
+        // 4.5 alltryon Lens: "Shopping Mode" Trigger Card
+        val context = androidx.compose.ui.platform.LocalContext.current
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable {
+                    (context as? com.tryon.app.MainActivity)?.startShoppingMode()
+                },
+            shape = RoundedCornerShape(18.dp),
+            color = Color(0xFFEBEAE5).copy(alpha = 0.85f),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x22171B1A))
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(CircleShape)
+                            .background(Color(0xFF1F2926)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.alltryon_logo),
+                            contentDescription = "alltryon Lens",
+                            tint = Color.Unspecified,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(
+                                text = "alltryon Lens",
+                                fontSize = 14.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF171B1A),
+                                fontFamily = FontFamily.SansSerif
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .background(Color(0xFFD7F17A))
+                                    .padding(horizontal = 6.dp, vertical = 1.5.dp)
+                            ) {
+                                Text(
+                                    text = "SHOPPING MODE",
+                                    fontSize = 9.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Color(0xFF171B1A),
+                                    letterSpacing = 0.5.sp
+                                )
+                            }
+                        }
+                        Text(
+                            text = "Trendyol, Zara və Instagram-da üzən düymə ilə sına",
+                            fontSize = 11.5.sp,
+                            color = Color(0xFF6B726D),
+                            fontFamily = FontFamily.SansSerif
+                        )
+                    }
+                }
+
+                Icon(
+                    imageVector = Icons.Outlined.ChevronRight,
+                    contentDescription = "Enable",
+                    tint = Color(0xFF171B1A),
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+
         // 5. "Made for you" Section Header (22pt Bold Manrope)
         Row(
             modifier = Modifier
