@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">alltryon</string>
+    <string name="tagline">Personal AI Fitting Atelier</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_explore">Explore</string>
+    <string name="nav_studio">Try-On</string>
+    <string name="nav_wardrobe">Wardrobe</string>
+    <string name="nav_profile">Profile</string>
+    <string name="cta_try_something_on">Try Something On</string>
+    <string name="cta_generate_try_on">Generate Try-On</string>
+    <string name="cta_skip">Skip</string>
+    <string name="cta_continue_guest">Continue as Guest</string>
+    <string name="cta_save_wardrobe">Save to Wardrobe</string>
+    <string name="cta_share">Share Look</string>
+    <string name="cta_try_another">Try Another Garment</string>
+    <string name="onboarding_step1_title">Add Your Photo</string>
+    <string name="onboarding_step1_desc">Capture or upload a natural portrait in clear lighting with full-body or upper-body framing.</string>
+    <string name="onboarding_step2_title">Select Clothing</string>
+    <string name="onboarding_step2_desc">Browse curated luxury garments or upload any clothing piece from your gallery.</string>
+    <string name="onboarding_step3_title">See Yourself Wearing It</string>
+    <string name="onboarding_step3_desc">Inspect realistic drape, silhouette, and proportions with the Atelier Split-Curtain.</string>
+    <string name="disclaimer_visual_preview">Visual styling preview only — actual physical fit depends on garment measurements.</string>
+</resources>

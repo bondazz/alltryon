@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">alltryon</string>
+    <string name="tagline">Fərdi Süni İntellekt Geyim Atelyesi</string>
+    <string name="nav_home">Ana Səhifə</string>
+    <string name="nav_explore">Kəşf Et</string>
+    <string name="nav_studio">Geyinib Bax</string>
+    <string name="nav_wardrobe">Qarderob</string>
+    <string name="nav_profile">Profil</string>
+    <string name="cta_try_something_on">Geyim Sınaqdan Keçir</string>
+    <string name="cta_generate_try_on">Görünüşü Yarat</string>
+    <string name="cta_skip">Keç</string>
+    <string name="cta_continue_guest">Qonaq Kimi Davam Et</string>
+    <string name="cta_save_wardrobe">Qarderoba Saxla</string>
+    <string name="cta_share">Görünüşü Paylaş</string>
+    <string name="cta_try_another">Başqa Geyim Yoxla</string>
+    <string name="onboarding_step1_title">Şəklinizi Əlavə Edin</string>
+    <string name="onboarding_step1_desc">Aydın işıqlandırmada tam boy və ya üst bədən çərçivəsində təbii şəklinizi çəkin və ya yükləyin.</string>
+    <string name="onboarding_step2_title">Geyim Seçin</string>
+    <string name="onboarding_step2_desc">Seçilmiş lüks kolleksiyaya baxın və ya qalereyanızdan istənilən geyimi yükləyin.</string>
+    <string name="onboarding_step3_title">Özünüzü Geyimdə Görün</string>
+    <string name="onboarding_step3_desc">Atelye Pərdəsi ilə parçanın duruşunu, siluetini və nisbətlərini dəqiqliklə müqayisə edin.</string>
+    <string name="disclaimer_visual_preview">Yalnız vizual stil önizləməsidir — faktiki ölçü geyimin fiziki parametrlərindən asılıdır.</string>
+</resources>

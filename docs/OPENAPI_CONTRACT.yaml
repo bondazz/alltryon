@@ -1,0 +1,145 @@
+openapi: 3.1.0
+info:
+  title: TRYON — Native AI Virtual Try-On API Contract
+  version: 1.0.0
+  description: >
+    Shared REST API specification consumed by the native iOS (Swift/SwiftUI)
+    and native Android (Kotlin/Jetpack Compose) TRYON applications.
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Local Development & Verification Server
+paths:
+  /health:
+    get:
+      summary: Server & AI Inference Provider Health Status
+      responses:
+        "200":
+          description: Health and AI provider readiness
+  /auth/guest:
+    post:
+      summary: Start a frictionless guest session without registration barriers
+      responses:
+        "200":
+          description: Guest session token and profile
+  /auth/login:
+    post:
+      summary: Authenticate via Apple, Google, or Email
+      responses:
+        "200":
+          description: Authenticated session token and user profile
+  /auth/account:
+    delete:
+      summary: Permanently delete user account, photos, and try-on data
+      responses:
+        "200":
+          description: Account and all associated personal data deleted
+  /catalog/garments:
+    get:
+      summary: Browse and search curated editorial garments
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum: [all, tops, shirts, jackets, dresses, pants, skirts, outfits]
+        - name: query
+          in: query
+          schema:
+            type: string
+        - name: lang
+          in: query
+          schema:
+            type: string
+            enum: [az, en, tr, ru]
+      responses:
+        "200":
+          description: List of localized garments
+  /catalog/garments/upload:
+    post:
+      summary: Upload a custom garment image from the user's gallery
+      responses:
+        "201":
+          description: Custom garment validated and stored
+  /photos/upload:
+    post:
+      summary: Upload a personal photo with EXIF privacy stripping and framing validation
+      responses:
+        "201":
+          description: Validated personal photo metadata and framing/lighting scores
+  /photos:
+    get:
+      summary: List user's uploaded personal reference photos
+      responses:
+        "200":
+          description: List of personal photos
+  /photos/{photo_id}:
+    delete:
+      summary: Delete a personal photo
+      parameters:
+        - name: photo_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Photo permanently deleted
+  /tryon/jobs:
+    post:
+      summary: Submit an asynchronous AI Virtual Try-On job
+      responses:
+        "202":
+          description: Job accepted and queued for multi-stage AI processing
+  /tryon/jobs/{job_id}:
+    get:
+      summary: Poll real-time stage progress and retrieve completed Try-On result
+      parameters:
+        - name: job_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Current job status, pipeline stage, quality metrics, and output URL
+  /tryon/jobs/{job_id}/cancel:
+    post:
+      summary: Cancel an in-progress AI Virtual Try-On job
+      responses:
+        "200":
+          description: Job cancelled
+  /tryon/jobs/{job_id}/retry:
+    post:
+      summary: Retry a failed or cancelled AI Virtual Try-On job
+      responses:
+        "202":
+          description: Job re-queued
+  /wardrobe:
+    get:
+      summary: Retrieve saved try-on results, favorite garments, and outfits
+      responses:
+        "200":
+          description: User wardrobe collection
+    post:
+      summary: Save a try-on result or garment to the user's wardrobe
+      responses:
+        "201":
+          description: Wardrobe item saved
+  /wardrobe/{item_id}:
+    delete:
+      summary: Remove an item from the user's wardrobe
+      responses:
+        "200":
+          description: Wardrobe item removed
+  /profile/preferences:
+    get:
+      summary: Retrieve user localization, appearance, and privacy preferences
+      responses:
+        "200":
+          description: User preferences
+    put:
+      summary: Update localization, appearance, or privacy consent settings
+      responses:
+        "200":
+          description: Updated user preferences
+

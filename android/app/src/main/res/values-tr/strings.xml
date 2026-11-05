@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">alltryon</string>
+    <string name="tagline">Kişisel Yapay Zeka Prova Atölyesi</string>
+    <string name="nav_home">Ana Sayfa</string>
+    <string name="nav_explore">Keşfet</string>
+    <string name="nav_studio">Prova</string>
+    <string name="nav_wardrobe">Gardırop</string>
+    <string name="nav_profile">Profil</string>
+    <string name="cta_try_something_on">Bir Kıyafet Dene</string>
+    <string name="cta_generate_try_on">Görünümü Oluştur</string>
+    <string name="cta_skip">Geç</string>
+    <string name="cta_continue_guest">Misafir Olarak Devam Et</string>
+    <string name="cta_save_wardrobe">Gardıroba Kaydet</string>
+    <string name="cta_share">Görünümü Paylaş</string>
+    <string name="cta_try_another">Başka Kıyafet Dene</string>
+    <string name="onboarding_step1_title">Fotoğrafınızı Ekleyin</string>
+    <string name="onboarding_step1_desc">Doğal ışıkta tam boy veya üst beden çerçevesinde net bir fotoğraf çekin ya da yükleyin.</string>
+    <string name="onboarding_step2_title">Kıyafet Seçin</string>
+    <string name="onboarding_step2_desc">Seçkin lüks parçaları inceleyin veya galerinizden istediğiniz kıyafeti yükleyin.</string>
+    <string name="onboarding_step3_title">Üzerinizde Görün</string>
+    <string name="onboarding_step3_desc">Atölye Perdesi ile kumaş dökümünü, silüeti ve oranları incelikle karşılaştırın.</string>
+    <string name="disclaimer_visual_preview">Yalnızca görsel stil önizlemesidir — gerçek uyum kıyafetin fiziksel ölçülerine bağlıdır.</string>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">alltryon</string>
+    <string name="tagline">Персональное ИИ-ателье примерки</string>
+    <string name="nav_home">Главная</string>
+    <string name="nav_explore">Каталог</string>
+    <string name="nav_studio">Примерка</string>
+    <string name="nav_wardrobe">Гардероб</string>
+    <string name="nav_profile">Профиль</string>
+    <string name="cta_try_something_on">Примерить образ</string>
+    <string name="cta_generate_try_on">Создать образ</string>
+    <string name="cta_skip">Пропустить</string>
+    <string name="cta_continue_guest">Продолжить как гость</string>
+    <string name="cta_save_wardrobe">Сохранить в гардероб</string>
+    <string name="cta_share">Поделиться образом</string>
+    <string name="cta_try_another">Примерить другую вещь</string>
+    <string name="onboarding_step1_title">Добавьте ваше фото</string>
+    <string name="onboarding_step1_desc">Сделайте или загрузите четкое фото при хорошем освещении в полный рост или по пояс.</string>
+    <string name="onboarding_step2_title">Выберите одежду</string>
+    <string name="onboarding_step2_desc">Исследуйте курируемую коллекцию или загрузите любую вещь из вашей галереи.</string>
+    <string name="onboarding_step3_title">Оцените образ на себе</string>
+    <string name="onboarding_step3_desc">Сравните драпировку, силуэт и пропорции с помощью шторки ателье.</string>
+    <string name="disclaimer_visual_preview">Только визуальное превью — реальная посадка зависит от физических параметров изделия.</string>
+</resources>

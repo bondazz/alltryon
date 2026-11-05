@@ -1,0 +1,55 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Node / Web
+web/node_modules/
+node_modules/
+web/.next/
+web/out/
+web/build/
+web/.vercel/
+*.tsbuildinfo
+web/next-env.d.ts
+
+# Python / Backend
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+ENV/
+env/
+.pytest_cache/
+*.egg-info/
+dist/
+*.sqlite3
+*.db
+backend/data/*.sqlite3
+
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+*.aab
+
+# iOS
+*.xcodeproj/*xcuserdata*
+*.xcworkspace/*xcuserdata*
+DerivedData/
+.build/
+Pods/
+
+# Environment variables
+.env
+.env*.local
+*.pem
+
