@@ -21,7 +21,7 @@ object CloudflareR2Config {
     const val BUCKET_NAME = "alltryon"
     val ACCESS_KEY_ID = System.getenv("R2_ACCESS_KEY_ID") ?: ""
     val SECRET_ACCESS_KEY = System.getenv("R2_SECRET_ACCESS_KEY") ?: ""
-    const val S3_HOST = "$ACCOUNT_ID.r2.cloudflarestorage.com"
+    val S3_HOST = "$ACCOUNT_ID.r2.cloudflarestorage.com"
     const val PUBLIC_BASE_URL = "https://pub-b6436a97558e4936bfa0172221653cf7.r2.dev"
     const val REGION = "auto"
     const val SERVICE = "s3"
