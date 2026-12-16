@@ -33,6 +33,7 @@ jobs:
       - name: Build iOS Release (Unsigned)
         working-directory: ios
         run: |
+          set -o pipefail
           xcodebuild \
             -project TRYON.xcodeproj \
             -scheme TRYON \
@@ -42,7 +43,11 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
-            clean build
+            clean build 2>&1 | tee build.log || {
+              echo "========== SWIFT / XCODE ERRORS =========="
+              grep -n "error:" build.log || true
+              exit 65
+            }
 
       - name: Package Unsigned IPA (for AltStore / Sideloadly / Test)
         working-directory: ios

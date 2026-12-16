@@ -18,9 +18,17 @@ public struct GarmentSelectionView: View {
         self.viewModel = viewModel
     }
 
-    private var groupedByDate: [(String, [GarmentItem])] {
+    private struct DateGroup: Identifiable {
+        let id: String
+        let label: String
+        let items: [GarmentItem]
+    }
+
+    private var groupedByDate: [DateGroup] {
         let grouped = Dictionary(grouping: viewModel.garments) { formatAzerbaijaniDate($0.createdAt) }
-        return grouped.sorted { ($0.value.first?.createdAt ?? .distantPast) > ($1.value.first?.createdAt ?? .distantPast) }
+        return grouped
+            .sorted { ($0.value.first?.createdAt ?? .distantPast) > ($1.value.first?.createdAt ?? .distantPast) }
+            .map { DateGroup(id: $0.key, label: $0.key, items: $0.value) }
     }
 
     public var body: some View {
@@ -80,11 +88,11 @@ public struct GarmentSelectionView: View {
                             .padding(.horizontal, 16)
                     }
                 } else {
-                    ForEach(groupedByDate, id: \.0) { dateLabel, items in
+                    ForEach(groupedByDate) { group in
                         VStack(alignment: .leading, spacing: 10) {
                             // Date Pill
                             LiquidGlassSurface(cornerRadius: 16, darkTinted: false, shadowRadius: 4) {
-                                Text(dateLabel)
+                                Text(group.label)
                                     .font(.system(size: 13, weight: .semibold))
                                     .foregroundStyle(.white)
                                     .padding(.horizontal, 14)
@@ -94,7 +102,7 @@ public struct GarmentSelectionView: View {
                             // 2-Column Grid
                             let cols = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
                             LazyVGrid(columns: cols, spacing: 14) {
-                                ForEach(items) { garment in
+                                ForEach(group.items) { garment in
                                     let isSelected = viewModel.selectedGarment?.id == garment.id
                                     VStack(spacing: 8) {
                                         // Image Card

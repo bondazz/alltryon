@@ -105,7 +105,7 @@ public struct ProfileSettingsView: View {
 
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 10) {
-                        ForEach(1...12, id: \.self) { idx in
+                        ForEach(1..<13, id: \.self) { idx in
                             avatarPresetItem(idx: idx)
                         }
                     }
@@ -209,7 +209,7 @@ public struct ProfileSettingsView: View {
     }
 
     private var appearanceRow: some View {
-        let options: [(AppearancePreference, String)] = [
+        let options: [(pref: AppearancePreference, label: String)] = [
             (.system, "Sistem"),
             (.light, "İşıqlı"),
             (.dark, "Qaranlıq")
@@ -219,9 +219,9 @@ public struct ProfileSettingsView: View {
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(LiquidGlassPalette.obsidianInk)
             HStack(spacing: 8) {
-                ForEach(options, id: \.0) { pref, label in
-                    glassChip(title: label, selected: viewModel.appearancePreference == pref) {
-                        viewModel.appearancePreference = pref
+                ForEach(options, id: \.pref) { option in
+                    glassChip(title: option.label, selected: viewModel.appearancePreference == option.pref) {
+                        viewModel.appearancePreference = option.pref
                     }
                 }
             }

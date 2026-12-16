@@ -221,7 +221,7 @@ public struct StudioHomeView: View {
 
                         let avatarCols = Array(repeating: GridItem(.fixed(48), spacing: 10), count: 4)
                         LazyVGrid(columns: avatarCols, spacing: 10) {
-                            ForEach(1...12, id: \.self) { idx in
+                            ForEach(1..<13, id: \.self) { idx in
                                 let selected = viewModel.avatarPresetIndex == idx
                                 Button {
                                     viewModel.selectAvatarPreset(idx)
