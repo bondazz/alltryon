@@ -1,5 +1,8 @@
 import SwiftUI
 import AVKit
+#if canImport(UIKit)
+import UIKit
+#endif
 
 /// Screen 01: Silent 120fps Cold-Start Splash Screen (`Alltryon-Atelier-120fps.mp4`, 4.90s).
 /// Plays ONCE per fresh process launch; never replays when returning from background.

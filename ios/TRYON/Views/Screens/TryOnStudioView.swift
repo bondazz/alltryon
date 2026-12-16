@@ -1,5 +1,8 @@
 import SwiftUI
 import PhotosUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 /// Screen 06: Virtual Try-On Studio — 100% Parity with Android:
 /// - Top horizontal slots: Model + Garment 1 + Garment 2 + Garment 3 (+ Əlavə et)

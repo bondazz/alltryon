@@ -1,5 +1,8 @@
 import SwiftUI
 import PhotosUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 /// Screen 05: Explore / Geyim Seçimi — 100% Parity with Android:
 /// - NO search bar, NO category filters
