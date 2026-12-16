@@ -47,6 +47,8 @@ import com.tryon.app.ui.components.AtelierPortraitAndGarmentCanvas
 import com.tryon.app.ui.components.AtelierPrimaryButton
 import com.tryon.app.ui.components.AtelierSecondaryButton
 import com.tryon.app.ui.components.LanguagePillSelector
+import com.tryon.app.ui.components.LiquidGlassAmbientBackdrop
+import com.tryon.app.ui.components.LiquidGlassSurface
 import android.graphics.Matrix
 import android.graphics.SurfaceTexture
 import android.media.MediaPlayer
@@ -80,9 +82,9 @@ fun LaunchScreen(
         }
     }
 
-    // Safety timeout: transition after 5.2 seconds (video length is 5.17s)
+    // Safety timeout: transition after 5.15 seconds (Alltryon-Atelier-120fps.mp4 is 4.90s)
     LaunchedEffect(Unit) {
-        delay(5200L)
+        delay(5150L)
         finishSplash()
     }
 
@@ -229,16 +231,18 @@ fun OnboardingScreen(
         Triple(strings.onboardingStep3Title, strings.onboardingStep3Body, Icons.Outlined.AutoAwesome)
     )
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(colors.primaryCanvas)
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = adaptive.horizontalPadding, vertical = adaptive.verticalSpacing),
-        verticalArrangement = Arrangement.SpaceBetween
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        LiquidGlassAmbientBackdrop(modifier = Modifier.fillMaxSize())
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Transparent)
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = adaptive.horizontalPadding, vertical = adaptive.verticalSpacing),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
         // Top Header: Brand Monogram + Live Language Pill + Skip CTA
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -295,29 +299,33 @@ fun OnboardingScreen(
                         modifier = Modifier.fillMaxSize()
                     )
 
-                    // Step badge overlay in top-left safe corner
-                    Row(
+                    // Step badge overlay in top-left safe corner (Liquid Glass)
+                    LiquidGlassSurface(
                         modifier = Modifier
                             .align(Alignment.TopStart)
-                            .padding(10.dp)
-                            .clip(CircleShape)
-                            .background(colors.elevatedSurface.copy(alpha = 0.90f))
-                            .border(1.dp, colors.hairlineBorder, CircleShape)
-                            .padding(horizontal = 10.dp, vertical = 5.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            .padding(10.dp),
+                        shape = CircleShape,
+                        cornerRadiusForMeniscus = 14.dp,
+                        elevation = 4.dp,
+                        darkTinted = true
                     ) {
-                        Icon(
-                            imageVector = steps[currentStep].third,
-                            contentDescription = null,
-                            tint = colors.primaryText,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Text(
-                            text = "${currentStep + 1} / 3",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = colors.primaryText
-                        )
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                imageVector = steps[currentStep].third,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Text(
+                                text = "${currentStep + 1} / 3",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color.White
+                            )
+                        }
                     }
                 }
 
@@ -384,6 +392,7 @@ fun OnboardingScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
             }
+        }
         }
     }
 }

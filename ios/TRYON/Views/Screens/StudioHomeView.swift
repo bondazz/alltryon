@@ -1,323 +1,294 @@
 import SwiftUI
 
-/// Screen 03 — Home / Studio Entry (`StudioHomeView`):
-/// Features a subtle personalized editorial greeting, one unmistakable dominant `"Try Something On"` hero CTA,
-/// visual shortcut to resume the active session, curated editorial pieces, and quick photo/catalog entry actions.
+/// Screen 03: Editorial Home Screen — 100% Parity with Android iPhone 18 Pro Burgundy Liquid Glass:
+/// - Div-free white official logo top-left
+/// - Liquid Glass Notification Bell + Avatar capsule top-right (long-press avatar opens slow-mo 12-avatar dropdown!)
+/// - Continuous blurred-edge 120fps marquee behind hero
+/// - Left pure-white editorial typography ("YOUR DIGITAL FITTING ROOM", "Looks better / on you.")
+/// - Right-aligned Before/After influencer with interactive horizontal drag slider starting at far-right (0.90)
+/// - Sculpted ticket-notch LiquidGlassTryOnBar overlapping slightly over the influencer's shoe
+/// - Centered "Partners" section with 3x2 official partner brand logos in Liquid Glass cards
 public struct StudioHomeView: View {
-    @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.adaptiveLayout) private var layout
-
     @Bindable public var viewModel: TryOnViewModel
-    public let l10n: LocalizationManager
 
-    public init(viewModel: TryOnViewModel, l10n: LocalizationManager) {
+    @State private var splitRatio: CGFloat = 0.90
+    @State private var showAvatarDropdown: Bool = false
+    @State private var marqueeOffset: CGFloat = 0
+
+    public init(viewModel: TryOnViewModel) {
         self.viewModel = viewModel
-        self.l10n = l10n
-    }
-
-    private var timeGreetingKey: L10nKey {
-        let hour = Calendar.current.component(.hour, from: .now)
-        if hour < 12 {
-            return .homeGreetingMorning
-        } else if hour < 18 {
-            return .homeGreetingAfternoon
-        } else {
-            return .homeGreetingEvening
-        }
     }
 
     public var body: some View {
-        let palette = TryOnTheme.palette(for: colorScheme)
+        ZStack(alignment: .topTrailing) {
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 0) {
+                    // 1. Top Header: Div-free White Logo + Liquid Glass Bell & Avatar Capsule
+                    HStack {
+                        Image("alltryon_logo_white")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(height: 36)
 
-        ScrollView(.vertical, showsIndicators: false) {
-            VStack(alignment: .leading, spacing: layout.sectionSpacing) {
-                // Editorial Top Bar
-                HStack(alignment: .center, spacing: 12) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(l10n.t(timeGreetingKey).uppercased())
-                            .font(TryOnTheme.monoFont(size: 11, scale: layout.fontScale))
-                            .tracking(1.6)
-                            .foregroundStyle(palette.secondaryText)
+                        Spacer()
 
-                        Text(l10n.t(.appTitle))
-                            .font(TryOnTheme.displayFont(size: 28, scale: layout.fontScale, weight: .regular))
-                            .tracking(4)
-                            .foregroundStyle(palette.primaryText)
+                        LiquidGlassSurface(cornerRadius: 24, darkTinted: false, shadowRadius: 8) {
+                            HStack(spacing: 8) {
+                                Button {
+                                    viewModel.showNotificationScreen = true
+                                } label: {
+                                    ZStack(alignment: .topTrailing) {
+                                        Image(systemName: "bell")
+                                            .font(.system(size: 16, weight: .medium))
+                                            .foregroundStyle(.white)
+                                            .frame(width: 32, height: 32)
+                                        if viewModel.unreadNotificationsCount > 0 {
+                                            Circle()
+                                                .fill(Color(red: 1.0, green: 0.72, blue: 0.80))
+                                                .frame(width: 7, height: 7)
+                                                .offset(x: -4, y: 4)
+                                        }
+                                    }
+                                }
+                                .buttonStyle(.plain)
+
+                                Image(AvatarPresets.imageName(for: viewModel.avatarPresetIndex))
+                                    .resizable()
+                                    .scaledToFill()
+                                    .frame(width: 34, height: 34)
+                                    .clipShape(Circle())
+                                    .overlay(Circle().strokeBorder(LiquidGlassPalette.burgundyRimBright.opacity(0.85), lineWidth: 1.2))
+                                    .onTapGesture {
+                                        viewModel.activeTab = .profile
+                                    }
+                                    .onLongPressGesture(minimumDuration: 0.35) {
+                                        withAnimation(.easeInOut(duration: 0.45)) {
+                                            showAvatarDropdown.toggle()
+                                        }
+                                    }
+                            }
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 4)
+                        }
                     }
+                    .padding(.horizontal, 18)
+                    .padding(.top, 8)
 
-                    Spacer(minLength: 8)
+                    // 2. Hero Showcase: Blurred Marquee Behind + Left White Typography + Right Before/After Slider
+                    ZStack(alignment: .bottom) {
+                        // Continuous 120fps blurred-edge marquee behind hero
+                        HeroMarqueeRibbon()
+                            .offset(y: -155)
+                            .allowsHitTesting(false)
 
-                    // Quick Language Switcher Pill
-                    Menu {
-                        ForEach(AppLanguage.allCases) { lang in
-                            Button {
-                                l10n.currentLanguage = lang
-                            } label: {
-                                Label(
-                                    "\(lang.shortCode) — \(lang.displayName)",
-                                    systemImage: l10n.currentLanguage == lang ? "checkmark" : "globe"
+                        GeometryReader { geo in
+                            let w = geo.size.width
+                            let h = geo.size.height
+
+                            ZStack(alignment: .topLeading) {
+                                // Right-aligned Influencer Before/After with horizontal drag slider
+                                ZStack {
+                                    // After (Try-On) Layer
+                                    Image("slide_after")
+                                        .resizable()
+                                        .scaledToFit()
+                                        .frame(width: w * 0.78, height: h, alignment: .bottomTrailing)
+
+                                    // Before (Original) Layer clipped by splitRatio
+                                    Image("slide_before")
+                                        .resizable()
+                                        .scaledToFit()
+                                        .frame(width: w * 0.78, height: h, alignment: .bottomTrailing)
+                                        .mask(alignment: .leading) {
+                                            Rectangle()
+                                                .frame(width: (w * 0.78) * splitRatio)
+                                        }
+
+                                    // Subtle Vertical Handle Line & Pill
+                                    let lineX = (w * 0.78) * splitRatio
+                                    ZStack {
+                                        Rectangle()
+                                            .fill(Color.white.opacity(0.75))
+                                            .frame(width: 1.5, height: h * 0.65)
+                                        Circle()
+                                            .fill(LiquidGlassPalette.burgundyPrimary.opacity(0.88))
+                                            .frame(width: 28, height: 28)
+                                            .overlay(
+                                                Circle().strokeBorder(LiquidGlassPalette.burgundyRimBright, lineWidth: 1.2)
+                                            )
+                                            .overlay(
+                                                Image(systemName: "chevron.left.chevron.right")
+                                                    .font(.system(size: 10, weight: .bold))
+                                                    .foregroundStyle(.white)
+                                            )
+                                    }
+                                    .position(x: lineX, y: h * 0.56)
+                                }
+                                .frame(width: w * 0.78, height: h, alignment: .bottomTrailing)
+                                .frame(maxWidth: .infinity, alignment: .trailing)
+                                .contentShape(Rectangle())
+                                .gesture(
+                                    DragGesture(minimumDistance: 2)
+                                        .onChanged { value in
+                                            let relX = value.location.x - (w * 0.22)
+                                            let ratio = relX / (w * 0.78)
+                                            splitRatio = min(max(ratio, 0.08), 0.94)
+                                        }
                                 )
+
+                                // Left Editorial White Typography (shifted down neatly from logo)
+                                VStack(alignment: .leading, spacing: 6) {
+                                    Text("YOUR DIGITAL FITTING ROOM")
+                                        .font(.system(size: 10.5, weight: .semibold))
+                                        .foregroundStyle(Color.white.opacity(0.88))
+                                        .tracking(1.6)
+
+                                    VStack(alignment: .leading, spacing: -4) {
+                                        Text("Looks better")
+                                            .font(.system(size: 31, weight: .bold))
+                                            .foregroundStyle(.white)
+                                            .tracking(-0.8)
+                                        Text("on you.")
+                                            .font(.system(size: 33, weight: .light, design: .serif))
+                                            .italic()
+                                            .foregroundStyle(.white)
+                                    }
+                                }
+                                .padding(.leading, 20)
+                                .padding(.top, 52)
+                                .allowsHitTesting(false)
                             }
                         }
-                    } label: {
-                        HStack(spacing: 5) {
-                            Image(systemName: "globe")
-                                .font(.system(size: 12))
-                            Text(l10n.currentLanguage.shortCode)
-                                .font(TryOnTheme.monoFont(size: 11, scale: layout.fontScale))
-                        }
-                        .foregroundStyle(palette.primaryText)
-                        .padding(.horizontal, 11)
-                        .padding(.vertical, 7)
-                        .background(Capsule().fill(palette.elevatedSurface))
-                        .overlay(Capsule().strokeBorder(palette.hairlineBorder, lineWidth: 1))
-                    }
-                }
-                .padding(.top, 8)
+                        .frame(height: 390)
 
-                // Dominant Hero CTA Card ("Try Something On")
-                Button {
-                    viewModel.activeTab = .studio
-                } label: {
-                    VStack(alignment: .leading, spacing: 16) {
-                        HStack(alignment: .top) {
-                            VStack(alignment: .leading, spacing: 6) {
-                                Text("ATELIER FITTING STUDIO")
-                                    .font(TryOnTheme.monoFont(size: 10, scale: layout.fontScale))
-                                    .tracking(1.6)
-                                    .foregroundStyle(palette.primaryCTAText.opacity(0.75))
-
-                                Text(l10n.t(.homeEditorialHeadline))
-                                    .font(TryOnTheme.displayFont(size: 23, scale: layout.fontScale, weight: .regular))
-                                    .foregroundStyle(palette.primaryCTAText)
-                                    .multilineTextAlignment(.leading)
-                                    .editorialResponsiveText(lines: 3)
-                            }
-                            Spacer(minLength: 8)
-                            Image(systemName: "sparkles")
-                                .font(.system(size: 22, weight: .light))
-                                .foregroundStyle(palette.primaryCTAText)
-                                .padding(12)
-                                .background(Circle().fill(Color.white.opacity(0.12)))
-                        }
-
-                        Text(l10n.t(.homeHeroCTASubtitle))
-                            .font(TryOnTheme.bodyFont(size: 13, scale: layout.fontScale))
-                            .foregroundStyle(palette.primaryCTAText.opacity(0.84))
-                            .multilineTextAlignment(.leading)
-                            .editorialResponsiveText(lines: 2)
-
-                        HStack(spacing: 10) {
-                            Text(l10n.t(.homeHeroCTATitle))
-                                .font(TryOnTheme.bodyFont(size: 14, scale: layout.fontScale, weight: .semibold))
-                                .foregroundStyle(palette.primaryCTA)
-                                .editorialResponsiveText(lines: 1)
-                            Image(systemName: "arrow.up.right")
-                                .font(.system(size: 13, weight: .semibold))
-                                .foregroundStyle(palette.primaryCTA)
+                        // Sculpted LiquidGlassTryOnBar overlapping slightly in front of shoe!
+                        LiquidGlassTryOnBar {
+                            viewModel.activeTab = .studio
                         }
                         .padding(.horizontal, 18)
-                        .padding(.vertical, 12)
-                        .background(
-                            Capsule().fill(palette.primaryCTAText)
-                        )
+                        .offset(y: 12)
                     }
-                    .padding(layout.tier == .compact ? 18 : 22)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(
-                        RoundedRectangle(cornerRadius: TryOnTheme.canvasRadius, style: .continuous)
-                            .fill(palette.primaryCTA)
-                    )
-                }
-                .buttonStyle(.plain)
+                    .padding(.bottom, 26)
 
-                // Quick Two-Tile Action Row (Select Portrait / Browse Catalog)
-                HStack(spacing: layout.gridSpacing) {
-                    Button {
-                        viewModel.showPhotoSetupSheet = true
-                    } label: {
-                        HStack(spacing: 10) {
-                            Image(systemName: "camera.viewfinder")
-                                .font(.system(size: 18, weight: .regular))
-                                .foregroundStyle(palette.primaryText)
-                                .frame(width: 36, height: 36)
-                                .background(Circle().fill(palette.secondaryCanvas))
+                    // 3. Centered Partners Section (3x2 Official Logos inside Liquid Glass Tiles)
+                    VStack(spacing: 14) {
+                        Text("Partners")
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(LiquidGlassPalette.burgundyPrimary)
+                            .tracking(0.3)
+                            .frame(maxWidth: .infinity, alignment: .center)
 
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(l10n.t(.homeQuickUploadPhoto))
-                                    .font(TryOnTheme.bodyFont(size: 13, scale: layout.fontScale, weight: .semibold))
-                                    .foregroundStyle(palette.primaryText)
-                                    .editorialResponsiveText(lines: 1)
-                                Text(viewModel.selectedPortrait.title)
-                                    .font(TryOnTheme.monoFont(size: 10, scale: layout.fontScale))
-                                    .foregroundStyle(palette.secondaryText)
-                                    .lineLimit(1)
+                        let columns = [
+                            GridItem(.flexible(), spacing: 10),
+                            GridItem(.flexible(), spacing: 10),
+                            GridItem(.flexible(), spacing: 10)
+                        ]
+
+                        LazyVGrid(columns: columns, spacing: 10) {
+                            ForEach(PartnerBrand.officialPartners) { partner in
+                                AtelierLiquidGlassCard(cornerRadius: 18) {
+                                    Image(partner.logoAssetName)
+                                        .resizable()
+                                        .scaledToFit()
+                                        .frame(height: 24)
+                                        .padding(.horizontal, 12)
+                                        .frame(maxWidth: .infinity)
+                                        .frame(height: 58)
+                                }
                             }
-                            Spacer(minLength: 0)
                         }
-                        .editorialCard(cornerRadius: 18, padding: 12)
+                        .padding(.horizontal, 18)
                     }
-                    .buttonStyle(.plain)
-
-                    Button {
-                        viewModel.activeTab = .explore
-                    } label: {
-                        HStack(spacing: 10) {
-                            Image(systemName: "square.grid.2x2")
-                                .font(.system(size: 18, weight: .regular))
-                                .foregroundStyle(palette.primaryText)
-                                .frame(width: 36, height: 36)
-                                .background(Circle().fill(palette.secondaryCanvas))
-
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(l10n.t(.homeBrowseGarments))
-                                    .font(TryOnTheme.bodyFont(size: 13, scale: layout.fontScale, weight: .semibold))
-                                    .foregroundStyle(palette.primaryText)
-                                    .editorialResponsiveText(lines: 1)
-                                Text("\(viewModel.garments.count) PIECES")
-                                    .font(TryOnTheme.monoFont(size: 10, scale: layout.fontScale))
-                                    .foregroundStyle(palette.secondaryText)
-                                    .lineLimit(1)
-                            }
-                            Spacer(minLength: 0)
-                        }
-                        .editorialCard(cornerRadius: 18, padding: 12)
-                    }
-                    .buttonStyle(.plain)
+                    .padding(.bottom, 108)
                 }
+            }
 
-                // Resume Active Session Shortcut
-                Button {
-                    viewModel.activeTab = .studio
-                } label: {
-                    HStack(spacing: 14) {
-                        EditorialGarmentThumbnail(garment: viewModel.selectedGarment, height: 68)
-                            .frame(width: 56)
-
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(l10n.t(.homeContinueSessionTitle))
-                                .font(TryOnTheme.bodyFont(size: 14, scale: layout.fontScale, weight: .semibold))
-                                .foregroundStyle(palette.primaryText)
-                                .editorialResponsiveText(lines: 1)
-
-                            Text("\(viewModel.selectedPortrait.title) × \(viewModel.selectedGarment.localizedTitle(for: l10n.currentLanguage))")
-                                .font(TryOnTheme.bodyFont(size: 12, scale: layout.fontScale))
-                                .foregroundStyle(palette.secondaryText)
-                                .editorialResponsiveText(lines: 2)
+            // Slow-Motion Liquid Glass 12-Avatar Picker Dropdown (on long-press of header avatar)
+            if showAvatarDropdown {
+                Color.black.opacity(0.01)
+                    .ignoresSafeArea()
+                    .onTapGesture {
+                        withAnimation(.easeInOut(duration: 0.35)) {
+                            showAvatarDropdown = false
                         }
-
-                        Spacer(minLength: 4)
-
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(palette.secondaryText)
-                    }
-                    .editorialCard(cornerRadius: 18, padding: 12)
-                }
-                .buttonStyle(.plain)
-
-                // Curated Editorial Pieces Horizontal Carousel
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack(alignment: .firstTextBaseline) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(l10n.t(.homeCuratedSectionTitle))
-                                .font(TryOnTheme.displayFont(size: 20, scale: layout.fontScale, weight: .regular))
-                                .foregroundStyle(palette.primaryText)
-                                .editorialResponsiveText(lines: 1)
-
-                            Text(l10n.t(.homeCuratedSectionSubtitle))
-                                .font(TryOnTheme.bodyFont(size: 12, scale: layout.fontScale))
-                                .foregroundStyle(palette.secondaryText)
-                                .editorialResponsiveText(lines: 1)
-                        }
-                        Spacer()
-                        Button {
-                            viewModel.activeTab = .explore
-                        } label: {
-                            Text(l10n.t(.homeViewAll))
-                                .font(TryOnTheme.bodyFont(size: 13, scale: layout.fontScale, weight: .medium))
-                                .foregroundStyle(palette.accent)
-                        }
-                        .buttonStyle(.plain)
                     }
 
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: layout.gridSpacing) {
-                            ForEach(viewModel.garments) { piece in
+                LiquidGlassSurface(cornerRadius: 24, darkTinted: true, shadowRadius: 18) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Profil şəkli seçin")
+                            .font(.system(size: 12.5, weight: .semibold))
+                            .foregroundStyle(Color.white.opacity(0.92))
+
+                        let avatarCols = Array(repeating: GridItem(.fixed(48), spacing: 10), count: 4)
+                        LazyVGrid(columns: avatarCols, spacing: 10) {
+                            ForEach(1...12, id: \.self) { idx in
+                                let selected = viewModel.avatarPresetIndex == idx
                                 Button {
-                                    viewModel.openStudio(with: piece)
-                                } label: {
-                                    VStack(alignment: .leading, spacing: 8) {
-                                        EditorialGarmentThumbnail(
-                                            garment: piece,
-                                            height: layout.carouselCardHeight * 0.72
-                                        )
-
-                                        Text(piece.brandName)
-                                            .font(TryOnTheme.monoFont(size: 9, scale: layout.fontScale))
-                                            .tracking(1.1)
-                                            .foregroundStyle(palette.secondaryText)
-                                            .lineLimit(1)
-
-                                        Text(piece.localizedTitle(for: l10n.currentLanguage))
-                                            .font(TryOnTheme.bodyFont(size: 13, scale: layout.fontScale, weight: .medium))
-                                            .foregroundStyle(palette.primaryText)
-                                            .editorialResponsiveText(lines: 2)
-                                            .frame(height: 34, alignment: .topLeading)
+                                    viewModel.selectAvatarPreset(idx)
+                                    withAnimation(.easeInOut(duration: 0.35)) {
+                                        showAvatarDropdown = false
                                     }
-                                    .frame(width: layout.carouselCardWidth)
-                                    .editorialCard(cornerRadius: 18, padding: 10)
+                                } label: {
+                                    Image(AvatarPresets.imageName(for: idx))
+                                        .resizable()
+                                        .scaledToFill()
+                                        .frame(width: 48, height: 48)
+                                        .clipShape(Circle())
+                                        .overlay(
+                                            Circle().strokeBorder(
+                                                selected ? Color(red: 1.0, green: 0.84, blue: 0.89) : Color.white.opacity(0.35),
+                                                lineWidth: selected ? 2.5 : 1
+                                            )
+                                        )
                                 }
                                 .buttonStyle(.plain)
                             }
                         }
-                        .padding(.vertical, 2)
                     }
+                    .padding(14)
                 }
+                .padding(.top, 58)
+                .padding(.trailing, 18)
+                .transition(.scale(scale: 0.85, anchor: .topTrailing).combined(with: .opacity))
+            }
+        }
+    }
+}
 
-                // Recently Tried Looks Section
-                if !viewModel.savedLooks.isEmpty {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text(l10n.t(.homeRecentSectionTitle))
-                            .font(TryOnTheme.displayFont(size: 20, scale: layout.fontScale, weight: .regular))
-                            .foregroundStyle(palette.primaryText)
+/// Seamless 120fps continuous marquee behind the Home hero with soft horizontal edge fade.
+private struct HeroMarqueeRibbon: View {
+    @State private var xOffset: CGFloat = 0
 
-                        ForEach(viewModel.savedLooks.prefix(2)) { look in
-                            Button {
-                                viewModel.currentResult = look
-                                viewModel.openStudio(with: look.garment, portrait: look.portrait)
-                            } label: {
-                                HStack(spacing: 12) {
-                                    EditorialGarmentThumbnail(garment: look.garment, height: 60)
-                                        .frame(width: 52)
-
-                                    VStack(alignment: .leading, spacing: 3) {
-                                        Text(look.garment.localizedTitle(for: l10n.currentLanguage))
-                                            .font(TryOnTheme.bodyFont(size: 14, scale: layout.fontScale, weight: .medium))
-                                            .foregroundStyle(palette.primaryText)
-                                            .editorialResponsiveText(lines: 1)
-
-                                        Text("\(look.portrait.title) • \(look.processingDurationMs) ms")
-                                            .font(TryOnTheme.monoFont(size: 10, scale: layout.fontScale))
-                                            .foregroundStyle(palette.secondaryText)
-                                            .lineLimit(1)
-                                    }
-
-                                    Spacer(minLength: 4)
-
-                                    Image(systemName: "arrow.up.forward.circle")
-                                        .font(.system(size: 18, weight: .light))
-                                        .foregroundStyle(palette.primaryText)
-                                }
-                                .editorialCard(cornerRadius: 16, padding: 12)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
+    var body: some View {
+        let phrase = "Discover your next favorite look   ✦   Virtual Atelier   ✦   "
+        GeometryReader { geo in
+            HStack(spacing: 0) {
+                Text(phrase + phrase + phrase)
+                    .font(.system(size: 13.5, weight: .medium))
+                    .foregroundStyle(Color.white.opacity(0.55))
+                    .fixedSize()
+                    .offset(x: xOffset)
+            }
+            .frame(width: geo.size.width, alignment: .leading)
+            .clipped()
+            .mask(
+                LinearGradient(
+                    stops: [
+                        .init(color: .clear, location: 0.0),
+                        .init(color: .black, location: 0.14),
+                        .init(color: .black, location: 0.86),
+                        .init(color: .clear, location: 1.0)
+                    ],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+            )
+            .onAppear {
+                withAnimation(.linear(duration: 18).repeatForever(autoreverses: false)) {
+                    xOffset = -320
                 }
             }
-            .padding(.horizontal, layout.horizontalPadding)
-            .padding(.bottom, layout.tabBarClearance)
         }
+        .frame(height: 24)
     }
 }

@@ -83,7 +83,8 @@ data class GarmentItem(
     val accentColorHex: Long,
     val isFavorite: Boolean = false,
     val isCustomUpload: Boolean = false,
-    val customImageUri: String? = null
+    val customImageUri: String? = null,
+    val createdAtEpochMs: Long = System.currentTimeMillis()
 ) {
     fun localizedTitle(language: AppLanguage): String = when (language) {
         AppLanguage.AZ -> titleAz
@@ -170,8 +171,9 @@ data class UserAccount(
     val displayName: String,
     val email: String?,
     val authMode: AuthMode,
-    val autoDeletePhotosAfter24h: Boolean = true,
-    val aiProcessingConsentGranted: Boolean = true
+    val autoDeletePhotosAfter24h: Boolean = false,
+    val aiProcessingConsentGranted: Boolean = true,
+    val avatarPresetIndex: Int = 1
 )
 
 @Serializable

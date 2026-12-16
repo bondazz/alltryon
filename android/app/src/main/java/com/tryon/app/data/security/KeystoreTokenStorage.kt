@@ -145,6 +145,38 @@ class KeystoreTokenStorage(context: Context) {
         prefs.edit().putBoolean(KEY_ONBOARDING_DONE, completed).apply()
     }
 
+    fun getSelectedAvatarIndex(): Int {
+        val existing = prefs.getInt(KEY_AVATAR_PRESET_INDEX, -1)
+        if (existing in 1..12) return existing
+        val randomIdx = (1..12).random()
+        saveSelectedAvatarIndex(randomIdx)
+        return randomIdx
+    }
+
+    fun saveSelectedAvatarIndex(index: Int) {
+        prefs.edit().putInt(KEY_AVATAR_PRESET_INDEX, index.coerceIn(1, 12)).apply()
+    }
+
+    fun getDeletedPortraitIds(): Set<String> {
+        return prefs.getStringSet(KEY_DELETED_PORTRAIT_IDS, emptySet()) ?: emptySet()
+    }
+
+    fun addDeletedPortraitId(id: String) {
+        val current = getDeletedPortraitIds().toMutableSet()
+        current.add(id)
+        prefs.edit().putStringSet(KEY_DELETED_PORTRAIT_IDS, current).apply()
+    }
+
+    fun getDeletedGarmentIds(): Set<String> {
+        return prefs.getStringSet(KEY_DELETED_GARMENT_IDS, emptySet()) ?: emptySet()
+    }
+
+    fun addDeletedGarmentId(id: String) {
+        val current = getDeletedGarmentIds().toMutableSet()
+        current.add(id)
+        prefs.edit().putStringSet(KEY_DELETED_GARMENT_IDS, current).apply()
+    }
+
     fun isOnboardingCompleted(): Boolean {
         return prefs.getBoolean(KEY_ONBOARDING_DONE, false)
     }
@@ -220,5 +252,8 @@ class KeystoreTokenStorage(context: Context) {
         private const val KEY_USER_EMAIL = "authenticated_user_email"
         private const val KEY_USER_DISPLAY_NAME = "authenticated_user_display_name"
         private const val KEY_AUTH_MODE = "authenticated_auth_mode"
+        private const val KEY_AVATAR_PRESET_INDEX = "user_avatar_preset_index"
+        private const val KEY_DELETED_PORTRAIT_IDS = "deleted_portrait_ids"
+        private const val KEY_DELETED_GARMENT_IDS = "deleted_garment_ids"
     }
 }

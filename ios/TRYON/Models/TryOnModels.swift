@@ -7,28 +7,38 @@ public enum AppTab: String, CaseIterable, Identifiable, Sendable {
     case home
     case explore
     case studio
-    case wardrobe
+    case chat
     case profile
 
     public var id: String { rawValue }
+
+    public var displayTitle: String {
+        switch self {
+        case .home: return "Home"
+        case .explore: return "Explore"
+        case .studio: return "Try On"
+        case .chat: return "AI Chat"
+        case .profile: return "Profile"
+        }
+    }
 
     public var titleKey: L10nKey {
         switch self {
         case .home: return .tabHome
         case .explore: return .tabExplore
         case .studio: return .tabStudio
-        case .wardrobe: return .tabWardrobe
+        case .chat: return .tabWardrobe
         case .profile: return .tabProfile
         }
     }
 
     public var systemIcon: String {
         switch self {
-        case .home: return "sparkles.rectangle.stack"
+        case .home: return "house"
         case .explore: return "square.grid.2x2"
-        case .studio: return "person.crop.rectangle.badge.plus"
-        case .wardrobe: return "hanger"
-        case .profile: return "person.crop.circle"
+        case .studio: return "hanger"
+        case .chat: return "sparkles"
+        case .profile: return "person"
         }
     }
 }
@@ -118,6 +128,8 @@ public struct GarmentItem: Identifiable, Codable, Equatable, Sendable {
     public var isFavorite: Bool
     public var isUserUploaded: Bool
     public var customImageData: Data?
+    public var remoteImageUrl: String?
+    public var createdAt: Date
 
     public init(
         id: String = UUID().uuidString,
@@ -135,7 +147,9 @@ public struct GarmentItem: Identifiable, Codable, Equatable, Sendable {
         silhouetteSymbol: String,
         isFavorite: Bool = false,
         isUserUploaded: Bool = false,
-        customImageData: Data? = nil
+        customImageData: Data? = nil,
+        remoteImageUrl: String? = nil,
+        createdAt: Date = .now
     ) {
         self.id = id
         self.sku = sku
@@ -153,6 +167,8 @@ public struct GarmentItem: Identifiable, Codable, Equatable, Sendable {
         self.isFavorite = isFavorite
         self.isUserUploaded = isUserUploaded
         self.customImageData = customImageData
+        self.remoteImageUrl = remoteImageUrl
+        self.createdAt = createdAt
     }
 
     public func localizedTitle(for language: AppLanguage) -> String {
@@ -212,6 +228,7 @@ public struct UserPortrait: Identifiable, Codable, Equatable, Sendable {
     public let poseReport: BodyPoseQualityReport
     public let isSampleModel: Bool
     public var imageData: Data?
+    public var remoteImageUrl: String?
 
     public init(
         id: String = UUID().uuidString,
@@ -228,7 +245,8 @@ public struct UserPortrait: Identifiable, Codable, Equatable, Sendable {
             segmentationConfidence: 0.97
         ),
         isSampleModel: Bool = false,
-        imageData: Data? = nil
+        imageData: Data? = nil,
+        remoteImageUrl: String? = nil
     ) {
         self.id = id
         self.title = title
@@ -239,6 +257,7 @@ public struct UserPortrait: Identifiable, Codable, Equatable, Sendable {
         self.poseReport = poseReport
         self.isSampleModel = isSampleModel
         self.imageData = imageData
+        self.remoteImageUrl = remoteImageUrl
     }
 }
 
@@ -285,6 +304,7 @@ public struct TryOnResultItem: Identifiable, Codable, Equatable, Sendable {
     public let qualityScore: Double
     public var isSavedToWardrobe: Bool
     public var resultImageData: Data?
+    public var resultImageUrl: String?
 
     public init(
         id: String = UUID().uuidString,
@@ -293,10 +313,11 @@ public struct TryOnResultItem: Identifiable, Codable, Equatable, Sendable {
         garment: GarmentItem,
         createdAt: Date = .now,
         processingDurationMs: Int = 2480,
-        providerName: String = "Atelier-Diffusion-v3",
+        providerName: String = "gpt-image-2.5-sunburst",
         qualityScore: Double = 0.98,
         isSavedToWardrobe: Bool = false,
-        resultImageData: Data? = nil
+        resultImageData: Data? = nil,
+        resultImageUrl: String? = nil
     ) {
         self.id = id
         self.jobId = jobId
@@ -308,6 +329,7 @@ public struct TryOnResultItem: Identifiable, Codable, Equatable, Sendable {
         self.qualityScore = qualityScore
         self.isSavedToWardrobe = isSavedToWardrobe
         self.resultImageData = resultImageData
+        self.resultImageUrl = resultImageUrl
     }
 }
 

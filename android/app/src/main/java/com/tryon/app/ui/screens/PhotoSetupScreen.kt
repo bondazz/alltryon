@@ -18,6 +18,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -82,6 +83,9 @@ import com.tryon.app.ui.components.AtelierHairlineCard
 import com.tryon.app.ui.components.AtelierPortraitAndGarmentCanvas
 import com.tryon.app.ui.components.AtelierPrimaryButton
 import com.tryon.app.ui.components.AtelierSecondaryButton
+import com.tryon.app.ui.components.LiquidGlassAmbientBackdrop
+import com.tryon.app.ui.components.LiquidGlassPalette
+import com.tryon.app.ui.components.LiquidGlassSurface
 import com.tryon.app.ui.theme.LocalTryOnColors
 import java.io.File
 
@@ -129,106 +133,97 @@ fun PhotoSetupScreen(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(colors.primaryCanvas)
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = adaptive.horizontalPadding, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(adaptive.verticalSpacing)
-    ) {
-        // Header Row
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = strings.photoSetupTitle,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    fontFamily = FontFamily.SansSerif,
-                    color = colors.primaryText,
-                    letterSpacing = (-0.3).sp
-                )
-                Text(
-                    text = strings.photoSetupSubtitle,
-                    fontSize = 13.sp,
-                    fontFamily = FontFamily.SansSerif,
-                    color = colors.secondaryText
-                )
-            }
-            IconButton(onClick = onClose) {
-                Icon(
-                    imageVector = Icons.Outlined.Close,
-                    contentDescription = null,
-                    tint = colors.primaryText
-                )
-            }
-        }
-
-        // Source Mode Tabs (Saved/Gallery vs Live CameraX)
-        Row(
+    Box(modifier = Modifier.fillMaxSize()) {
+        LiquidGlassAmbientBackdrop(modifier = Modifier.fillMaxSize())
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(10.dp))
-                .background(colors.secondaryCanvas)
-                .border(0.5.dp, colors.hairlineBorder.copy(alpha = 0.6f), RoundedCornerShape(10.dp))
-                .padding(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                .fillMaxSize()
+                .background(Color.Transparent)
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = adaptive.horizontalPadding, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(adaptive.verticalSpacing)
         ) {
-            val tabs = listOf(strings.tabSavedPortraits, strings.tabLiveCamera)
-            tabs.forEachIndexed { idx, label ->
-                val selected = activeSourceTab == idx
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(if (selected) colors.elevatedSurface else Color.Transparent)
-                        .clickable { activeSourceTab = idx }
-                        .padding(vertical = 10.dp),
-                    contentAlignment = Alignment.Center
-                ) {
+            // Header Row
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = label,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = if (selected) colors.primaryText else colors.secondaryText,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        text = strings.photoSetupTitle,
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = FontFamily.SansSerif,
+                        color = Color.White,
+                        letterSpacing = (-0.4).sp
+                    )
+                    Text(
+                        text = strings.photoSetupSubtitle,
+                        fontSize = 13.sp,
+                        fontFamily = FontFamily.SansSerif,
+                        color = Color.White.copy(alpha = 0.82f)
                     )
                 }
-            }
-        }
-
-        // Framing Mode Toggle (Upper Body vs Full Body)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            val modes = listOf(
-                PhotoFramingMode.UPPER_BODY to strings.framingUpperBody,
-                PhotoFramingMode.FULL_BODY to strings.framingFullBody
-            )
-            modes.forEach { (mode, label) ->
-                val isSelected = framingMode == mode
-                Box(
+                LiquidGlassSurface(
                     modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(if (isSelected) colors.primaryCtaBg else colors.elevatedSurface)
-                        .border(1.dp, colors.hairlineBorder, RoundedCornerShape(8.dp))
-                        .clickable { onSetFramingMode(mode) }
-                        .padding(vertical = 8.dp),
-                    contentAlignment = Alignment.Center
+                        .size(40.dp)
+                        .clickable { onClose() },
+                    shape = CircleShape,
+                    cornerRadiusForMeniscus = 20.dp,
+                    elevation = 6.dp
                 ) {
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = if (isSelected) colors.primaryCtaText else colors.primaryText
-                    )
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Outlined.Close,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(19.dp)
+                        )
+                    }
+                }
+            }
+
+        // Source Mode Tabs (Saved/Gallery vs Live CameraX) in Burgundy Liquid Glass
+        LiquidGlassSurface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = CircleShape,
+            cornerRadiusForMeniscus = 24.dp,
+            elevation = 6.dp
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                val tabs = listOf(strings.tabSavedPortraits, strings.tabLiveCamera)
+                tabs.forEachIndexed { idx, label ->
+                    val selected = activeSourceTab == idx
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(CircleShape)
+                            .background(if (selected) Color.White.copy(alpha = 0.24f) else Color.Transparent)
+                            .border(
+                                width = if (selected) 0.8.dp else 0.dp,
+                                color = if (selected) LiquidGlassPalette.BurgundyRimBright.copy(alpha = 0.85f) else Color.Transparent,
+                                shape = CircleShape
+                            )
+                            .clickable { activeSourceTab = idx }
+                            .padding(vertical = 10.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (selected) Color.White else LiquidGlassPalette.RoseMutedText,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
             }
         }
@@ -254,12 +249,21 @@ fun PhotoSetupScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Icon(
-                            imageVector = Icons.Outlined.CameraAlt,
-                            contentDescription = null,
-                            tint = colors.accent,
-                            modifier = Modifier.size(36.dp)
-                        )
+                        LiquidGlassSurface(
+                            modifier = Modifier.size(58.dp),
+                            shape = CircleShape,
+                            cornerRadiusForMeniscus = 29.dp,
+                            elevation = 4.dp
+                        ) {
+                            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Outlined.CameraAlt,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(28.dp)
+                                )
+                            }
+                        }
                         Text(
                             text = strings.cameraPermissionTitle,
                             style = MaterialTheme.typography.titleLarge,
@@ -290,7 +294,7 @@ fun PhotoSetupScreen(
                 }
             }
         } else {
-            // Gallery Picker & Saved Studio Portraits
+            // Gallery Picker Button
             AtelierPrimaryButton(
                 text = strings.uploadFromGalleryAction,
                 onClick = {
@@ -302,89 +306,104 @@ fun PhotoSetupScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(portraits, key = { it.id }) { portrait ->
-                    val isSelected = portrait.id == selectedPortrait.id
-                    AtelierHairlineCard(
-                        modifier = Modifier
-                            .width(if (adaptive.isCompactScreen) 150.dp else 174.dp)
-                            .border(
-                                width = if (isSelected) 2.dp else 1.dp,
-                                color = if (isSelected) colors.primaryCtaBg else colors.hairlineBorder,
-                                shape = RoundedCornerShape(14.dp)
-                            ),
-                        onClick = {
-                            onSelectPortrait(portrait)
-                            onClose()
-                        }
-                    ) {
-                        Column {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(if (adaptive.isCompactScreen) 170.dp else 200.dp)
-                            ) {
-                                AtelierPortraitAndGarmentCanvas(
-                                    userPhoto = portrait,
-                                    garment = null,
-                                    isAfterTryOn = false,
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                                if (!portrait.isSamplePortrait) {
-                                    IconButton(
-                                        onClick = { onDeletePortrait(portrait.id) },
+            // 2-Column Vertical Grid for Portraits (Clean Images, No Text, Professional Icons)
+            if (portraits.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 32.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "Heç bir model şəkli yoxdur.\nYuxarıdakı düymə ilə qalereyadan şəklinizi əlavə edin.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.secondaryText,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    )
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    portraits.chunked(2).forEach { rowPair ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            rowPair.forEach { portrait ->
+                                val isSelected = portrait.id == selectedPortrait.id
+                                LiquidGlassSurface(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .aspectRatio(0.74f)
+                                        .then(
+                                            if (isSelected) Modifier.border(
+                                                width = 2.dp,
+                                                color = LiquidGlassPalette.BurgundyRimBright,
+                                                shape = RoundedCornerShape(22.dp)
+                                            ) else Modifier
+                                        )
+                                        .clickable {
+                                            onSelectPortrait(portrait)
+                                            onClose()
+                                        },
+                                    shape = RoundedCornerShape(22.dp),
+                                    cornerRadiusForMeniscus = 22.dp,
+                                    elevation = 8.dp
+                                ) {
+                                    AtelierPortraitAndGarmentCanvas(
+                                        userPhoto = portrait,
+                                        garment = null,
+                                        isAfterTryOn = false,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+
+                                    // Liquid Glass Delete Icon Button (Top-Left)
+                                    LiquidGlassSurface(
                                         modifier = Modifier
                                             .align(Alignment.TopStart)
-                                            .padding(6.dp)
-                                            .size(28.dp)
-                                            .background(Color.Black.copy(alpha = 0.65f), CircleShape)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Outlined.Delete,
-                                            contentDescription = "Sil",
-                                            tint = Color.White,
-                                            modifier = Modifier.size(15.dp)
-                                        )
-                                    }
-                                }
-                                if (isSelected) {
-                                    Box(
-                                        modifier = Modifier
-                                            .align(Alignment.TopEnd)
                                             .padding(8.dp)
-                                            .clip(CircleShape)
-                                            .background(colors.primaryCtaBg)
-                                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                                            .size(34.dp)
+                                            .clickable { onDeletePortrait(portrait.id) },
+                                        shape = CircleShape,
+                                        cornerRadiusForMeniscus = 17.dp,
+                                        elevation = 4.dp,
+                                        darkTinted = true
                                     ) {
-                                        Icon(
-                                            imageVector = Icons.Outlined.CheckCircle,
-                                            contentDescription = null,
-                                            tint = colors.primaryCtaText,
-                                            modifier = Modifier.size(16.dp)
-                                        )
+                                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                            Icon(
+                                                imageVector = Icons.Outlined.Delete,
+                                                contentDescription = "Sil",
+                                                tint = Color.White.copy(alpha = 0.95f),
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                        }
+                                    }
+
+                                    // Liquid Glass Selection Badge (Top-Right)
+                                    if (isSelected) {
+                                        LiquidGlassSurface(
+                                            modifier = Modifier
+                                                .align(Alignment.TopEnd)
+                                                .padding(8.dp)
+                                                .size(34.dp),
+                                            shape = CircleShape,
+                                            cornerRadiusForMeniscus = 17.dp,
+                                            elevation = 4.dp,
+                                            darkTinted = true
+                                        ) {
+                                            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                                Icon(
+                                                    imageVector = Icons.Outlined.CheckCircle,
+                                                    contentDescription = "Seçildi",
+                                                    tint = Color(0xFFFFD5E2),
+                                                    modifier = Modifier.size(19.dp)
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             }
-                            Column(
-                                modifier = Modifier.padding(10.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Text(
-                                    text = portrait.title,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = colors.primaryText,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    text = strings.postureTipOptimal,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = colors.success,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
+                            if (rowPair.size == 1) {
+                                Spacer(modifier = Modifier.weight(1f))
                             }
                         }
                     }
@@ -399,12 +418,21 @@ fun PhotoSetupScreen(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = Icons.Outlined.Lock,
-                    contentDescription = null,
-                    tint = colors.accent,
-                    modifier = Modifier.size(18.dp)
-                )
+                LiquidGlassSurface(
+                    modifier = Modifier.size(34.dp),
+                    shape = CircleShape,
+                    cornerRadiusForMeniscus = 17.dp,
+                    elevation = 2.dp
+                ) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Outlined.Lock,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                }
                 Text(
                     text = strings.photoPrivacyNotice,
                     style = MaterialTheme.typography.bodyMedium,
@@ -418,6 +446,7 @@ fun PhotoSetupScreen(
             onClick = onClose,
             modifier = Modifier.fillMaxWidth()
         )
+        }
     }
 }
 
@@ -496,35 +525,43 @@ private fun CameraXLiveCaptureBox(
                 )
             }
 
-            // Flip Camera Button
-            IconButton(
-                onClick = { useFrontCamera = !useFrontCamera },
+            // Flip Camera Button (Liquid Glass)
+            LiquidGlassSurface(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(10.dp)
-                    .clip(CircleShape)
-                    .background(Color.Black.copy(alpha = 0.55f))
+                    .size(40.dp)
+                    .clickable { useFrontCamera = !useFrontCamera },
+                shape = CircleShape,
+                cornerRadiusForMeniscus = 20.dp,
+                elevation = 4.dp,
+                darkTinted = true
             ) {
-                Icon(
-                    imageVector = Icons.Outlined.FlipCameraAndroid,
-                    contentDescription = null,
-                    tint = Color.White
-                )
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Outlined.FlipCameraAndroid,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
             }
 
-            // Framing Hint Pill at Bottom of Camera Frame
-            Box(
+            // Framing Hint Pill at Bottom of Camera Frame (Liquid Glass)
+            LiquidGlassSurface(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(12.dp)
-                    .clip(CircleShape)
-                    .background(Color.Black.copy(alpha = 0.65f))
-                    .padding(horizontal = 14.dp, vertical = 6.dp)
+                    .padding(12.dp),
+                shape = CircleShape,
+                cornerRadiusForMeniscus = 16.dp,
+                elevation = 4.dp,
+                darkTinted = true
             ) {
                 Text(
                     text = guideHint,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White
+                    color = Color.White,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
                 )
             }
         }

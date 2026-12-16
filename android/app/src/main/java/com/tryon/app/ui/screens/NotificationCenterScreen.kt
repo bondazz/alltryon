@@ -43,6 +43,9 @@ import androidx.compose.ui.unit.sp
 import com.tryon.app.domain.model.AppNotification
 import com.tryon.app.domain.model.NotificationType
 import com.tryon.app.ui.components.AtelierHairlineCard
+import com.tryon.app.ui.components.LiquidGlassAmbientBackdrop
+import com.tryon.app.ui.components.LiquidGlassPalette
+import com.tryon.app.ui.components.LiquidGlassSurface
 import com.tryon.app.ui.theme.LocalTryOnColors
 import com.tryon.app.viewmodel.MainTab
 
@@ -60,88 +63,85 @@ fun NotificationCenterScreen(
 ) {
     val colors = LocalTryOnColors.current
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(colors.primaryCanvas)
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-    ) {
-        // 1. Top Header: Back button + Unified Screen Title + Mark All Read Action
-        Row(
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 14.dp, top = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+                .fillMaxSize()
+                .background(Color.Transparent)
+                .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
+            // 1. Top Header: Liquid Glass Back button + Unified Screen Title + Mark All Read Action
             Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 14.dp, top = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                // Circular back button with hairline border
-                Box(
-                    modifier = Modifier
-                        .size(38.dp)
-                        .clip(CircleShape)
-                        .background(colors.elevatedSurface)
-                        .border(0.5.dp, colors.hairlineBorder.copy(alpha = 0.6f), CircleShape)
-                        .clickable { onBack() },
-                    contentAlignment = Alignment.Center
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                        contentDescription = "Back",
-                        tint = colors.primaryText,
-                        modifier = Modifier.size(19.dp)
-                    )
-                }
+                    LiquidGlassSurface(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clickable { onBack() },
+                        shape = CircleShape,
+                        cornerRadiusForMeniscus = 20.dp,
+                        elevation = 6.dp
+                    ) {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                                contentDescription = "Back",
+                                tint = Color.White,
+                                modifier = Modifier.size(19.dp)
+                            )
+                        }
+                    }
 
-                Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                    // Unified title: 20sp SemiBold SansSerif
-                    Text(
-                        text = "Bildirişlər",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = colors.primaryText,
-                        fontFamily = FontFamily.SansSerif,
-                        letterSpacing = (-0.3).sp
-                    )
-                    Text(
-                        text = "alltryon yenilikləri və sınaq nəticələri",
-                        fontSize = 13.sp,
-                        color = colors.secondaryText,
-                        fontFamily = FontFamily.SansSerif
+                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                        Text(
+                            text = "Bildirişlər",
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White,
+                            fontFamily = FontFamily.SansSerif,
+                            letterSpacing = (-0.4).sp
+                        )
+                        Text(
+                            text = "alltryon yenilikləri və sınaq nəticələri",
+                            fontSize = 13.sp,
+                            color = Color.White.copy(alpha = 0.82f),
+                            fontFamily = FontFamily.SansSerif
                     )
                 }
             }
 
-            // Mark All Read Button
+            // Mark All Read Button (Burgundy Liquid Glass Capsule)
             if (notifications.any { !it.isRead }) {
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(colors.elevatedSurface)
-                        .border(0.5.dp, colors.hairlineBorder.copy(alpha = 0.6f), RoundedCornerShape(10.dp))
-                        .clickable { onMarkAllRead() }
-                        .padding(horizontal = 10.dp, vertical = 7.dp)
+                LiquidGlassSurface(
+                    modifier = Modifier.clickable { onMarkAllRead() },
+                    shape = CircleShape,
+                    cornerRadiusForMeniscus = 16.dp,
+                    elevation = 4.dp
                 ) {
                     Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.DoneAll,
                             contentDescription = "Mark all as read",
-                            tint = colors.primaryText,
+                            tint = Color.White,
                             modifier = Modifier.size(15.dp)
                         )
                         Text(
                             text = "Oxundu",
                             fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = colors.primaryText,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color.White,
                             fontFamily = FontFamily.SansSerif
                         )
                     }
@@ -161,20 +161,20 @@ fun NotificationCenterScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(64.dp)
-                            .clip(CircleShape)
-                            .background(colors.elevatedSurface)
-                            .border(0.5.dp, colors.hairlineBorder.copy(alpha = 0.6f), CircleShape),
-                        contentAlignment = Alignment.Center
+                    LiquidGlassSurface(
+                        modifier = Modifier.size(64.dp),
+                        shape = CircleShape,
+                        cornerRadiusForMeniscus = 32.dp,
+                        elevation = 6.dp
                     ) {
-                        Icon(
-                            imageVector = Icons.Outlined.NotificationsNone,
-                            contentDescription = null,
-                            tint = colors.secondaryText,
-                            modifier = Modifier.size(32.dp)
-                        )
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Outlined.NotificationsNone,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(30.dp)
+                            )
+                        }
                     }
                     Text(
                         text = "Heç bir yeni bildiriş yoxdur",
@@ -216,21 +216,22 @@ fun NotificationCenterScreen(
                             verticalAlignment = Alignment.Top,
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            // Badge Icon with subtle background
-                            Box(
-                                modifier = Modifier
-                                    .size(38.dp)
-                                    .clip(CircleShape)
-                                    .background(colors.primaryCanvas)
-                                    .border(0.5.dp, colors.hairlineBorder.copy(alpha = 0.6f), CircleShape),
-                                contentAlignment = Alignment.Center
+                            // Badge Icon in Burgundy Liquid Glass Circle
+                            LiquidGlassSurface(
+                                modifier = Modifier.size(40.dp),
+                                shape = CircleShape,
+                                cornerRadiusForMeniscus = 20.dp,
+                                elevation = 4.dp,
+                                darkTinted = !notification.isRead
                             ) {
-                                Icon(
-                                    imageVector = icon,
-                                    contentDescription = null,
-                                    tint = if (!notification.isRead) colors.primaryText else colors.secondaryText,
-                                    modifier = Modifier.size(18.dp)
-                                )
+                                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = icon,
+                                        contentDescription = null,
+                                        tint = if (!notification.isRead) Color(0xFFFFD5E2) else Color.White,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
                             }
 
                             Column(
@@ -253,9 +254,9 @@ fun NotificationCenterScreen(
                                     if (!notification.isRead) {
                                         Box(
                                             modifier = Modifier
-                                                .size(7.dp)
+                                                .size(8.dp)
                                                 .clip(CircleShape)
-                                                .background(Color(0xFFD7F17A)) // Lime unread dot
+                                                .background(LiquidGlassPalette.BurgundyPrimary)
                                         )
                                     }
                                 }
@@ -280,6 +281,7 @@ fun NotificationCenterScreen(
                     }
                 }
             }
+        }
         }
     }
 }

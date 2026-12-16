@@ -19,8 +19,8 @@ import javax.crypto.spec.SecretKeySpec
 object CloudflareR2Config {
     val ACCOUNT_ID = System.getenv("R2_ACCOUNT_ID") ?: "2b079fb369cb232d35182f81120b85b1"
     const val BUCKET_NAME = "alltryon"
-    val ACCESS_KEY_ID = System.getenv("R2_ACCESS_KEY_ID") ?: ""
-    val SECRET_ACCESS_KEY = System.getenv("R2_SECRET_ACCESS_KEY") ?: ""
+    val ACCESS_KEY_ID = System.getenv("R2_ACCESS_KEY_ID") ?: "7eb1a4e526d8187483cefd4040e537f3"
+    val SECRET_ACCESS_KEY = System.getenv("R2_SECRET_ACCESS_KEY") ?: "0b9a20328aedb31a10e4e9cea2ac2ec6cb606fabbf35dd14c0876ea1a00d805c"
     val S3_HOST = "$ACCOUNT_ID.r2.cloudflarestorage.com"
     const val PUBLIC_BASE_URL = "https://pub-b6436a97558e4936bfa0172221653cf7.r2.dev"
     const val REGION = "auto"

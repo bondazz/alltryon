@@ -78,6 +78,9 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tryon.app.R
+import com.tryon.app.ui.components.LiquidGlassAmbientBackdrop
+import com.tryon.app.ui.components.LiquidGlassPalette
+import com.tryon.app.ui.components.LiquidGlassSurface
 
 /**
  * ============================================================================
@@ -130,35 +133,11 @@ fun AuthScreen(
         onClearMessages()
     }
 
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(Color.Black)
-    ) {
-        // 1. Editorial Background Image
-        Image(
-            painter = painterResource(id = AuthBackgroundConfig.BACKGROUND_DRAWABLE_RES),
-            contentDescription = "Atelier Background",
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
-        )
+    Box(modifier = modifier.fillMaxSize()) {
+        // 1. Unified iPhone 18 Pro Burgundy -> White Liquid Glass Ambient Backdrop
+        LiquidGlassAmbientBackdrop(modifier = Modifier.fillMaxSize())
 
-        // 2. High-Fashion Dark Gradient Vignette Overlay
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            Color.Black.copy(alpha = 0.52f),
-                            Color.Black.copy(alpha = 0.72f),
-                            Color.Black.copy(alpha = 0.92f)
-                        )
-                    )
-                )
-        )
-
-        // 3. Scrollable Interactive Container
+        // 2. Scrollable Interactive Container
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -166,101 +145,119 @@ fun AuthScreen(
                 .navigationBarsPadding()
                 .imePadding()
                 .verticalScroll(scrollState)
-                .padding(horizontal = 24.dp),
+                .padding(horizontal = 22.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.height(28.dp))
+            Spacer(modifier = Modifier.height(34.dp))
 
-            // Brand Header: Monogram & Luxury Title
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Image(
-                    painter = painterResource(id = R.drawable.brand_logo_wing),
-                    contentDescription = "Brand Emblem",
-                    modifier = Modifier.size(24.dp)
-                )
-                Text(
-                    text = "ALLTRYON",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Light,
-                    fontFamily = FontFamily.Serif,
-                    letterSpacing = 4.5.sp,
-                    color = Color(0xFFF7F7F2)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                text = "HAUTE COUTURE VIRTUAL ATELIER",
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Medium,
-                letterSpacing = 2.4.sp,
-                color = Color(0xFFC7BAA7)
+            // Official White Brand Logo directly on Burgundy backdrop (no div behind logo)
+            Image(
+                painter = painterResource(id = R.drawable.alltryon_logo_white),
+                contentDescription = "alltryon",
+                modifier = Modifier
+                    .height(44.dp)
+                    .width(184.dp),
+                contentScale = ContentScale.Fit
             )
 
-            Spacer(modifier = Modifier.height(28.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
-            // Tab Selector: Daxil Ol | Qeydiyyat (only for SIGN_IN and SIGN_UP)
+            Text(
+                text = "YOUR DIGITAL FITTING ROOM",
+                fontSize = 10.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 2.2.sp,
+                color = Color.White.copy(alpha = 0.85f)
+            )
+
+            Spacer(modifier = Modifier.height(26.dp))
+
+            // Tab Selector: Daxil Ol | Qeydiyyat inside Burgundy Liquid Glass Capsule
             if (mode != AuthScreenMode.FORGOT_PASSWORD) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(Color.White.copy(alpha = 0.12f))
-                        .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(24.dp))
-                        .padding(4.dp)
+                LiquidGlassSurface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = CircleShape,
+                    cornerRadiusForMeniscus = 26.dp,
+                    elevation = 8.dp
                 ) {
-                    // Tab 1: Daxil Ol
-                    Box(
+                    Row(
                         modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(
-                                if (mode == AuthScreenMode.SIGN_IN) Color.White else Color.Transparent
-                            )
-                            .clickable {
-                                mode = AuthScreenMode.SIGN_IN
-                            }
-                            .padding(vertical = 10.dp),
-                        contentAlignment = Alignment.Center
+                            .fillMaxWidth()
+                            .padding(4.dp)
                     ) {
-                        Text(
-                            text = "Daxil ol",
-                            fontSize = 14.sp,
-                            fontWeight = if (mode == AuthScreenMode.SIGN_IN) FontWeight.SemiBold else FontWeight.Normal,
-                            color = if (mode == AuthScreenMode.SIGN_IN) Color(0xFF141414) else Color.White.copy(alpha = 0.85f),
-                            letterSpacing = 0.3.sp
-                        )
-                    }
+                        // Tab 1: Daxil Ol
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(CircleShape)
+                                .background(
+                                    if (mode == AuthScreenMode.SIGN_IN) {
+                                        Brush.verticalGradient(
+                                            listOf(Color(0xFF8A2440), Color(0xFF470818))
+                                        )
+                                    } else {
+                                        Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent))
+                                    }
+                                )
+                                .border(
+                                    width = if (mode == AuthScreenMode.SIGN_IN) 0.9.dp else 0.dp,
+                                    color = if (mode == AuthScreenMode.SIGN_IN) LiquidGlassPalette.BurgundyRimBright.copy(alpha = 0.8f)
+                                    else Color.Transparent,
+                                    shape = CircleShape
+                                )
+                                .clickable {
+                                    mode = AuthScreenMode.SIGN_IN
+                                }
+                                .padding(vertical = 11.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "Daxil ol",
+                                fontSize = 14.sp,
+                                fontWeight = if (mode == AuthScreenMode.SIGN_IN) FontWeight.SemiBold else FontWeight.Medium,
+                                color = if (mode == AuthScreenMode.SIGN_IN) Color.White else Color.White.copy(alpha = 0.78f),
+                                letterSpacing = 0.3.sp
+                            )
+                        }
 
-                    // Tab 2: Qeydiyyat
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(
-                                if (mode == AuthScreenMode.SIGN_UP) Color.White else Color.Transparent
+                        // Tab 2: Qeydiyyat
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(CircleShape)
+                                .background(
+                                    if (mode == AuthScreenMode.SIGN_UP) {
+                                        Brush.verticalGradient(
+                                            listOf(Color(0xFF8A2440), Color(0xFF470818))
+                                        )
+                                    } else {
+                                        Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent))
+                                    }
+                                )
+                                .border(
+                                    width = if (mode == AuthScreenMode.SIGN_UP) 0.9.dp else 0.dp,
+                                    color = if (mode == AuthScreenMode.SIGN_UP) LiquidGlassPalette.BurgundyRimBright.copy(alpha = 0.8f)
+                                    else Color.Transparent,
+                                    shape = CircleShape
+                                )
+                                .clickable {
+                                    mode = AuthScreenMode.SIGN_UP
+                                }
+                                .padding(vertical = 11.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "Qeydiyyat",
+                                fontSize = 14.sp,
+                                fontWeight = if (mode == AuthScreenMode.SIGN_UP) FontWeight.SemiBold else FontWeight.Medium,
+                                color = if (mode == AuthScreenMode.SIGN_UP) Color.White else Color.White.copy(alpha = 0.78f),
+                                letterSpacing = 0.3.sp
                             )
-                            .clickable {
-                                mode = AuthScreenMode.SIGN_UP
-                            }
-                            .padding(vertical = 10.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "Qeydiyyat",
-                            fontSize = 14.sp,
-                            fontWeight = if (mode == AuthScreenMode.SIGN_UP) FontWeight.SemiBold else FontWeight.Normal,
-                            color = if (mode == AuthScreenMode.SIGN_UP) Color(0xFF141414) else Color.White.copy(alpha = 0.85f),
-                            letterSpacing = 0.3.sp
-                        )
+                        }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(20.dp))
             }
 
             // Error Banner
@@ -345,14 +342,24 @@ fun AuthScreen(
                 }
             }
 
-            // Dynamic Body by Mode
-            AnimatedContent(
-                targetState = mode,
-                transitionSpec = {
-                    (fadeIn() + slideInHorizontally { it / 4 }) togetherWith (fadeOut() + slideOutHorizontally { -it / 4 })
-                },
-                label = "AuthModeTransition"
-            ) { currentMode ->
+            // Dynamic Auth Form wrapped in a Burgundy Liquid Glass Card
+            LiquidGlassSurface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(28.dp),
+                cornerRadiusForMeniscus = 28.dp,
+                elevation = 12.dp,
+                translucentBodyAlpha = 1.08f
+            ) {
+                AnimatedContent(
+                    targetState = mode,
+                    transitionSpec = {
+                        (fadeIn() + slideInHorizontally { it / 4 }) togetherWith (fadeOut() + slideOutHorizontally { -it / 4 })
+                    },
+                    label = "AuthModeTransition",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 18.dp, vertical = 22.dp)
+                ) { currentMode ->
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally
@@ -656,34 +663,16 @@ fun AuthScreen(
                                     text = "← Daxil olmaq üçün geri qayıdın",
                                     fontSize = 13.5.sp,
                                     fontWeight = FontWeight.Medium,
-                                    color = Color(0xFFC7BAA7)
+                                    color = LiquidGlassPalette.BurgundyRimBright
                                 )
                             }
                         }
                     }
                 }
             }
+            }
 
             Spacer(modifier = Modifier.height(28.dp))
-
-            // Continue as Guest Option (subtle at bottom)
-            Text(
-                text = "Qonaq kimi davam et",
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Normal,
-                color = Color.White.copy(alpha = 0.55f),
-                textDecoration = TextDecoration.Underline,
-                modifier = Modifier
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null
-                    ) {
-                        onContinueAsGuest()
-                    }
-                    .padding(8.dp)
-            )
-
-            Spacer(modifier = Modifier.height(20.dp))
         }
     }
 }
@@ -758,20 +747,22 @@ private fun AtelierTextField(
                 onNext = { onImeAction() }
             ),
             singleLine = true,
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(16.dp),
             colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = Color(0xFF3A0815).copy(alpha = 0.42f),
+                unfocusedContainerColor = Color(0xFF3A0815).copy(alpha = 0.28f),
                 focusedTextColor = Color.White,
                 unfocusedTextColor = Color.White,
-                focusedBorderColor = Color.White.copy(alpha = 0.7f),
-                unfocusedBorderColor = Color.White.copy(alpha = 0.2f),
-                cursorColor = Color(0xFFC7BAA7)
+                focusedBorderColor = LiquidGlassPalette.BurgundyRimBright.copy(alpha = 0.90f),
+                unfocusedBorderColor = LiquidGlassPalette.BurgundyRimBright.copy(alpha = 0.36f),
+                cursorColor = LiquidGlassPalette.BurgundyRimBright
             )
         )
     }
 }
 
 /**
- * Editorial Primary Action Button
+ * Burgundy Liquid Glass Primary Action Button
  */
 @Composable
 private fun AtelierPrimaryButton(
@@ -783,32 +774,49 @@ private fun AtelierPrimaryButton(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(52.dp)
-            .clip(RoundedCornerShape(26.dp))
-            .background(Color(0xFFF7F7F2))
+            .height(54.dp)
+            .clip(CircleShape)
+            .background(
+                Brush.verticalGradient(
+                    0.00f to Color(0xFF8A2440),
+                    0.48f to Color(0xFF540C20),
+                    1.00f to Color(0xFF310410)
+                )
+            )
+            .border(
+                width = 1.dp,
+                brush = Brush.linearGradient(
+                    listOf(
+                        Color(0xFFFFD5E2).copy(alpha = 0.88f),
+                        LiquidGlassPalette.BurgundyRimMid.copy(alpha = 0.55f),
+                        Color(0xFFFFC5D6).copy(alpha = 0.55f)
+                    )
+                ),
+                shape = CircleShape
+            )
             .clickable(enabled = !isLoading) { onClick() },
         contentAlignment = Alignment.Center
     ) {
         if (isLoading) {
             CircularProgressIndicator(
                 modifier = Modifier.size(22.dp),
-                color = Color(0xFF141414),
+                color = Color.White,
                 strokeWidth = 2.5.dp
             )
         } else {
             Text(
                 text = text,
-                fontSize = 15.sp,
+                fontSize = 15.5.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = Color(0xFF141414),
-                letterSpacing = 0.5.sp
+                color = Color.White,
+                letterSpacing = 0.4.sp
             )
         }
     }
 }
 
 /**
- * Google Sign In Button with Official 4-Color Icon
+ * Frosted Rose-Pearl Liquid Glass Google Sign In Button
  */
 @Composable
 private fun GoogleSignInButton(
@@ -818,9 +826,26 @@ private fun GoogleSignInButton(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(50.dp)
-            .clip(RoundedCornerShape(25.dp))
-            .background(Color.White.copy(alpha = 0.95f))
+            .height(52.dp)
+            .clip(CircleShape)
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        Color(0xFFFCF5F7).copy(alpha = 0.92f),
+                        Color(0xFFF3DFE5).copy(alpha = 0.82f)
+                    )
+                )
+            )
+            .border(
+                width = 1.dp,
+                brush = Brush.linearGradient(
+                    listOf(
+                        Color.White.copy(alpha = 0.95f),
+                        LiquidGlassPalette.BurgundyRimBright.copy(alpha = 0.60f)
+                    )
+                ),
+                shape = CircleShape
+            )
             .clickable { onClick() }
             .padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center
@@ -834,8 +859,8 @@ private fun GoogleSignInButton(
             Text(
                 text = "Google ilə davam et",
                 fontSize = 14.5.sp,
-                fontWeight = FontWeight.Medium,
-                color = Color(0xFF1F1F1F),
+                fontWeight = FontWeight.SemiBold,
+                color = LiquidGlassPalette.BurgundyDeep,
                 letterSpacing = 0.2.sp
             )
         }

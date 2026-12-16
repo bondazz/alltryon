@@ -1,75 +1,100 @@
 import SwiftUI
+import AVKit
 
-/// Screen 01 — Launch / Brand Entry:
-/// Minimal monogram & editorial wordmark `TRYON` with zero artificial delay and smooth opacity transition.
+/// Screen 01: Silent 120fps Cold-Start Splash Screen (`Alltryon-Atelier-120fps.mp4`, 4.90s).
+/// Plays ONCE per fresh process launch; never replays when returning from background.
 public struct LaunchView: View {
-    @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.adaptiveLayout) private var layout
+    public let onSplashFinished: () -> Void
 
-    public let l10n: LocalizationManager
-    public let onFinished: () -> Void
+    @State private var hasFinished = false
+    @State private var player: AVPlayer? = nil
 
-    @State private var appeared: Bool = false
-
-    public init(l10n: LocalizationManager, onFinished: @escaping () -> Void) {
-        self.l10n = l10n
-        self.onFinished = onFinished
+    public init(onSplashFinished: @escaping () -> Void) {
+        self.onSplashFinished = onSplashFinished
     }
 
     public var body: some View {
-        let palette = TryOnTheme.palette(for: colorScheme)
-
         ZStack {
-            palette.primaryCanvas
+            // Instant 0ms visual anchor matching exact first frame of Alltryon-Atelier-120fps.mp4
+            Image("splash_frame_first")
+                .resizable()
+                .scaledToFill()
                 .ignoresSafeArea()
 
-            VStack(spacing: 18) {
-                Spacer()
-
-                // Minimalist Atelier Monogram Emblem
-                ZStack {
-                    Circle()
-                        .strokeBorder(palette.hairlineBorder, lineWidth: 1)
-                        .frame(width: 72, height: 72)
-
-                    Text("T")
-                        .font(TryOnTheme.displayFont(size: 32, scale: layout.fontScale, weight: .light))
-                        .foregroundStyle(palette.primaryText)
-                }
-                .scaleEffect(appeared ? 1.0 : 0.94)
-                .opacity(appeared ? 1.0 : 0.0)
-
-                Text(l10n.t(.appTitle))
-                    .font(TryOnTheme.displayFont(size: 38, scale: layout.fontScale, weight: .regular))
-                    .tracking(8)
-                    .foregroundStyle(palette.primaryText)
-                    .editorialResponsiveText(lines: 1)
-
-                Text(l10n.t(.quietLuxurySubtitle))
-                    .font(TryOnTheme.monoFont(size: 11, scale: layout.fontScale))
-                    .tracking(1.4)
-                    .foregroundStyle(palette.secondaryText)
-                    .multilineTextAlignment(.center)
-                    .editorialResponsiveText(lines: 2)
-                    .padding(.horizontal, layout.horizontalPadding)
-
-                Spacer()
-
-                Text("ATELIER EDITION • iOS")
-                    .font(TryOnTheme.monoFont(size: 10, scale: layout.fontScale))
-                    .tracking(2.0)
-                    .foregroundStyle(palette.secondaryText.opacity(0.75))
-                    .padding(.bottom, 24)
+            if let player {
+                SilentSplashPlayerRepresentable(player: player)
+                    .ignoresSafeArea()
             }
         }
         .onAppear {
-            withAnimation(.easeOut(duration: 0.35)) {
-                appeared = true
-            }
-            Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(450))
-                onFinished()
-            }
+            startSilentSplash()
+        }
+        .onDisappear {
+            player?.pause()
+            player = nil
         }
     }
+
+    private func startSilentSplash() {
+        if let url = Bundle.main.url(forResource: "splash_video", withExtension: "mp4") {
+            let item = AVPlayerItem(url: url)
+            let avPlayer = AVPlayer(playerItem: item)
+            avPlayer.isMuted = true
+            avPlayer.volume = 0.0
+            avPlayer.actionAtItemEnd = .pause
+            self.player = avPlayer
+
+            NotificationCenter.default.addObserver(
+                forName: .AVPlayerItemDidPlayToEndTime,
+                object: item,
+                queue: .main
+            ) { _ in
+                Task { @MainActor in
+                    finishOnce()
+                }
+            }
+            avPlayer.play()
+        }
+
+        // Safety timeout: 5.15s (video is 4.90s)
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 5_150_000_000)
+            finishOnce()
+        }
+    }
+
+    @MainActor
+    private func finishOnce() {
+        guard !hasFinished else { return }
+        hasFinished = true
+        player?.pause()
+        onSplashFinished()
+    }
 }
+
+#if canImport(UIKit)
+private struct SilentSplashPlayerRepresentable: UIViewRepresentable {
+    let player: AVPlayer
+
+    func makeUIView(context: Context) -> PlayerContainerView {
+        let view = PlayerContainerView()
+        view.playerLayer.player = player
+        view.playerLayer.videoGravity = .resizeAspectFill
+        return view
+    }
+
+    func updateUIView(_ uiView: PlayerContainerView, context: Context) {
+        uiView.playerLayer.player = player
+    }
+
+    final class PlayerContainerView: UIView {
+        override static var layerClass: AnyClass { AVPlayerLayer.self }
+        var playerLayer: AVPlayerLayer { layer as! AVPlayerLayer }
+    }
+}
+#else
+private struct SilentSplashPlayerRepresentable: View {
+    let player: AVPlayer
+    var body: some View { VideoPlayer(player: player) }
+}
+#endif

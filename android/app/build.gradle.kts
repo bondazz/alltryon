@@ -1,3 +1,11 @@
+import java.util.Properties
+
+val localProps = Properties().apply {
+    val f = rootProject.file("local.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+val openAiApiKey = (localProps.getProperty("OPENAI_API_KEY") ?: System.getenv("OPENAI_API_KEY") ?: "").trim()
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -21,6 +29,7 @@ android {
             useSupportLibrary = true
         }
         buildConfigField("String", "API_BASE_URL", "\"https://api.tryon.atelier/v1/\"")
+        buildConfigField("String", "OPENAI_API_KEY", "\"$openAiApiKey\"")
     }
 
     buildTypes {

@@ -13,40 +13,32 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Clear
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tryon.app.domain.model.GarmentCategory
@@ -55,24 +47,30 @@ import com.tryon.app.localization.LocalTryOnStrings
 import com.tryon.app.ui.adaptive.LocalAdaptiveLayout
 import com.tryon.app.ui.components.AtelierHairlineCard
 import com.tryon.app.ui.components.GarmentEditorialThumbnail
+import com.tryon.app.ui.components.LiquidGlassPalette
+import com.tryon.app.ui.components.LiquidGlassSurface
 import com.tryon.app.ui.theme.LocalTryOnColors
 import com.tryon.app.viewmodel.TryOnUiState
+import java.util.Calendar
 
 /**
- * Screen 05: Garment Selection / Explore Screen
- * Uses LazyVerticalGrid(GridCells.Adaptive(minSize = adaptive.gridMinCellWidth)) so cards
- * automatically scale from 2 columns on compact/standard phones to 3-4 columns on foldables/tablets
- * without ever clipping or overlapping.
+ * Screen 05: Explore / Geyim Seçimi
+ * - Sol tərəfdə ayın tarixi
+ * - Həmin tarixdə yaradılan / əlavə edilən geyimlər 2 sütun şəklində
+ * - Şəkillərin altında yazı yoxdur, yalnız təmiz və professional "Geyimi seç" butonu
+ * - Şəkillərin üzərində zərif glassmorphic Sevimli (ürək) və Silmə (zibil qutusu) ikonları
+ * - Axtarış və kateqoriya filterləri yığışdırılıb
  */
 @Composable
 fun GarmentSelectionScreen(
     uiState: TryOnUiState,
-    onSelectCategory: (GarmentCategory) -> Unit,
-    onUpdateSearchQuery: (String) -> Unit,
-    onToggleFavoritesFilter: () -> Unit,
+    onSelectCategory: (GarmentCategory) -> Unit = {},
+    onUpdateSearchQuery: (String) -> Unit = {},
+    onToggleFavoritesFilter: () -> Unit = {},
     onToggleGarmentFavorite: (String) -> Unit,
     onSelectGarmentForStudio: (GarmentItem) -> Unit,
-    onCustomGarmentUploaded: (String) -> Unit
+    onCustomGarmentUploaded: (String) -> Unit,
+    onDeleteGarment: (String) -> Unit = {}
 ) {
     val colors = LocalTryOnColors.current
     val strings = LocalTryOnStrings.current
@@ -86,142 +84,42 @@ fun GarmentSelectionScreen(
         }
     }
 
-    LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = adaptive.gridMinCellWidth),
+    // Group garments by formatted date: e.g. "06 Noyabr 2026"
+    val groupedByDate = remember(uiState.garments) {
+        uiState.garments.groupBy { formatGroupDate(it.createdAtEpochMs) }
+    }
+
+    LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(colors.primaryCanvas),
+            .background(Color.Transparent),
         contentPadding = PaddingValues(
             horizontal = adaptive.horizontalPadding,
             vertical = adaptive.verticalSpacing
         ),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Header & Search Section spanning full width
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Header
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     text = strings.exploreTitle,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.SansSerif,
-                    color = colors.primaryText,
-                    letterSpacing = (-0.3).sp
+                    color = Color.White,
+                    letterSpacing = (-0.4).sp
                 )
                 Text(
-                    text = strings.exploreSubtitle,
+                    text = "Kolleksiyadakı geyimləri seçin və ya öz qarderobunuzdan əlavə edin",
                     fontSize = 13.sp,
                     fontFamily = FontFamily.SansSerif,
-                    color = colors.secondaryText
+                    color = Color.White.copy(alpha = 0.82f)
                 )
 
-                // Search Bar + Favorites Toggle
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    OutlinedTextField(
-                        value = uiState.searchQuery,
-                        onValueChange = onUpdateSearchQuery,
-                        placeholder = {
-                            Text(
-                                text = strings.searchGarmentsPlaceholder,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = colors.secondaryText,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = Icons.Outlined.Search,
-                                contentDescription = null,
-                                tint = colors.secondaryText
-                            )
-                        },
-                        trailingIcon = {
-                            if (uiState.searchQuery.isNotEmpty()) {
-                                IconButton(onClick = { onUpdateSearchQuery("") }) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.Clear,
-                                        contentDescription = null,
-                                        tint = colors.secondaryText
-                                    )
-                                }
-                            }
-                        },
-                        singleLine = true,
-                        shape = RoundedCornerShape(12.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = colors.elevatedSurface,
-                            unfocusedContainerColor = colors.elevatedSurface,
-                            focusedBorderColor = colors.primaryCtaBg,
-                            unfocusedBorderColor = colors.hairlineBorder.copy(alpha = 0.6f),
-                            focusedTextColor = colors.primaryText,
-                            unfocusedTextColor = colors.primaryText
-                        ),
-                        modifier = Modifier.weight(1f)
-                    )
+                Spacer(modifier = Modifier.height(4.dp))
 
-                    // Favorites Filter Chip
-                    Box(
-                        modifier = Modifier
-                            .height(54.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(if (uiState.showFavoritesOnly) colors.primaryCtaBg else colors.elevatedSurface)
-                            .border(1.dp, if (uiState.showFavoritesOnly) colors.accent else colors.hairlineBorder, RoundedCornerShape(12.dp))
-                            .clickable(onClick = onToggleFavoritesFilter)
-                            .padding(horizontal = 12.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Icon(
-                                imageVector = if (uiState.showFavoritesOnly) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder,
-                                contentDescription = null,
-                                tint = if (uiState.showFavoritesOnly) colors.accent else colors.primaryText,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            if (!adaptive.isCompactScreen) {
-                                Text(
-                                    text = strings.filterFavoritesOnly,
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = if (uiState.showFavoritesOnly) colors.primaryCtaText else colors.primaryText
-                                )
-                            }
-                        }
-                    }
-                }
-
-                // Category Chips Row
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    contentPadding = PaddingValues(vertical = 2.dp)
-                ) {
-                    items(GarmentCategory.entries, key = { it.id }) { category ->
-                        val isSelected = uiState.selectedCategory == category
-                        Box(
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .background(if (isSelected) colors.primaryCtaBg else colors.elevatedSurface)
-                                .border(1.dp, if (isSelected) colors.accent else colors.hairlineBorder, CircleShape)
-                                .clickable { onSelectCategory(category) }
-                                .padding(horizontal = 14.dp, vertical = 8.dp)
-                        ) {
-                            Text(
-                                text = strings.categoryLabel(category),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = if (isSelected) colors.primaryCtaText else colors.primaryText
-                            )
-                        }
-                    }
-                }
-
-                // Custom Garment Upload Banner Card
+                // Custom Garment Upload Card
                 AtelierHairlineCard(
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
@@ -233,32 +131,34 @@ fun GarmentSelectionScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(adaptive.cardPadding),
+                            .padding(14.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(44.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(colors.accentSoft),
-                            contentAlignment = Alignment.Center
+                        LiquidGlassSurface(
+                            modifier = Modifier.size(44.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            cornerRadiusForMeniscus = 14.dp,
+                            elevation = 4.dp
                         ) {
-                            Icon(
-                                imageVector = Icons.Outlined.AddPhotoAlternate,
-                                contentDescription = null,
-                                tint = colors.accent
-                            )
+                            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Outlined.AddPhotoAlternate,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = strings.uploadCustomGarment,
-                                style = MaterialTheme.typography.titleMedium,
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                                 color = colors.primaryText
                             )
                             Text(
-                                text = strings.uploadCustomGarmentSub,
-                                style = MaterialTheme.typography.bodyMedium,
+                                text = "Qalereyadan yeni geyim şəkli əlavə edin",
+                                style = MaterialTheme.typography.bodySmall,
                                 color = colors.secondaryText
                             )
                         }
@@ -267,120 +167,179 @@ fun GarmentSelectionScreen(
             }
         }
 
-        // Adaptive Garment Grid Items
-        items(uiState.filteredGarments, key = { it.id }) { garment ->
-            val isSelected = garment.id == uiState.selectedGarment.id
-            AtelierHairlineCard(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .border(
-                        width = if (isSelected) 2.dp else 1.dp,
-                        color = if (isSelected) colors.primaryCtaBg else colors.hairlineBorder,
-                        shape = RoundedCornerShape(14.dp)
-                    ),
-                onClick = { onSelectGarmentForStudio(garment) }
-            ) {
-                Column {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(if (adaptive.isCompactScreen) 168.dp else 196.dp)
-                    ) {
-                        GarmentEditorialThumbnail(
-                            garment = garment,
-                            modifier = Modifier.fillMaxSize()
-                        )
-
-                        // Favorite Icon
-                        IconButton(
-                            onClick = { onToggleGarmentFavorite(garment.id) },
-                            modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .padding(6.dp)
-                                .size(32.dp)
-                                .clip(CircleShape)
-                                .background(colors.elevatedSurface.copy(alpha = 0.90f))
-                        ) {
-                            Icon(
-                                imageVector = if (garment.isFavorite) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder,
-                                contentDescription = null,
-                                tint = if (garment.isFavorite) colors.accent else colors.primaryText,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
-
-                        if (isSelected) {
-                            Row(
-                                modifier = Modifier
-                                    .align(Alignment.BottomStart)
-                                    .padding(8.dp)
-                                    .clip(CircleShape)
-                                    .background(colors.primaryCtaBg)
-                                    .padding(horizontal = 8.dp, vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Check,
-                                    contentDescription = null,
-                                    tint = colors.primaryCtaText,
-                                    modifier = Modifier.size(12.dp)
-                                )
-                                Text(
-                                    text = strings.selectedBadge,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = colors.primaryCtaText
-                                )
-                            }
-                        }
-                    }
-
-                    Column(
-                        modifier = Modifier.padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Text(
-                            text = garment.brand,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = colors.secondaryText,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = garment.localizedTitle(uiState.language),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = colors.primaryText,
-                            maxLines = 2,
-                            minLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = garment.localizedFabric(uiState.language),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = colors.secondaryText,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(colors.secondaryCanvas)
-                                .padding(vertical = 7.dp),
-                            contentAlignment = Alignment.Center
+        // Garments Grouped by Date
+        if (uiState.garments.isEmpty()) {
+            item {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 48.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "Heç bir geyim yoxdur.\nYuxarıdakı düymə ilə qalereyadan geyim əlavə edin.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.secondaryText
+                    )
+                }
+            }
+        } else {
+            groupedByDate.forEach { (dateLabel, dateGarments) ->
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        // Date Label inside sleek Burgundy Liquid Glass pill (100% legible over burgundy & white)
+                        LiquidGlassSurface(
+                            shape = CircleShape,
+                            cornerRadiusForMeniscus = 14.dp,
+                            elevation = 4.dp,
+                            modifier = Modifier.padding(top = 6.dp, bottom = 2.dp)
                         ) {
                             Text(
-                                text = strings.selectForTryOn,
-                                style = MaterialTheme.typography.labelLarge,
-                                color = colors.primaryText,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                text = dateLabel,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color.White,
+                                fontFamily = FontFamily.SansSerif,
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
                             )
+                        }
+
+                        // 2-Column Grid for this date
+                        dateGarments.chunked(2).forEach { rowItems ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                rowItems.forEach { garment ->
+                                    val isSelected = garment.id == uiState.selectedGarment.id
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        // Image Box (Burgundy Liquid Glass frame)
+                                        LiquidGlassSurface(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .aspectRatio(0.74f)
+                                                .then(
+                                                    if (isSelected) Modifier.border(
+                                                        width = 2.dp,
+                                                        color = LiquidGlassPalette.BurgundyRimBright,
+                                                        shape = RoundedCornerShape(22.dp)
+                                                    ) else Modifier
+                                                )
+                                                .clickable { onSelectGarmentForStudio(garment) },
+                                            shape = RoundedCornerShape(22.dp),
+                                            cornerRadiusForMeniscus = 22.dp,
+                                            elevation = 8.dp,
+                                            translucentBodyAlpha = 0.85f
+                                        ) {
+                                            GarmentEditorialThumbnail(
+                                                garment = garment,
+                                                modifier = Modifier.fillMaxSize()
+                                            )
+
+                                            // Liquid Glass Delete Icon (Top-Left)
+                                            LiquidGlassSurface(
+                                                modifier = Modifier
+                                                    .align(Alignment.TopStart)
+                                                    .padding(8.dp)
+                                                    .size(34.dp)
+                                                    .clickable { onDeleteGarment(garment.id) },
+                                                shape = CircleShape,
+                                                cornerRadiusForMeniscus = 17.dp,
+                                                elevation = 4.dp,
+                                                darkTinted = true
+                                            ) {
+                                                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                                    Icon(
+                                                        imageVector = Icons.Outlined.Delete,
+                                                        contentDescription = "Sil",
+                                                        tint = Color.White.copy(alpha = 0.95f),
+                                                        modifier = Modifier.size(16.dp)
+                                                    )
+                                                }
+                                            }
+
+                                            // Liquid Glass Favorite Icon (Top-Right)
+                                            LiquidGlassSurface(
+                                                modifier = Modifier
+                                                    .align(Alignment.TopEnd)
+                                                    .padding(8.dp)
+                                                    .size(34.dp)
+                                                    .clickable { onToggleGarmentFavorite(garment.id) },
+                                                shape = CircleShape,
+                                                cornerRadiusForMeniscus = 17.dp,
+                                                elevation = 4.dp,
+                                                darkTinted = true
+                                            ) {
+                                                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                                    Icon(
+                                                        imageVector = if (garment.isFavorite) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder,
+                                                        contentDescription = "Sevimli",
+                                                        tint = if (garment.isFavorite) Color(0xFFFF6B8B) else Color.White,
+                                                        modifier = Modifier.size(16.dp)
+                                                    )
+                                                }
+                                            }
+                                        }
+
+                                        // Sole Button: "Geyimi seç" / "Seçildi" in Burgundy Liquid Glass
+                                        LiquidGlassSurface(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clickable { onSelectGarmentForStudio(garment) },
+                                            shape = CircleShape,
+                                            cornerRadiusForMeniscus = 18.dp,
+                                            elevation = if (isSelected) 6.dp else 4.dp,
+                                            darkTinted = isSelected
+                                        ) {
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(vertical = 9.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.Center
+                                            ) {
+                                                if (isSelected) {
+                                                    Icon(
+                                                        imageVector = Icons.Outlined.Check,
+                                                        contentDescription = null,
+                                                        tint = Color(0xFFFFD5E2),
+                                                        modifier = Modifier.size(15.dp)
+                                                    )
+                                                    Spacer(modifier = Modifier.size(5.dp))
+                                                }
+                                                Text(
+                                                    text = if (isSelected) "Seçildi" else "Geyimi seç",
+                                                    fontSize = 13.sp,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = Color.White
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                                if (rowItems.size == 1) {
+                                    Spacer(modifier = Modifier.weight(1f))
+                                }
+                            }
                         }
                     }
                 }
             }
         }
     }
+}
+
+private fun formatGroupDate(epochMs: Long): String {
+    val cal = Calendar.getInstance().apply { timeInMillis = epochMs }
+    val day = cal.get(Calendar.DAY_OF_MONTH)
+    val monthName = when (cal.get(Calendar.MONTH)) {
+        0 -> "Yanvar"; 1 -> "Fevral"; 2 -> "Mart"; 3 -> "Aprel"
+        4 -> "May"; 5 -> "İyun"; 6 -> "İyul"; 7 -> "Avqust"
+        8 -> "Sentyabr"; 9 -> "Oktyabr"; 10 -> "Noyabr"; else -> "Dekabr"
+    }
+    val year = cal.get(Calendar.YEAR)
+    return String.format("%02d %s %d", day, monthName, year)
 }

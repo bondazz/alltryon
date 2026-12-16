@@ -211,18 +211,24 @@ class SupabaseService(
     suspend fun saveUserPortrait(
         userId: String,
         portrait: UserPhoto,
-        imageBytes: ByteArray?
+        imageBytes: ByteArray?,
+        userDisplayName: String? = null
     ): Result<UserPhoto> = withContext(Dispatchers.IO) {
         try {
             // Ensure profile exists to satisfy user_id foreign key constraint
-            syncUserProfile(userId, fullName = "Atelier Member", language = AppLanguage.AZ, theme = ThemePreference.SYSTEM)
+            syncUserProfile(userId, fullName = userDisplayName ?: "Atelier Member", language = AppLanguage.AZ, theme = ThemePreference.SYSTEM)
 
             // 1. Primary Storage: Upload directly to Cloudflare R2 Object Storage
-            // Supabase Storage quota is NOT consumed; Supabase DB only stores the public R2 URL.
+            // Naming convention: user's name slug + timestamp (e.g. samir_miriyev_1730000000000.jpg)
             var imageUrl = portrait.localPathOrUri
             if (imageBytes != null) {
+                val rawName = if (!userDisplayName.isNullOrBlank()) userDisplayName else "member"
+                val userSlug = rawName.lowercase().replace(Regex("[^a-z0-9]"), "_").trim('_')
+                val cleanSlug = if (userSlug.isBlank()) "user" else userSlug
+                val r2Key = "portraits/${cleanSlug}_${System.currentTimeMillis()}.jpg"
+
                 val r2Res = r2Client.uploadFile(
-                    key = "portraits/$userId/${portrait.id}.jpg",
+                    key = r2Key,
                     fileBytes = imageBytes,
                     mimeType = "image/jpeg"
                 )
@@ -278,7 +284,7 @@ class SupabaseService(
     suspend fun deleteUserPortrait(userId: String, portraitId: String): Result<Unit> = withContext(Dispatchers.IO) {
         try {
             // 1. Delete from Cloudflare R2 Object Storage
-            r2Client.deleteFile("users/$userId/portraits/$portraitId.jpg")
+            r2Client.deleteFile("portraits/$userId/$portraitId.jpg")
 
             // 2. Delete from Supabase Database
             val request = buildRequest("/rest/v1/user_portraits?id=eq.$portraitId&user_id=eq.$userId")
@@ -293,6 +299,23 @@ class SupabaseService(
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error deleteUserPortrait: ${e.message}", e)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun deleteGarment(garmentId: String): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
+            val request = buildRequest("/rest/v1/catalog_garments?id=eq.$garmentId")
+                .delete()
+                .build()
+            httpClient.newCall(request).execute().use { response ->
+                if (response.isSuccessful || response.code == 204) {
+                    Result.success(Unit)
+                } else {
+                    Result.failure(Exception("deleteGarment error ${response.code}"))
+                }
+            }
+        } catch (e: Exception) {
             Result.failure(e)
         }
     }
@@ -385,7 +408,7 @@ class SupabaseService(
                                 isFavorite = obj.optBoolean("is_favorite", false),
                                 isSavedToWardrobe = obj.optBoolean("is_saved_to_wardrobe", true),
                                 confidenceScore = obj.optDouble("confidence_score", 0.99).toFloat(),
-                                providerName = "gpt-image-2.5-sunburst",
+                                providerName = OpenAiConfig.MODEL,
                                 resultImageUrl = obj.optString("result_image_url")
                             )
                         )

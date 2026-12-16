@@ -1,186 +1,92 @@
 import SwiftUI
 
-/// Root coordinator view managing:
-/// - Screen 01 (`LaunchView`)
-/// - Screen 02 (`OnboardingView`)
-/// - 5-Tab Atelier Navigation Shell (`Home`, `Explore`, `Try On`, `Wardrobe`, `Profile`)
-/// - Safe-area-aware floating tab bar that never collides with scrollable content
-/// - Background synthesis notification pill & status toast banner
+/// Root Coordinator — 100% Parity with Android (`TryOnAppRoot.kt`):
+/// - Cold-start silent 120fps splash video (plays ONCE per process launch, never on background resume)
+/// - Burgundy Liquid Glass AuthView (NO Guest Login)
+/// - Unified Burgundy -> White Ambient Backdrop behind all 5 pre-warmed tabs for 0ms instant switching
+/// - NotificationCenterView rendered inside main shell so LiquidWaterBottomBar remains visible
+/// - LiquidWaterBottomBar automatically hides when keyboard is open in AI Chat
 public struct RootCoordinatorView: View {
-    @Environment(\.colorScheme) private var colorScheme
-
     @Bindable public var viewModel: TryOnViewModel
-    @Bindable public var l10n: LocalizationManager
+    @State private var isChatKeyboardOpen: Bool = false
 
-    public init(viewModel: TryOnViewModel, l10n: LocalizationManager) {
+    public init(viewModel: TryOnViewModel) {
         self.viewModel = viewModel
-        self.l10n = l10n
     }
 
     public var body: some View {
-        AdaptiveScreenContainer { layout in
-            let palette = TryOnTheme.palette(for: colorScheme)
-
-            ZStack(alignment: .bottom) {
-                palette.primaryCanvas
-                    .ignoresSafeArea()
-
-                if viewModel.showLaunchSplash {
-                    LaunchView(l10n: l10n) {
-                        withAnimation(.easeInOut(duration: 0.3)) {
-                            viewModel.showLaunchSplash = false
-                        }
+        ZStack {
+            if viewModel.showLaunchSplash {
+                LaunchView {
+                    withAnimation(.easeOut(duration: 0.25)) {
+                        viewModel.finishLaunch()
                     }
-                } else if !viewModel.hasCompletedOnboarding {
-                    OnboardingView(l10n: l10n) {
-                        withAnimation(.easeInOut(duration: 0.3)) {
-                            viewModel.completeOnboarding()
-                        }
-                    }
-                } else {
-                    // Main 5-Tab Atelier Content
-                    ZStack(alignment: .top) {
-                        Group {
-                            switch viewModel.activeTab {
-                            case .home:
-                                StudioHomeView(viewModel: viewModel, l10n: l10n)
-                            case .explore:
-                                GarmentSelectionView(viewModel: viewModel, l10n: l10n)
-                            case .studio:
-                                TryOnStudioView(viewModel: viewModel, l10n: l10n)
-                            case .wardrobe:
-                                WardrobeView(viewModel: viewModel, l10n: l10n)
-                            case .profile:
-                                ProfileSettingsView(viewModel: viewModel, l10n: l10n)
-                            }
-                        }
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-
-                        // Floating Background Job Pill or Toast Notification
-                        VStack(spacing: 8) {
-                            if viewModel.isGenerating && viewModel.isJobRunningInBackground {
-                                Button {
-                                    viewModel.isJobRunningInBackground = false
-                                    viewModel.activeTab = .studio
-                                } label: {
-                                    HStack(spacing: 10) {
-                                        ProgressView()
-                                            .tint(palette.primaryCTAText)
-                                            .scaleEffect(0.85)
-
-                                        Text(l10n.t(.progressBannerRunning))
-                                            .font(TryOnTheme.bodyFont(size: 12, scale: layout.fontScale, weight: .semibold))
-                                            .foregroundStyle(palette.primaryCTAText)
-                                            .lineLimit(1)
-
-                                        Text(String(format: "%.1fs", viewModel.elapsedSeconds))
-                                            .font(TryOnTheme.monoFont(size: 11, scale: layout.fontScale))
-                                            .foregroundStyle(palette.primaryCTAText.opacity(0.8))
-                                    }
-                                    .padding(.horizontal, 16)
-                                    .padding(.vertical, 10)
-                                    .background(Capsule().fill(palette.primaryCTA))
-                                    .shadow(color: .black.opacity(0.18), radius: 10, y: 4)
-                                }
-                                .buttonStyle(.plain)
-                            }
-
-                            if let toast = viewModel.statusToastMessage {
-                                HStack(spacing: 8) {
-                                    Image(systemName: "checkmark.circle.fill")
-                                        .foregroundStyle(palette.success)
-                                    Text(toast)
-                                        .font(TryOnTheme.bodyFont(size: 12, scale: layout.fontScale, weight: .medium))
-                                        .foregroundStyle(palette.primaryText)
-                                        .lineLimit(2)
-                                }
-                                .padding(.horizontal, 16)
-                                .padding(.vertical, 10)
-                                .background(
-                                    Capsule().fill(palette.elevatedSurface)
-                                )
-                                .overlay(
-                                    Capsule().strokeBorder(palette.hairlineBorder, lineWidth: 1)
-                                )
-                                .shadow(color: .black.opacity(0.14), radius: 10, y: 4)
-                                .transition(.move(edge: .top).combined(with: .opacity))
-                            }
-                        }
-                        .padding(.top, 6)
-                        .padding(.horizontal, layout.horizontalPadding)
-                    }
-
-                    // Responsive Bottom Editorial Tab Bar
-                    editorialTabBar(layout: layout, palette: palette)
                 }
+                .transition(.opacity)
+            } else if !viewModel.isAuthenticated {
+                AuthView(viewModel: viewModel)
+                    .transition(.opacity)
+            } else {
+                mainAppShell
             }
-            .preferredColorScheme(viewModel.appearancePreference.colorScheme)
-            .sheet(isPresented: $viewModel.showPhotoSetupSheet) {
-                PhotoSetupView(viewModel: viewModel, l10n: l10n)
-            }
-            .sheet(isPresented: $viewModel.showResultSheet) {
-                if let result = viewModel.currentResult {
-                    ResultPresentationView(viewModel: viewModel, result: result, l10n: l10n)
-                }
+        }
+        .preferredColorScheme(viewModel.appearancePreference.colorScheme)
+        .sheet(isPresented: $viewModel.showPhotoSetupSheet) {
+            PhotoSetupView(viewModel: viewModel) {
+                viewModel.showPhotoSetupSheet = false
             }
         }
     }
 
-    @ViewBuilder
-    private func editorialTabBar(layout: AdaptiveLayoutMetrics, palette: TryOnTheme.Palette) -> some View {
-        HStack(spacing: 0) {
-            ForEach(AppTab.allCases) { tab in
-                let isSelected = viewModel.activeTab == tab
-                let isCenterStudio = (tab == .studio)
+    private var mainAppShell: some View {
+        ZStack(alignment: .bottom) {
+            // Single shared Burgundy -> White Ambient Backdrop
+            LiquidGlassAmbientBackdrop()
 
-                Button {
-                    withAnimation(.spring(response: 0.28, dampingFraction: 0.84)) {
-                        viewModel.activeTab = tab
-                    }
-                } label: {
-                    VStack(spacing: 4) {
-                        Image(systemName: tab.systemIcon)
-                            .font(.system(size: isCenterStudio ? 17 : 15, weight: isSelected ? .semibold : .regular))
-                            .foregroundStyle(
-                                isCenterStudio
-                                    ? (isSelected ? palette.primaryCTAText : palette.primaryText)
-                                    : (isSelected ? palette.primaryText : palette.secondaryText)
-                            )
-                            .frame(width: isCenterStudio ? 38 : 28, height: 28)
-                            .background(
-                                Group {
-                                    if isCenterStudio {
-                                        Capsule().fill(isSelected ? palette.primaryCTA : palette.secondaryCanvas)
-                                    } else {
-                                        Color.clear
-                                    }
-                                }
-                            )
+            // Pre-warmed 5-Tab ZStack for instant 0ms switching with preserved scroll & image state
+            ZStack {
+                StudioHomeView(viewModel: viewModel)
+                    .opacity(isTabVisible(.home) ? 1 : 0)
+                    .allowsHitTesting(isTabVisible(.home))
 
-                        Text(l10n.t(tab.titleKey))
-                            .font(TryOnTheme.bodyFont(size: 10, scale: layout.fontScale, weight: isSelected ? .semibold : .regular))
-                            .foregroundStyle(isSelected ? palette.primaryText : palette.secondaryText)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.75)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
+                GarmentSelectionView(viewModel: viewModel)
+                    .opacity(isTabVisible(.explore) ? 1 : 0)
+                    .allowsHitTesting(isTabVisible(.explore))
+
+                TryOnStudioView(viewModel: viewModel)
+                    .opacity(isTabVisible(.studio) ? 1 : 0)
+                    .allowsHitTesting(isTabVisible(.studio))
+
+                AiStylistChatView(viewModel: viewModel, isKeyboardFocused: $isChatKeyboardOpen)
+                    .opacity(isTabVisible(.chat) ? 1 : 0)
+                    .allowsHitTesting(isTabVisible(.chat))
+
+                ProfileSettingsView(viewModel: viewModel)
+                    .opacity(isTabVisible(.profile) ? 1 : 0)
+                    .allowsHitTesting(isTabVisible(.profile))
+
+                // Notifications Overlay INSIDE shell so bottom navbar stays visible!
+                if viewModel.showNotificationScreen {
+                    NotificationCenterView(viewModel: viewModel)
+                        .transition(.opacity)
                 }
-                .buttonStyle(.plain)
+            }
+
+            // Hide Waterline Bottom Navbar when typing in AI Chat; show everywhere else (including Notifications!)
+            let hideBottomBar = !viewModel.showNotificationScreen && viewModel.activeTab == .chat && isChatKeyboardOpen
+            if !hideBottomBar {
+                LiquidWaterBottomBar(activeTab: $viewModel.activeTab) { selected in
+                    if viewModel.showNotificationScreen {
+                        viewModel.showNotificationScreen = false
+                    }
+                    viewModel.activeTab = selected
+                }
+                .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .padding(.horizontal, 10)
-        .padding(.bottom, max(layout.safeAreaBottom * 0.25, 4))
-        .background(
-            RoundedRectangle(cornerRadius: 26, style: .continuous)
-                .fill(palette.elevatedSurface.opacity(0.96))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 26, style: .continuous)
-                        .strokeBorder(palette.hairlineBorder, lineWidth: 1)
-                )
-                .shadow(color: .black.opacity(0.08), radius: 14, y: 4)
-        )
-        .padding(.horizontal, layout.horizontalPadding)
-        .padding(.bottom, 6)
+    }
+
+    private func isTabVisible(_ tab: AppTab) -> Bool {
+        !viewModel.showNotificationScreen && viewModel.activeTab == tab
     }
 }

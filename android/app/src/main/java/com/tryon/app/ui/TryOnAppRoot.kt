@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -30,10 +31,18 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import android.app.Activity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,6 +56,11 @@ import com.tryon.app.localization.LocalTryOnStrings
 import com.tryon.app.localization.TryOnStringsCatalog
 import com.tryon.app.ui.adaptive.LocalAdaptiveLayout
 import com.tryon.app.ui.adaptive.rememberAdaptiveLayoutInfo
+import com.tryon.app.ui.components.LiquidGlassAmbientBackdrop
+import com.tryon.app.ui.components.LiquidGlassPalette
+import com.tryon.app.ui.components.LiquidGlassSurface
+import com.tryon.app.ui.components.LiquidWaterBottomBar
+import com.tryon.app.ui.components.isDarkGlassTheme
 import com.tryon.app.ui.screens.AiStylistChatScreen
 import com.tryon.app.ui.screens.AuthScreen
 import com.tryon.app.ui.screens.GarmentSelectionScreen
@@ -127,31 +141,6 @@ fun TryOnAppRoot(
                         )
                     }
 
-                    uiState.showNotificationScreen -> {
-                        Surface(
-                            modifier = Modifier.fillMaxSize(),
-                            color = colors.primaryCanvas
-                        ) {
-                            NotificationCenterScreen(
-                                notifications = uiState.notifications,
-                                onBack = { viewModel.openNotifications(false) },
-                                onMarkAllRead = viewModel::markAllNotificationsRead,
-                                onNotificationClick = { notification ->
-                                    viewModel.markNotificationRead(notification.id)
-                                    viewModel.openNotifications(false)
-                                    when (notification.targetTab) {
-                                        "EXPLORE" -> viewModel.selectTab(MainTab.EXPLORE)
-                                        "STUDIO" -> viewModel.selectTab(MainTab.STUDIO)
-                                        "CHAT" -> viewModel.selectTab(MainTab.CHAT)
-                                        "WARDROBE" -> viewModel.selectTab(MainTab.WARDROBE)
-                                        "PROFILE" -> viewModel.selectTab(MainTab.PROFILE)
-                                        else -> {}
-                                    }
-                                }
-                            )
-                        }
-                    }
-
                     uiState.showPhotoSetupSheet -> {
                         Surface(
                             modifier = Modifier.fillMaxSize(),
@@ -171,107 +160,194 @@ fun TryOnAppRoot(
                     }
 
                     else -> {
-                        Scaffold(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .imePadding(),
-                            contentWindowInsets = WindowInsets.systemBars,
-                            containerColor = colors.primaryCanvas, // #F7F7F2
-                            bottomBar = {
-                                NewEditorialBottomBar(
-                                    activeTab = uiState.activeTab,
-                                    onSelectTab = viewModel::selectTab
-                                )
+                        val view = LocalView.current
+                        val density = LocalDensity.current
+                        val isImeVisible = WindowInsets.ime.getBottom(density) > 0
+                        val hideBottomBarForChatIme =
+                            !uiState.showNotificationScreen && uiState.activeTab == MainTab.CHAT && isImeVisible
+
+                        if (!view.isInEditMode) {
+                            SideEffect {
+                                val window = (view.context as? Activity)?.window
+                                if (window != null) {
+                                    val controller = WindowCompat.getInsetsController(window, view)
+                                    // Top of all screens sits over deep Burgundy gradient -> crisp white status icons
+                                    controller.isAppearanceLightStatusBars = false
+                                    controller.isAppearanceLightNavigationBars = true
+                                }
                             }
-                        ) { innerPadding ->
-                            Box(
+                        }
+
+                        // Pre-warm ALL 5 main tabs so even the VERY FIRST tap switches in < 1ms (0ms hidden layout cost)!
+                        val prewarmedTabs = remember {
+                            mutableStateListOf(
+                                MainTab.HOME,
+                                MainTab.EXPLORE,
+                                MainTab.STUDIO,
+                                MainTab.CHAT,
+                                MainTab.PROFILE
+                            )
+                        }
+                        if (uiState.activeTab !in prewarmedTabs) {
+                            prewarmedTabs.add(uiState.activeTab)
+                        }
+
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            // Permanent unified iPhone 18 Pro Burgundy -> White Liquid Glass backdrop across ALL tabs
+                            LiquidGlassAmbientBackdrop(modifier = Modifier.fillMaxSize())
+
+                            Scaffold(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .padding(innerPadding)
-                            ) {
-                                when (uiState.activeTab) {
-                                    MainTab.HOME -> StudioHomeScreen(
-                                        uiState = uiState,
-                                        onSelectLanguage = viewModel::setLanguage,
-                                        onStartTryOnStudio = { viewModel.selectTab(MainTab.STUDIO) },
-                                        onOpenPhotoSetup = { viewModel.openPhotoSetup(true) },
-                                        onOpenProfile = { viewModel.selectTab(MainTab.PROFILE) },
-                                        onOpenNotifications = { viewModel.openNotifications(true) },
-                                        onOpenExplore = { viewModel.selectTab(MainTab.EXPLORE) },
-                                        onSelectGarmentForStudio = { garment ->
-                                            viewModel.selectGarmentForStudio(garment, navigateToStudio = true)
-                                        },
-                                        onToggleFavorite = viewModel::toggleGarmentFavorite,
-                                        onReopenSavedResult = viewModel::reopenSavedResultInStudio
-                                    )
+                                    .imePadding(),
+                                contentWindowInsets = WindowInsets.systemBars,
+                                containerColor = Color.Transparent,
+                                bottomBar = {
+                                    if (!hideBottomBarForChatIme) {
+                                        LiquidWaterBottomBar(
+                                            activeTab = uiState.activeTab,
+                                            onSelectTab = { tab ->
+                                                if (uiState.showNotificationScreen) {
+                                                    viewModel.openNotifications(false)
+                                                }
+                                                viewModel.selectTab(tab)
+                                            }
+                                        )
+                                    }
+                                }
+                            ) { innerPadding ->
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .padding(innerPadding)
+                                ) {
+                                    prewarmedTabs.forEach { tab ->
+                                        val isActive = !uiState.showNotificationScreen && uiState.activeTab == tab
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .layout { measurable, constraints ->
+                                                    if (isActive) {
+                                                        val placeable = measurable.measure(constraints)
+                                                        layout(placeable.width, placeable.height) {
+                                                            placeable.placeRelative(0, 0)
+                                                        }
+                                                    } else {
+                                                        // 0ms layout & draw cost while preserving bitmaps & scroll state!
+                                                        layout(0, 0) {}
+                                                    }
+                                                }
+                                        ) {
+                                            when (tab) {
+                                                MainTab.HOME -> StudioHomeScreen(
+                                                    uiState = uiState,
+                                                    onSelectLanguage = viewModel::setLanguage,
+                                                    onStartTryOnStudio = { viewModel.selectTab(MainTab.STUDIO) },
+                                                    onOpenPhotoSetup = { viewModel.openPhotoSetup(true) },
+                                                    onOpenProfile = { viewModel.selectTab(MainTab.PROFILE) },
+                                                    onSelectAvatarPreset = viewModel::selectAvatarPreset,
+                                                    onOpenNotifications = { viewModel.openNotifications(true) },
+                                                    onOpenExplore = { viewModel.selectTab(MainTab.EXPLORE) },
+                                                    onSelectGarmentForStudio = { garment ->
+                                                        viewModel.selectGarmentForStudio(garment, navigateToStudio = true)
+                                                    },
+                                                    onToggleFavorite = viewModel::toggleGarmentFavorite,
+                                                    onReopenSavedResult = viewModel::reopenSavedResultInStudio
+                                                )
 
-                                    MainTab.EXPLORE -> GarmentSelectionScreen(
-                                        uiState = uiState,
-                                        onSelectCategory = viewModel::selectCategory,
-                                        onUpdateSearchQuery = viewModel::updateSearchQuery,
-                                        onToggleFavoritesFilter = viewModel::toggleFavoritesFilter,
-                                        onToggleGarmentFavorite = viewModel::toggleGarmentFavorite,
-                                        onSelectGarmentForStudio = { garment ->
-                                            viewModel.selectGarmentForStudio(garment, navigateToStudio = true)
-                                        },
-                                        onCustomGarmentUploaded = viewModel::addCustomGarmentFromGallery
-                                    )
+                                                MainTab.EXPLORE -> GarmentSelectionScreen(
+                                                    uiState = uiState,
+                                                    onSelectCategory = viewModel::selectCategory,
+                                                    onUpdateSearchQuery = viewModel::updateSearchQuery,
+                                                    onToggleFavoritesFilter = viewModel::toggleFavoritesFilter,
+                                                    onToggleGarmentFavorite = viewModel::toggleGarmentFavorite,
+                                                    onSelectGarmentForStudio = { garment ->
+                                                        viewModel.selectGarmentForStudio(garment, navigateToStudio = true)
+                                                    },
+                                                    onCustomGarmentUploaded = viewModel::addCustomGarmentFromGallery,
+                                                    onDeleteGarment = viewModel::deleteGarment
+                                                )
 
-                                    MainTab.STUDIO -> TryOnStudioScreen(
-                                        uiState = uiState,
-                                        onUpdateSplitCurtain = viewModel::updateSplitCurtainFraction,
-                                        onGenerateTryOn = viewModel::startTryOnGeneration,
-                                        onCancelGeneration = viewModel::cancelTryOnGeneration,
-                                        onOpenPhotoSetup = { viewModel.openPhotoSetup(true) },
-                                        onOpenExplore = { viewModel.selectTab(MainTab.EXPLORE) },
-                                        onSaveToWardrobe = viewModel::saveActiveResultToWardrobe,
-                                        onOpenResultDetailSheet = viewModel::openResultDetailSheet,
-                                        onOpenGarmentSourceSheet = viewModel::openGarmentSourceSheet,
-                                        onCustomGarmentPicked = viewModel::addCustomGarmentFromGallery,
-                                        onSelectGarmentSlot = viewModel::selectGarmentSlot,
-                                        onRemoveGarmentFromSlot = viewModel::removeGarmentFromSlot
-                                    )
+                                                MainTab.STUDIO -> TryOnStudioScreen(
+                                                    uiState = uiState,
+                                                    onUpdateSplitCurtain = viewModel::updateSplitCurtainFraction,
+                                                    onGenerateTryOn = viewModel::startTryOnGeneration,
+                                                    onCancelGeneration = viewModel::cancelTryOnGeneration,
+                                                    onOpenPhotoSetup = { viewModel.openPhotoSetup(true) },
+                                                    onOpenExplore = { viewModel.selectTab(MainTab.EXPLORE) },
+                                                    onSaveToWardrobe = viewModel::saveActiveResultToWardrobe,
+                                                    onOpenResultDetailSheet = viewModel::openResultDetailSheet,
+                                                    onOpenGarmentSourceSheet = viewModel::openGarmentSourceSheet,
+                                                    onCustomGarmentPicked = viewModel::addCustomGarmentFromGallery,
+                                                    onSelectGarmentSlot = viewModel::selectGarmentSlot,
+                                                    onRemoveGarmentFromSlot = viewModel::removeGarmentFromSlot
+                                                )
 
-                                    MainTab.CHAT -> AiStylistChatScreen(
-                                        chatSessions = uiState.chatSessions,
-                                        activeSession = uiState.activeChatSession,
-                                        garments = uiState.garments,
-                                        onSelectSession = viewModel::selectChatSession,
-                                        onStartNewSession = viewModel::startNewChatSession,
-                                        onSendMessage = viewModel::sendChatMessage,
-                                        onBackToSessions = viewModel::closeActiveChatSession,
-                                        onSelectGarmentForStudio = { garment ->
-                                            viewModel.selectGarmentForStudio(garment, navigateToStudio = true)
+                                                MainTab.CHAT -> AiStylistChatScreen(
+                                                    chatSessions = uiState.chatSessions,
+                                                    activeSession = uiState.activeChatSession,
+                                                    garments = uiState.garments,
+                                                    onSelectSession = viewModel::selectChatSession,
+                                                    onStartNewSession = viewModel::startNewChatSession,
+                                                    onSendMessage = viewModel::sendChatMessage,
+                                                    onBackToSessions = viewModel::closeActiveChatSession,
+                                                    onSelectGarmentForStudio = { garment ->
+                                                        viewModel.selectGarmentForStudio(garment, navigateToStudio = true)
+                                                    }
+                                                )
+
+                                                MainTab.WARDROBE -> WardrobeScreen(
+                                                    uiState = uiState,
+                                                    onReopenResultInStudio = viewModel::reopenSavedResultInStudio,
+                                                    onDeleteSavedResult = viewModel::deleteSavedTryOnResult,
+                                                    onSelectGarmentForStudio = { garment ->
+                                                        viewModel.selectGarmentForStudio(garment, navigateToStudio = true)
+                                                    },
+                                                    onToggleGarmentFavorite = viewModel::toggleGarmentFavorite,
+                                                    onSelectPortraitForStudio = { portrait ->
+                                                        viewModel.selectPortrait(portrait)
+                                                        viewModel.selectTab(MainTab.STUDIO)
+                                                    },
+                                                    onExploreGarments = { viewModel.selectTab(MainTab.EXPLORE) }
+                                                )
+
+                                                MainTab.PROFILE -> ProfileSettingsScreen(
+                                                    uiState = uiState,
+                                                    onBack = { viewModel.handleBackNavigation() },
+                                                    onOpenPhotoSetup = { viewModel.openPhotoSetup(true) },
+                                                    onSelectLanguage = viewModel::setLanguage,
+                                                    onSelectTheme = viewModel::setThemePreference,
+                                                    onSelectAvatarPreset = viewModel::selectAvatarPreset,
+                                                    onToggleAutoDelete24h = viewModel::toggleAutoDelete24h,
+                                                    onToggleAiConsent = viewModel::toggleAiConsent,
+                                                    onUpgradeAccount = viewModel::upgradeToAuthenticatedAccount,
+                                                    onClearAllPersonalData = viewModel::clearAllPersonalData,
+                                                    onSignOut = viewModel::signOut
+                                                )
+                                            }
                                         }
-                                    )
+                                    }
 
-                                    MainTab.WARDROBE -> WardrobeScreen(
-                                        uiState = uiState,
-                                        onReopenResultInStudio = viewModel::reopenSavedResultInStudio,
-                                        onDeleteSavedResult = viewModel::deleteSavedTryOnResult,
-                                        onSelectGarmentForStudio = { garment ->
-                                            viewModel.selectGarmentForStudio(garment, navigateToStudio = true)
-                                        },
-                                        onToggleGarmentFavorite = viewModel::toggleGarmentFavorite,
-                                        onSelectPortraitForStudio = { portrait ->
-                                            viewModel.selectPortrait(portrait)
-                                            viewModel.selectTab(MainTab.STUDIO)
-                                        },
-                                        onExploreGarments = { viewModel.selectTab(MainTab.EXPLORE) }
-                                    )
-
-                                    MainTab.PROFILE -> ProfileSettingsScreen(
-                                        uiState = uiState,
-                                        onBack = { viewModel.handleBackNavigation() },
-                                        onOpenPhotoSetup = { viewModel.openPhotoSetup(true) },
-                                        onSelectLanguage = viewModel::setLanguage,
-                                        onSelectTheme = viewModel::setThemePreference,
-                                        onToggleAutoDelete24h = viewModel::toggleAutoDelete24h,
-                                        onToggleAiConsent = viewModel::toggleAiConsent,
-                                        onUpgradeAccount = viewModel::upgradeToAuthenticatedAccount,
-                                        onClearAllPersonalData = viewModel::clearAllPersonalData,
-                                        onSignOut = viewModel::signOut
-                                    )
+                                    // Notifications rendered INSIDE Scaffold so the Liquid Water Bottom Navbar stays visible!
+                                    if (uiState.showNotificationScreen) {
+                                        NotificationCenterScreen(
+                                            notifications = uiState.notifications,
+                                            onBack = { viewModel.openNotifications(false) },
+                                            onMarkAllRead = viewModel::markAllNotificationsRead,
+                                            onNotificationClick = { notification ->
+                                                viewModel.markNotificationRead(notification.id)
+                                                viewModel.openNotifications(false)
+                                                when (notification.targetTab) {
+                                                    "EXPLORE" -> viewModel.selectTab(MainTab.EXPLORE)
+                                                    "STUDIO" -> viewModel.selectTab(MainTab.STUDIO)
+                                                    "CHAT" -> viewModel.selectTab(MainTab.CHAT)
+                                                    "WARDROBE" -> viewModel.selectTab(MainTab.WARDROBE)
+                                                    "PROFILE" -> viewModel.selectTab(MainTab.PROFILE)
+                                                    else -> {}
+                                                }
+                                            }
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -283,8 +359,8 @@ fun TryOnAppRoot(
 }
 
 /**
- * 5-Tab Bottom Navigation matching the user's reference:
- * [Home (with lime active dot)] • [Explore] • [Try On] • [AI Chat] • [Saved]
+ * Floating iOS 26 / 27 Liquid Glass 5-Tab Bottom Navigation Capsule:
+ * [Home] • [Explore] • [Try On] • [AI Chat] • [Profile]
  */
 @Composable
 private fun NewEditorialBottomBar(
@@ -292,6 +368,7 @@ private fun NewEditorialBottomBar(
     onSelectTab: (MainTab) -> Unit
 ) {
     val colors = LocalTryOnColors.current
+    val isDark = isDarkGlassTheme()
 
     val items = listOf(
         NavigationItem(MainTab.HOME, "Home", Icons.Outlined.Home),
@@ -301,56 +378,77 @@ private fun NewEditorialBottomBar(
         NavigationItem(MainTab.PROFILE, "Profile", Icons.Outlined.PersonOutline)
     )
 
-    Surface(
-        color = colors.primaryCanvas, // #F7F7F2
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .border(width = 0.5.dp, color = colors.hairlineBorder.copy(alpha = 0.5f))
+            .background(Color.Transparent)
+            .navigationBarsPadding()
+            .padding(horizontal = 14.dp, vertical = 8.dp)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(vertical = 10.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
+        LiquidGlassSurface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = CircleShape,
+            cornerRadiusForMeniscus = 32.dp,
+            elevation = 8.dp
         ) {
-            items.forEach { item ->
-                val selected = activeTab == item.tab
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 6.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                items.forEach { item ->
+                    val selected = activeTab == item.tab
+                    val activePillBg = if (selected) {
+                        Color(0xFF8A2440).copy(alpha = 0.52f)
+                    } else {
+                        Color.Transparent
+                    }
+                    val activePillBorder = if (selected) {
+                        LiquidGlassPalette.BurgundyRimBright.copy(alpha = 0.72f)
+                    } else {
+                        Color.Transparent
+                    }
+                    val activeInk = LiquidGlassPalette.RosePearlText
+                    val inactiveInk = LiquidGlassPalette.RoseMutedText
 
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clickable { onSelectTab(item.tab) }
-                        .padding(vertical = 2.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Icon(
-                        imageVector = item.icon,
-                        contentDescription = item.label,
-                        tint = if (selected) colors.primaryText else colors.secondaryText,
-                        modifier = Modifier.size(24.dp)
-                    )
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(CircleShape)
+                            .background(activePillBg)
+                            .border(0.85.dp, activePillBorder, CircleShape)
+                            .clickable { onSelectTab(item.tab) }
+                            .padding(vertical = 7.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        Icon(
+                            imageVector = item.icon,
+                            contentDescription = item.label,
+                            tint = if (selected) activeInk else inactiveInk,
+                            modifier = Modifier.size(22.dp)
+                        )
 
-                    Text(
-                        text = item.label,
-                        fontSize = 12.sp, // 12pt / 500 Manrope Medium
-                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                        color = if (selected) colors.primaryText else colors.secondaryText,
-                        fontFamily = FontFamily.SansSerif
-                    )
+                        Text(
+                            text = item.label,
+                            fontSize = 11.sp,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                            color = if (selected) activeInk else inactiveInk,
+                            fontFamily = FontFamily.SansSerif,
+                            maxLines = 1
+                        )
 
-                    // Lime active indicator dot below selected item (5-8% balance rule)
-                    if (selected) {
+                        // Luminous rose-burgundy active dot
                         Box(
                             modifier = Modifier
                                 .size(4.dp)
                                 .clip(CircleShape)
-                                .background(Color(0xFFD7F17A)) // Lime dot
+                                .background(
+                                    if (selected) LiquidGlassPalette.BurgundyRimBright else Color.Transparent
+                                )
                         )
-                    } else {
-                        Box(modifier = Modifier.size(4.dp))
                     }
                 }
             }

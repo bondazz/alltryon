@@ -1,5 +1,7 @@
 package com.tryon.app.ui.screens
 
+import com.tryon.app.R
+
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -52,6 +54,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -86,8 +89,12 @@ import com.tryon.app.ui.adaptive.LocalAdaptiveLayout
 import com.tryon.app.ui.components.AtelierHairlineCard
 import com.tryon.app.ui.components.AtelierImageViewerDialog
 import com.tryon.app.ui.components.AtelierPortraitAndGarmentCanvas
+import com.tryon.app.ui.components.LiquidGlassPalette
+import com.tryon.app.ui.components.LiquidGlassSurface
+import com.tryon.app.ui.components.MeshDriftShaderView
 import com.tryon.app.ui.components.AtelierPrimaryButton
 import com.tryon.app.ui.components.AtelierSecondaryButton
+import com.tryon.app.ui.components.ChatGptSynthesisOverlay
 import com.tryon.app.ui.components.GarmentEditorialThumbnail
 import com.tryon.app.ui.theme.LocalTryOnColors
 import com.tryon.app.viewmodel.TryOnUiState
@@ -179,7 +186,7 @@ fun TryOnStudioScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(colors.primaryCanvas)
+            .background(Color.Transparent)
             .verticalScroll(rememberScrollState())
             .padding(
                 horizontal = adaptive.horizontalPadding,
@@ -196,17 +203,17 @@ fun TryOnStudioScreen(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = strings.studioHeaderTitle,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.SansSerif,
-                    color = colors.primaryText,
-                    letterSpacing = (-0.3).sp
+                    color = Color.White,
+                    letterSpacing = (-0.4).sp
                 )
                 Text(
                     text = "Modelinizi və geyimləri seçin, AI sınağını yaradın",
                     fontSize = 13.sp,
                     fontFamily = FontFamily.SansSerif,
-                    color = colors.secondaryText,
+                    color = Color.White.copy(alpha = 0.82f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -276,34 +283,34 @@ fun TryOnStudioScreen(
                     onRemove = { onRemoveGarmentFromSlot(3) }
                 )
             } else {
-                // Dashed outline add square
-                Box(
+                // Liquid Glass "+ Əlavə et" slot
+                LiquidGlassSurface(
                     modifier = Modifier
                         .size(76.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(colors.secondaryCanvas.copy(alpha = 0.5f))
-                        .border(1.dp, colors.hairlineBorder.copy(alpha = 0.8f), RoundedCornerShape(14.dp))
                         .clickable {
                             onSelectGarmentSlot(3)
                             onOpenGarmentSourceSheet(true)
                         },
-                    contentAlignment = Alignment.Center
+                    shape = RoundedCornerShape(16.dp),
+                    cornerRadiusForMeniscus = 16.dp,
+                    elevation = 4.dp
                 ) {
                     Column(
+                        modifier = Modifier.fillMaxSize(),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                        verticalArrangement = Arrangement.Center
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Add,
                             contentDescription = "Geyim Əlavə Et",
-                            tint = colors.secondaryText,
+                            tint = Color.White,
                             modifier = Modifier.size(22.dp)
                         )
                         Text(
                             text = "+ Əlavə et",
                             fontSize = 10.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = colors.secondaryText
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color.White.copy(alpha = 0.90f)
                         )
                     }
                 }
@@ -313,24 +320,24 @@ fun TryOnStudioScreen(
         // =========================================================================
         // BUNLARIN DA ALTINDA: BÖYÜK DİV BÖLMƏSİ (GENERASİYADAN SONRA VƏ ƏVVƏL)
         // =========================================================================
-        Box(
+        LiquidGlassSurface(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(bigCanvasHeightDp)
-                .clip(RoundedCornerShape(20.dp))
-                .background(colors.elevatedSurface)
-                .border(
-                    width = if (hasTryOnResult) 1.5.dp else 1.dp,
-                    color = if (hasTryOnResult) Color(0xFFC6FF00).copy(alpha = 0.85f) else colors.hairlineBorder,
-                    shape = RoundedCornerShape(20.dp)
-                )
-                .clickable {
-                    if (hasTryOnResult) {
-                        showFullscreenViewer = true
-                    }
-                }
+                .clickable(enabled = !isGenerating) {
+                    showFullscreenViewer = true
+                },
+            shape = RoundedCornerShape(26.dp),
+            cornerRadiusForMeniscus = 26.dp,
+            elevation = 10.dp,
+            darkTinted = hasTryOnResult && !isGenerating
         ) {
-            if (hasTryOnResult) {
+            if (isGenerating) {
+                // Animated WebGL "Mesh Drift" Blobs Shader Background (Pure fluid shader, zero text overlays)
+                MeshDriftShaderView(
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else if (hasTryOnResult) {
                 // Large High-Res Try-On Result
                 val resultUrl = uiState.activeTryOnResult?.resultImageUrl.orEmpty()
                 if (resultUrl.isNotBlank()) {
@@ -350,41 +357,46 @@ fun TryOnStudioScreen(
                     )
                 }
 
-                // Top Badge: "✦ ALLTRYON NƏTİCƏ"
-                Box(
+                // Top Badge: "✦ ALLTRYON NƏTİCƏ" (Burgundy Liquid Glass Pill)
+                LiquidGlassSurface(
                     modifier = Modifier
                         .align(Alignment.TopStart)
-                        .padding(12.dp)
-                        .clip(CircleShape)
-                        .background(Color(0xFFC6FF00))
-                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                        .padding(12.dp),
+                    shape = CircleShape,
+                    cornerRadiusForMeniscus = 16.dp,
+                    elevation = 6.dp,
+                    darkTinted = true
                 ) {
                     Text(
                         text = "✦ ALLTRYON NƏTİCƏ",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 0.5.sp,
-                        color = Color.Black
+                        color = Color(0xFFFFD5E2),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                     )
                 }
 
-                // Top-End Fullscreen Zoom Button
-                Box(
+                // Top-End Fullscreen Zoom Button (Burgundy Liquid Glass)
+                LiquidGlassSurface(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(12.dp)
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .background(Color.Black.copy(alpha = 0.70f))
+                        .size(38.dp)
                         .clickable { showFullscreenViewer = true },
-                    contentAlignment = Alignment.Center
+                    shape = CircleShape,
+                    cornerRadiusForMeniscus = 19.dp,
+                    elevation = 6.dp,
+                    darkTinted = true
                 ) {
-                    Icon(
-                        imageVector = Icons.Outlined.ZoomOutMap,
-                        contentDescription = "Böyüt",
-                        tint = Color.White,
-                        modifier = Modifier.size(18.dp)
-                    )
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Outlined.ZoomOutMap,
+                            contentDescription = "Böyüt",
+                            tint = Color.White,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
                 }
 
                 // Bottom Gradient Scrim with Zoom Hint
@@ -410,18 +422,19 @@ fun TryOnStudioScreen(
                             fontWeight = FontWeight.Medium,
                             color = Color.White.copy(alpha = 0.95f)
                         )
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(Color.White.copy(alpha = 0.22f))
-                                .clickable { onSaveToWardrobe() }
-                                .padding(horizontal = 10.dp, vertical = 4.dp)
+                        LiquidGlassSurface(
+                            modifier = Modifier.clickable { onSaveToWardrobe() },
+                            shape = CircleShape,
+                            cornerRadiusForMeniscus = 14.dp,
+                            elevation = 4.dp,
+                            darkTinted = isSaved
                         ) {
                             Text(
                                 text = if (isSaved) "Saxlanıldı ✓" else "Yadda Saxla (R2)",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = Color.White
+                                color = Color.White,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
                             )
                         }
                     }
@@ -435,22 +448,23 @@ fun TryOnStudioScreen(
                     modifier = Modifier.fillMaxSize()
                 )
 
-                // Top Badge: "SINAQ STUDİYASI"
-                Box(
+                // Top Badge: "SINAQ STUDİYASI" (Burgundy Liquid Glass Pill)
+                LiquidGlassSurface(
                     modifier = Modifier
                         .align(Alignment.TopStart)
-                        .padding(12.dp)
-                        .clip(CircleShape)
-                        .background(Color.Black.copy(alpha = 0.75f))
-                        .border(0.5.dp, Color.White.copy(alpha = 0.25f), CircleShape)
-                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                        .padding(12.dp),
+                    shape = CircleShape,
+                    cornerRadiusForMeniscus = 16.dp,
+                    elevation = 6.dp,
+                    darkTinted = true
                 ) {
                     Text(
                         text = "SINAQ STUDİYASI",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = 0.5.sp,
-                        color = Color.White
+                        color = Color.White,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                     )
                 }
 
@@ -473,63 +487,6 @@ fun TryOnStudioScreen(
                         fontWeight = FontWeight.Medium,
                         color = Color.White.copy(alpha = 0.95f)
                     )
-                }
-            }
-
-            // In-Progress Generation Pipeline Glassmorphic Overlay
-            if (isGenerating) {
-                val runningState = uiState.generationJobState as? GenerationJobState.Running
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.88f))
-                        .padding(16.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(14.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(38.dp),
-                            color = Color(0xFFC6FF00),
-                            strokeWidth = 3.dp
-                        )
-                        Text(
-                            text = strings.generatingHeadline,
-                            style = MaterialTheme.typography.titleLarge,
-                            color = Color.White,
-                            textAlign = TextAlign.Center
-                        )
-                        if (runningState != null) {
-                            Text(
-                                text = "${runningState.stage.stepIndex}/5 • ${strings.pipelineStageLabel(runningState.stage)}",
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = Color(0xFFC6FF00)
-                            )
-                            LinearProgressIndicator(
-                                progress = { runningState.progress },
-                                modifier = Modifier
-                                    .fillMaxWidth(0.85f)
-                                    .height(6.dp)
-                                    .clip(CircleShape),
-                                color = Color(0xFFC6FF00),
-                                trackColor = Color.White.copy(alpha = 0.2f)
-                            )
-                        }
-                        Text(
-                            text = strings.generatingNonBlockingHint,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.7f),
-                            textAlign = TextAlign.Center
-                        )
-                        AtelierSecondaryButton(
-                            text = strings.cancelGenerationAction,
-                            onClick = onCancelGeneration,
-                            modifier = Modifier.fillMaxWidth(0.6f)
-                        )
-                    }
                 }
             }
         }
@@ -646,19 +603,21 @@ fun TryOnStudioScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(if (isWidgetActive) Color(0xFFC6FF00).copy(alpha = 0.25f) else colors.secondaryCanvas),
-                        contentAlignment = Alignment.Center
+                    LiquidGlassSurface(
+                        modifier = Modifier.size(42.dp),
+                        shape = CircleShape,
+                        cornerRadiusForMeniscus = 21.dp,
+                        elevation = 4.dp,
+                        darkTinted = isWidgetActive
                     ) {
-                        Icon(
-                            imageVector = Icons.Outlined.ShoppingBag,
-                            contentDescription = null,
-                            tint = if (isWidgetActive) Color(0xFFC6FF00) else colors.primaryText,
-                            modifier = Modifier.size(20.dp)
-                        )
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Outlined.ShoppingBag,
+                                contentDescription = null,
+                                tint = if (isWidgetActive) Color(0xFFFFD5E2) else Color.White,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
@@ -675,6 +634,13 @@ fun TryOnStudioScreen(
                 }
                 Switch(
                     checked = isWidgetActive,
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = Color.White,
+                        checkedTrackColor = LiquidGlassPalette.BurgundyPrimary,
+                        uncheckedThumbColor = Color.White,
+                        uncheckedTrackColor = LiquidGlassPalette.BurgundyRimBright.copy(alpha = 0.45f),
+                        uncheckedBorderColor = LiquidGlassPalette.BurgundyRimBright.copy(alpha = 0.7f)
+                    ),
                     onCheckedChange = { checked ->
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(context)) {
                             pendingEnableWidget = true
@@ -709,7 +675,8 @@ fun TryOnStudioScreen(
         ModalBottomSheet(
             onDismissRequest = { onOpenGarmentSourceSheet(false) },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            containerColor = colors.elevatedSurface
+            containerColor = Color(0xFF3A0715),
+            contentColor = Color.White
         ) {
             Column(
                 modifier = Modifier
@@ -720,12 +687,12 @@ fun TryOnStudioScreen(
                 Text(
                     text = "Geyim ${uiState.activeGarmentSlotIndex} Mənbəyi Seçin",
                     style = MaterialTheme.typography.headlineMedium,
-                    color = colors.primaryText
+                    color = Color.White
                 )
                 Text(
                     text = "Sınaq üçün geyimi 4 fərqli üsulla əlavə edə bilərsiniz:",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = colors.secondaryText
+                    color = LiquidGlassPalette.RoseMutedText
                 )
 
                 // Option 1: Explore Collection
@@ -744,19 +711,20 @@ fun TryOnStudioScreen(
                         horizontalArrangement = Arrangement.spacedBy(14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(44.dp)
-                                .clip(CircleShape)
-                                .background(colors.secondaryCanvas),
-                            contentAlignment = Alignment.Center
+                        LiquidGlassSurface(
+                            modifier = Modifier.size(44.dp),
+                            shape = CircleShape,
+                            cornerRadiusForMeniscus = 22.dp,
+                            elevation = 4.dp
                         ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Checkroom,
-                                contentDescription = null,
-                                tint = colors.primaryText,
-                                modifier = Modifier.size(22.dp)
-                            )
+                            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Checkroom,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
@@ -795,19 +763,20 @@ fun TryOnStudioScreen(
                         horizontalArrangement = Arrangement.spacedBy(14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(44.dp)
-                                .clip(CircleShape)
-                                .background(colors.secondaryCanvas),
-                            contentAlignment = Alignment.Center
+                        LiquidGlassSurface(
+                            modifier = Modifier.size(44.dp),
+                            shape = CircleShape,
+                            cornerRadiusForMeniscus = 22.dp,
+                            elevation = 4.dp
                         ) {
-                            Icon(
-                                imageVector = Icons.Outlined.CameraAlt,
-                                contentDescription = null,
-                                tint = colors.primaryText,
-                                modifier = Modifier.size(22.dp)
-                            )
+                            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Outlined.CameraAlt,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
@@ -841,19 +810,20 @@ fun TryOnStudioScreen(
                         horizontalArrangement = Arrangement.spacedBy(14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(44.dp)
-                                .clip(CircleShape)
-                                .background(colors.secondaryCanvas),
-                            contentAlignment = Alignment.Center
+                        LiquidGlassSurface(
+                            modifier = Modifier.size(44.dp),
+                            shape = CircleShape,
+                            cornerRadiusForMeniscus = 22.dp,
+                            elevation = 4.dp
                         ) {
-                            Icon(
-                                imageVector = Icons.Outlined.PhotoLibrary,
-                                contentDescription = null,
-                                tint = colors.primaryText,
-                                modifier = Modifier.size(22.dp)
-                            )
+                            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Outlined.PhotoLibrary,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
@@ -902,19 +872,21 @@ fun TryOnStudioScreen(
                         horizontalArrangement = Arrangement.spacedBy(14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(44.dp)
-                                .clip(CircleShape)
-                                .background(if (isWidgetActive) Color(0xFFC6FF00).copy(alpha = 0.25f) else colors.secondaryCanvas),
-                            contentAlignment = Alignment.Center
+                        LiquidGlassSurface(
+                            modifier = Modifier.size(44.dp),
+                            shape = CircleShape,
+                            cornerRadiusForMeniscus = 22.dp,
+                            elevation = 4.dp,
+                            darkTinted = isWidgetActive
                         ) {
-                            Icon(
-                                imageVector = Icons.Outlined.ShoppingBag,
-                                contentDescription = null,
-                                tint = if (isWidgetActive) Color(0xFFC6FF00) else colors.primaryText,
-                                modifier = Modifier.size(22.dp)
-                            )
+                            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Outlined.ShoppingBag,
+                                    contentDescription = null,
+                                    tint = if (isWidgetActive) Color(0xFFFFD5E2) else Color.White,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
@@ -937,9 +909,14 @@ fun TryOnStudioScreen(
     }
 
     // Fullscreen Pinch-to-Zoom Lightbox Dialog
-    if (showFullscreenViewer && hasTryOnResult) {
+    if (showFullscreenViewer) {
+        val viewerUrl = if (hasTryOnResult && !uiState.activeTryOnResult?.resultImageUrl.isNullOrBlank()) {
+            uiState.activeTryOnResult!!.resultImageUrl!!
+        } else {
+            "android.resource://${context.packageName}/${if (hasTryOnResult) R.drawable.slide_after else R.drawable.slide_before}"
+        }
         AtelierImageViewerDialog(
-            imageUrlOrPath = uiState.activeTryOnResult!!.resultImageUrl!!,
+            imageUrlOrPath = viewerUrl,
             onDismiss = { showFullscreenViewer = false }
         )
     }
@@ -954,14 +931,13 @@ private fun SmallSquareSlotCard(
     onClick: () -> Unit,
     content: @Composable () -> Unit
 ) {
-    val colors = LocalTryOnColors.current
-    Box(
+    LiquidGlassSurface(
         modifier = Modifier
             .size(76.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(colors.elevatedSurface)
-            .border(1.dp, colors.hairlineBorder, RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick)
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        cornerRadiusForMeniscus = 16.dp,
+        elevation = 6.dp
     ) {
         content()
 
@@ -971,7 +947,7 @@ private fun SmallSquareSlotCard(
                 .fillMaxWidth()
                 .background(
                     Brush.verticalGradient(
-                        colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f))
+                        colors = listOf(Color.Transparent, Color(0xFF28050E).copy(alpha = 0.85f))
                     )
                 )
                 .padding(vertical = 4.dp),
@@ -999,19 +975,21 @@ private fun SmallSquareGarmentSlot(
     onClick: () -> Unit,
     onRemove: (() -> Unit)?
 ) {
-    val colors = LocalTryOnColors.current
-
-    Box(
+    LiquidGlassSurface(
         modifier = Modifier
             .size(76.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(colors.elevatedSurface)
-            .border(
-                width = if (isSelectedSlot) 1.5.dp else 1.dp,
-                color = if (isSelectedSlot) Color(0xFFC6FF00) else colors.hairlineBorder,
-                shape = RoundedCornerShape(14.dp)
+            .then(
+                if (isSelectedSlot) Modifier.border(
+                    width = 1.8.dp,
+                    color = Color(0xFFFFD5E2),
+                    shape = RoundedCornerShape(16.dp)
+                ) else Modifier
             )
-            .clickable(onClick = onClick)
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        cornerRadiusForMeniscus = 16.dp,
+        elevation = 6.dp,
+        darkTinted = isSelectedSlot
     ) {
         if (garment != null) {
             GarmentEditorialThumbnail(
@@ -1026,7 +1004,7 @@ private fun SmallSquareGarmentSlot(
                     .fillMaxWidth()
                     .background(
                         Brush.verticalGradient(
-                            colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f))
+                            colors = listOf(Color.Transparent, Color(0xFF28050E).copy(alpha = 0.85f))
                         )
                     )
                     .padding(vertical = 4.dp),
@@ -1042,51 +1020,56 @@ private fun SmallSquareGarmentSlot(
 
             // Remove 'x' button for slot 2 or 3
             if (onRemove != null) {
-                Box(
+                LiquidGlassSurface(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(3.dp)
-                        .size(18.dp)
-                        .clip(CircleShape)
-                        .background(Color.Black.copy(alpha = 0.7f))
+                        .size(20.dp)
                         .clickable(onClick = onRemove),
-                    contentAlignment = Alignment.Center
+                    shape = CircleShape,
+                    cornerRadiusForMeniscus = 10.dp,
+                    elevation = 2.dp,
+                    darkTinted = true
                 ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Close,
-                        contentDescription = "Sil",
-                        tint = Color.White,
-                        modifier = Modifier.size(11.dp)
-                    )
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Outlined.Close,
+                            contentDescription = "Sil",
+                            tint = Color.White,
+                            modifier = Modifier.size(11.dp)
+                        )
+                    }
                 }
             }
         } else {
-            // Empty '+' slot
+            // Empty '+' slot in Burgundy Liquid Glass
             Column(
                 modifier = Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(28.dp)
-                        .clip(CircleShape)
-                        .background(Color(0xFFC6FF00).copy(alpha = 0.2f)),
-                    contentAlignment = Alignment.Center
+                LiquidGlassSurface(
+                    modifier = Modifier.size(30.dp),
+                    shape = CircleShape,
+                    cornerRadiusForMeniscus = 15.dp,
+                    elevation = 2.dp,
+                    darkTinted = true
                 ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Add,
-                        contentDescription = title,
-                        tint = Color(0xFFC6FF00),
-                        modifier = Modifier.size(18.dp)
-                    )
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Outlined.Add,
+                            contentDescription = title,
+                            tint = Color(0xFFFFD5E2),
+                            modifier = Modifier.size(17.dp)
+                        )
+                    }
                 }
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = title,
                     fontSize = 10.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = colors.secondaryText
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.White.copy(alpha = 0.90f)
                 )
             }
         }

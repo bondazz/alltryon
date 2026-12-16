@@ -53,6 +53,8 @@ import com.tryon.app.ui.components.AtelierHairlineCard
 import com.tryon.app.ui.components.AtelierPortraitAndGarmentCanvas
 import com.tryon.app.ui.components.AtelierPrimaryButton
 import com.tryon.app.ui.components.GarmentEditorialThumbnail
+import com.tryon.app.ui.components.LiquidGlassPalette
+import com.tryon.app.ui.components.LiquidGlassSurface
 import com.tryon.app.ui.theme.LocalTryOnColors
 import com.tryon.app.viewmodel.TryOnUiState
 
@@ -81,7 +83,7 @@ fun WardrobeScreen(
         columns = GridCells.Adaptive(minSize = adaptive.gridMinCellWidth),
         modifier = Modifier
             .fillMaxSize()
-            .background(colors.primaryCanvas),
+            .background(Color.Transparent),
         contentPadding = PaddingValues(
             horizontal = adaptive.horizontalPadding,
             vertical = adaptive.verticalSpacing
@@ -94,51 +96,60 @@ fun WardrobeScreen(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = strings.wardrobeTitle,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.SansSerif,
-                    color = colors.primaryText,
-                    letterSpacing = (-0.3).sp
+                    color = Color.White,
+                    letterSpacing = (-0.4).sp
                 )
                 Text(
                     text = strings.wardrobeSubtitle,
                     fontSize = 13.sp,
                     fontFamily = FontFamily.SansSerif,
-                    color = colors.secondaryText
+                    color = Color.White.copy(alpha = 0.82f)
                 )
 
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(colors.secondaryCanvas)
-                        .border(0.5.dp, colors.hairlineBorder.copy(alpha = 0.6f), RoundedCornerShape(12.dp))
-                        .padding(4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                LiquidGlassSurface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = CircleShape,
+                    cornerRadiusForMeniscus = 24.dp,
+                    elevation = 6.dp
                 ) {
-                    val tabs = listOf(
-                        "${strings.tabSavedTryOns} (${uiState.savedTryOnResults.size})",
-                        "${strings.tabFavoriteGarments} (${uiState.favoriteGarments.size})",
-                        "${strings.tabMyPortraits} (${uiState.portraits.size})"
-                    )
-                    tabs.forEachIndexed { idx, title ->
-                        val active = selectedSection == idx
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(if (active) colors.elevatedSurface else Color.Transparent)
-                                .clickable { selectedSection = idx }
-                                .padding(horizontal = 6.dp, vertical = 10.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = title,
-                                style = MaterialTheme.typography.labelLarge,
-                                color = if (active) colors.primaryText else colors.secondaryText,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        val tabs = listOf(
+                            "${strings.tabSavedTryOns} (${uiState.savedTryOnResults.size})",
+                            "${strings.tabFavoriteGarments} (${uiState.favoriteGarments.size})",
+                            "${strings.tabMyPortraits} (${uiState.portraits.size})"
+                        )
+                        tabs.forEachIndexed { idx, title ->
+                            val active = selectedSection == idx
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(CircleShape)
+                                    .background(if (active) Color.White.copy(alpha = 0.24f) else Color.Transparent)
+                                    .border(
+                                        width = if (active) 0.8.dp else 0.dp,
+                                        color = if (active) LiquidGlassPalette.BurgundyRimBright.copy(alpha = 0.85f) else Color.Transparent,
+                                        shape = CircleShape
+                                    )
+                                    .clickable { selectedSection = idx }
+                                    .padding(horizontal = 6.dp, vertical = 10.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = title,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = if (active) Color.White else LiquidGlassPalette.RoseMutedText,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
                         }
                     }
                 }
@@ -175,21 +186,25 @@ fun WardrobeScreen(
                                         modifier = Modifier.fillMaxSize(),
                                         resultImageUrl = result.resultImageUrl
                                     )
-                                    IconButton(
-                                        onClick = { onDeleteSavedResult(result.id) },
+                                    LiquidGlassSurface(
                                         modifier = Modifier
                                             .align(Alignment.TopEnd)
-                                            .padding(6.dp)
-                                            .size(32.dp)
-                                            .clip(CircleShape)
-                                            .background(colors.elevatedSurface.copy(alpha = 0.88f))
+                                            .padding(8.dp)
+                                            .size(34.dp)
+                                            .clickable { onDeleteSavedResult(result.id) },
+                                        shape = CircleShape,
+                                        cornerRadiusForMeniscus = 17.dp,
+                                        elevation = 4.dp,
+                                        darkTinted = true
                                     ) {
-                                        Icon(
-                                            imageVector = Icons.Outlined.DeleteOutline,
-                                            contentDescription = strings.deleteItemAction,
-                                            tint = colors.danger,
-                                            modifier = Modifier.size(16.dp)
-                                        )
+                                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                            Icon(
+                                                imageVector = Icons.Outlined.DeleteOutline,
+                                                contentDescription = strings.deleteItemAction,
+                                                tint = Color(0xFFFF8A9B),
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                        }
                                     }
                                 }
                                 Column(
@@ -212,19 +227,24 @@ fun WardrobeScreen(
                                         overflow = TextOverflow.Ellipsis
                                     )
                                     Spacer(modifier = Modifier.height(2.dp))
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clip(RoundedCornerShape(8.dp))
-                                            .background(colors.secondaryCanvas)
-                                            .padding(vertical = 6.dp),
-                                        contentAlignment = Alignment.Center
+                                    LiquidGlassSurface(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = CircleShape,
+                                        cornerRadiusForMeniscus = 14.dp,
+                                        elevation = 4.dp
                                     ) {
-                                        Text(
-                                            text = strings.reopenInStudioAction,
-                                            style = MaterialTheme.typography.labelLarge,
-                                            color = colors.primaryText
-                                        )
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(vertical = 7.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = strings.reopenInStudioAction,
+                                                style = MaterialTheme.typography.labelLarge,
+                                                color = Color.White
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -259,21 +279,25 @@ fun WardrobeScreen(
                                         garment = garment,
                                         modifier = Modifier.fillMaxSize()
                                     )
-                                    IconButton(
-                                        onClick = { onToggleGarmentFavorite(garment.id) },
+                                    LiquidGlassSurface(
                                         modifier = Modifier
                                             .align(Alignment.TopEnd)
-                                            .padding(6.dp)
-                                            .size(32.dp)
-                                            .clip(CircleShape)
-                                            .background(colors.elevatedSurface.copy(alpha = 0.88f))
+                                            .padding(8.dp)
+                                            .size(34.dp)
+                                            .clickable { onToggleGarmentFavorite(garment.id) },
+                                        shape = CircleShape,
+                                        cornerRadiusForMeniscus = 17.dp,
+                                        elevation = 4.dp,
+                                        darkTinted = true
                                     ) {
-                                        Icon(
-                                            imageVector = Icons.Outlined.Favorite,
-                                            contentDescription = null,
-                                            tint = colors.accent,
-                                            modifier = Modifier.size(16.dp)
-                                        )
+                                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                            Icon(
+                                                imageVector = Icons.Outlined.Favorite,
+                                                contentDescription = null,
+                                                tint = Color(0xFFFF6B8B),
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                        }
                                     }
                                 }
                                 Column(

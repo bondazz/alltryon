@@ -31,6 +31,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -60,38 +62,79 @@ fun AtelierPrimaryButton(
     leadingIcon: ImageVector? = null,
     enabled: Boolean = true
 ) {
-    val colors = LocalTryOnColors.current
-    Button(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = modifier.height(56.dp),
-        shape = RoundedCornerShape(18.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = colors.primaryCtaBg,
-            contentColor = Color.White,
-            disabledContainerColor = colors.hairlineBorder,
-            disabledContentColor = colors.secondaryText
-        ),
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)
-    ) {
-        if (leadingIcon != null) {
-            Icon(
-                imageVector = leadingIcon,
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-                tint = colors.accent
+    val shape = CircleShape
+    Box(
+        modifier = modifier
+            .height(56.dp)
+            .shadow(
+                elevation = if (enabled) 10.dp else 2.dp,
+                shape = shape,
+                ambientColor = Color(0xFF28050E).copy(alpha = 0.42f),
+                spotColor = Color(0xFF28050E).copy(alpha = 0.50f)
             )
-            Spacer(modifier = Modifier.width(10.dp))
+            .clip(shape)
+            .background(
+                if (enabled) {
+                    Brush.verticalGradient(
+                        0.00f to Color(0xFF7B1934),
+                        0.48f to Color(0xFF4D0A1C),
+                        1.00f to Color(0xFF2F0410)
+                    )
+                } else {
+                    Brush.verticalGradient(
+                        listOf(Color(0xFF6B3A48).copy(alpha = 0.55f), Color(0xFF4B2631).copy(alpha = 0.55f))
+                    )
+                }
+            )
+            .drawWithContent {
+                drawContent()
+                val r = size.height / 2f
+                drawRoundRect(
+                    brush = Brush.verticalGradient(
+                        0.0f to Color(0xFFFFD5E2).copy(alpha = if (enabled) 0.28f else 0.12f),
+                        0.42f to Color.Transparent
+                    ),
+                    cornerRadius = CornerRadius(r, r)
+                )
+            }
+            .border(
+                width = 1.dp,
+                brush = Brush.linearGradient(
+                    listOf(
+                        Color(0xFFFFD5E2).copy(alpha = if (enabled) 0.85f else 0.35f),
+                        LiquidGlassPalette.BurgundyRimMid.copy(alpha = 0.58f),
+                        Color(0xFFFFC5D6).copy(alpha = 0.55f)
+                    )
+                ),
+                shape = shape
+            )
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            if (leadingIcon != null) {
+                Icon(
+                    imageVector = leadingIcon,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                    tint = Color(0xFFFFD5E2)
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+            }
+            Text(
+                text = text,
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.White
+                ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
-        Text(
-            text = text,
-            style = MaterialTheme.typography.titleMedium.copy(
-                fontWeight = FontWeight.SemiBold,
-                color = Color.White
-            ),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
     }
 }
 
@@ -102,52 +145,140 @@ fun AtelierSecondaryButton(
     modifier: Modifier = Modifier,
     leadingIcon: ImageVector? = null
 ) {
-    val colors = LocalTryOnColors.current
-    OutlinedButton(
-        onClick = onClick,
-        modifier = modifier.height(46.dp),
-        shape = RoundedCornerShape(10.dp),
-        border = BorderStroke(0.5.dp, colors.hairlineBorder.copy(alpha = 0.65f)),
-        colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = colors.elevatedSurface,
-            contentColor = colors.primaryText
-        ),
-        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
-    ) {
-        if (leadingIcon != null) {
-            Icon(
-                imageVector = leadingIcon,
-                contentDescription = null,
-                modifier = Modifier.size(16.dp),
-                tint = colors.primaryText
+    val shape = CircleShape
+    Box(
+        modifier = modifier
+            .height(48.dp)
+            .shadow(
+                elevation = 6.dp,
+                shape = shape,
+                ambientColor = Color(0xFF3A0715).copy(alpha = 0.22f),
+                spotColor = Color(0xFF3A0715).copy(alpha = 0.28f)
             )
-            Spacer(modifier = Modifier.width(6.dp))
+            .clip(shape)
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        Color(0xFF7B1C35).copy(alpha = 0.58f),
+                        Color(0xFF4D0D1E).copy(alpha = 0.50f),
+                        Color(0xFF64152B).copy(alpha = 0.62f)
+                    )
+                )
+            )
+            .drawWithContent {
+                drawContent()
+                val r = size.height / 2f
+                drawRoundRect(
+                    brush = Brush.verticalGradient(
+                        0.0f to LiquidGlassPalette.BurgundySheen.copy(alpha = 0.28f),
+                        0.38f to Color.Transparent
+                    ),
+                    cornerRadius = CornerRadius(r, r)
+                )
+            }
+            .border(
+                width = 1.dp,
+                brush = Brush.linearGradient(
+                    listOf(
+                        LiquidGlassPalette.BurgundyRimBright.copy(alpha = 0.80f),
+                        LiquidGlassPalette.BurgundyRimMid.copy(alpha = 0.55f),
+                        LiquidGlassPalette.BurgundyRimBright.copy(alpha = 0.65f)
+                    )
+                ),
+                shape = shape
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            if (leadingIcon != null) {
+                Icon(
+                    imageVector = leadingIcon,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = Color(0xFFFFD5E2)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+            }
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelLarge.copy(
+                    color = Color.White,
+                    fontWeight = FontWeight.SemiBold
+                ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelLarge,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
     }
 }
 
 @Composable
 fun AtelierHairlineCard(
     modifier: Modifier = Modifier,
-    cornerRadius: Dp = 14.dp,
+    cornerRadius: Dp = 22.dp,
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
-    val colors = LocalTryOnColors.current
     val shape = RoundedCornerShape(cornerRadius)
-    Surface(
+    Box(
         modifier = modifier
+            .shadow(
+                elevation = 8.dp,
+                shape = shape,
+                ambientColor = Color(0xFF3A0715).copy(alpha = 0.20f),
+                spotColor = Color(0xFF3A0715).copy(alpha = 0.26f)
+            )
             .clip(shape)
-            .border(0.5.dp, colors.hairlineBorder.copy(alpha = 0.55f), shape)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
-        color = colors.elevatedSurface,
-        shape = shape
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        Color(0xFFFFFAFC).copy(alpha = 0.72f),
+                        Color(0xFFF6E3E9).copy(alpha = 0.56f),
+                        Color(0xFFFFF7FA).copy(alpha = 0.68f)
+                    )
+                )
+            )
+            .drawWithContent {
+                drawContent()
+                val r = cornerRadius.toPx()
+                // Glossy top crystal meniscus highlight
+                drawRoundRect(
+                    brush = Brush.verticalGradient(
+                        0.0f to Color.White.copy(alpha = 0.52f),
+                        0.28f to Color.Transparent
+                    ),
+                    cornerRadius = CornerRadius(r, r)
+                )
+                // Inner optical refraction ring
+                val inset = 1.4.dp.toPx()
+                if (size.width > inset * 2 && size.height > inset * 2) {
+                    drawRoundRect(
+                        color = LiquidGlassPalette.BurgundyRimBright.copy(alpha = 0.34f),
+                        topLeft = Offset(inset, inset),
+                        size = Size(size.width - inset * 2, size.height - inset * 2),
+                        cornerRadius = CornerRadius((r - inset).coerceAtLeast(0f), (r - inset).coerceAtLeast(0f)),
+                        style = Stroke(width = 0.7.dp.toPx())
+                    )
+                }
+            }
+            .border(
+                width = 1.dp,
+                brush = Brush.linearGradient(
+                    listOf(
+                        Color.White.copy(alpha = 0.92f),
+                        LiquidGlassPalette.BurgundyRimBright.copy(alpha = 0.62f),
+                        LiquidGlassPalette.BurgundyRimMid.copy(alpha = 0.38f),
+                        Color.White.copy(alpha = 0.80f)
+                    )
+                ),
+                shape = shape
+            )
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
     ) {
         content()
     }
@@ -337,34 +468,43 @@ fun LanguagePillSelector(
     onSelectCode: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = LocalTryOnColors.current
     val codes = listOf("AZ", "EN", "TR", "RU")
-    Row(
-        modifier = modifier
-            .clip(CircleShape)
-            .background(colors.secondaryCanvas)
-            .border(1.dp, colors.hairlineBorder, CircleShape)
-            .padding(2.dp),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-        verticalAlignment = Alignment.CenterVertically
+    LiquidGlassSurface(
+        modifier = modifier,
+        shape = CircleShape,
+        cornerRadiusForMeniscus = 18.dp,
+        elevation = 4.dp
     ) {
-        codes.forEach { code ->
-            val isSelected = selectedCode.equals(code, ignoreCase = true)
-            Box(
-                modifier = Modifier
-                    .clip(CircleShape)
-                    .background(if (isSelected) colors.primaryCtaBg else Color.Transparent)
-                    .clickable { onSelectCode(code) }
-                    .padding(horizontal = 9.dp, vertical = 5.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = code,
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                    ),
-                    color = if (isSelected) colors.primaryCtaText else colors.secondaryText
-                )
+        Row(
+            modifier = Modifier.padding(3.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            codes.forEach { code ->
+                val isSelected = selectedCode.equals(code, ignoreCase = true)
+                Box(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(
+                            if (isSelected) Color.White.copy(alpha = 0.24f) else Color.Transparent
+                        )
+                        .border(
+                            width = if (isSelected) 0.8.dp else 0.dp,
+                            color = if (isSelected) LiquidGlassPalette.BurgundyRimBright.copy(alpha = 0.8f) else Color.Transparent,
+                            shape = CircleShape
+                        )
+                        .clickable { onSelectCode(code) }
+                        .padding(horizontal = 9.dp, vertical = 5.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = code,
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                        ),
+                        color = if (isSelected) Color.White else LiquidGlassPalette.RoseMutedText
+                    )
+                }
             }
         }
     }

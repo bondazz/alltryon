@@ -5,6 +5,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
@@ -118,22 +119,26 @@ fun AtelierImageViewerDialog(
                     )
             )
 
-            // Close button in top-right
-            IconButton(
-                onClick = onDismiss,
+            // Close button in top-right (Burgundy Liquid Glass)
+            LiquidGlassSurface(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(24.dp)
-                    .size(42.dp)
-                    .clip(CircleShape)
-                    .background(Color.Black.copy(alpha = 0.6f))
+                    .size(44.dp)
+                    .clickable { onDismiss() },
+                shape = CircleShape,
+                cornerRadiusForMeniscus = 22.dp,
+                elevation = 6.dp,
+                darkTinted = true
             ) {
-                Icon(
-                    imageVector = Icons.Outlined.Close,
-                    contentDescription = "Bağla",
-                    tint = Color.White,
-                    modifier = Modifier.size(24.dp)
-                )
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Outlined.Close,
+                        contentDescription = "Bağla",
+                        tint = Color.White,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
             }
         }
     }

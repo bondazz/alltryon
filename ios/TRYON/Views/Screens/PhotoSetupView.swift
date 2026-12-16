@@ -1,276 +1,177 @@
 import SwiftUI
 import PhotosUI
 
-/// Screen 04 — Photo Selection / Capture (`PhotoSetupView`):
-/// Supports native `AVFoundation` camera capture, `PhotosPicker` library selection, reuse of saved portraits,
-/// real-time `Vision` body posture & lighting quality report, and graceful permission-denied recovery UI.
+/// Screen 04: Model & Portrait Setup — 100% Parity with Android:
+/// - Burgundy Liquid Glass backdrop, close button, and segmented tabs
+/// - NO Upper-Body / Full-Body split — all portraits in one clean 2-column grid
+/// - NO text below portrait images; Liquid Glass Delete (top-left) & Selected Checkmark (top-right)
+/// - Persisted with Cloudflare R2 & Supabase (deletes stay deleted!)
 public struct PhotoSetupView: View {
-    @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.adaptiveLayout) private var layout
-    @Environment(\.dismiss) private var dismiss
-
     @Bindable public var viewModel: TryOnViewModel
-    public let l10n: LocalizationManager
+    public let onClose: () -> Void
 
-    @State private var cameraService = CameraService()
-    @State private var selectedPhotoItem: PhotosPickerItem? = nil
-    @State private var isAnalyzingPhoto: Bool = false
+    @State private var pickedPortraitItem: PhotosPickerItem? = nil
 
-    public init(viewModel: TryOnViewModel, l10n: LocalizationManager) {
+    public init(viewModel: TryOnViewModel, onClose: @escaping () -> Void) {
         self.viewModel = viewModel
-        self.l10n = l10n
+        self.onClose = onClose
     }
 
     public var body: some View {
-        let palette = TryOnTheme.palette(for: colorScheme)
+        ZStack {
+            LiquidGlassAmbientBackdrop()
 
-        NavigationStack {
-            ZStack {
-                palette.primaryCanvas
-                    .ignoresSafeArea()
-
-                ScrollView(.vertical, showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: layout.sectionSpacing) {
-                        // Subtitle
-                        Text(l10n.t(.photoSetupSubtitle))
-                            .font(TryOnTheme.bodyFont(size: 14, scale: layout.fontScale))
-                            .foregroundStyle(palette.secondaryText)
-                            .editorialResponsiveText(lines: 3)
-
-                        // Native Camera Viewfinder or Permission Recovery Card
-                        if cameraService.authorizationState == .denied || cameraService.authorizationState == .restricted {
-                            VStack(alignment: .leading, spacing: 12) {
-                                Label(l10n.t(.photoCameraPermissionTitle), systemImage: "camera.metering.unknown")
-                                    .font(TryOnTheme.bodyFont(size: 15, scale: layout.fontScale, weight: .semibold))
-                                    .foregroundStyle(palette.warning)
-
-                                Text(l10n.t(.photoCameraPermissionMessage))
-                                    .font(TryOnTheme.bodyFont(size: 13, scale: layout.fontScale))
-                                    .foregroundStyle(palette.secondaryText)
-                                    .editorialResponsiveText(lines: 3)
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 16) {
+                    // Header
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Model Şəkilləri")
+                                .font(.system(size: 22, weight: .bold))
+                                .foregroundStyle(.white)
+                            Text("Sınaq üçün model şəklinizi seçin və ya qalereyadan əlavə edin")
+                                .font(.system(size: 13))
+                                .foregroundStyle(Color.white.opacity(0.82))
+                        }
+                        Spacer()
+                        Button(action: onClose) {
+                            LiquidGlassSurface(cornerRadius: 20, darkTinted: false, shadowRadius: 6) {
+                                Image(systemName: "xmark")
+                                    .font(.system(size: 16, weight: .semibold))
+                                    .foregroundStyle(.white)
+                                    .frame(width: 40, height: 40)
                             }
-                            .editorialCard(cornerRadius: 18, padding: 16)
-                        } else {
-                            CameraPreviewView(
-                                cameraService: cameraService,
-                                poseReport: viewModel.selectedPortrait.poseReport,
-                                l10n: l10n
+                        }
+                        .buttonStyle(.plain)
+                    }
+
+                    // Gallery Upload Button
+                    PhotosPicker(selection: $pickedPortraitItem, matching: .images) {
+                        HStack(spacing: 10) {
+                            Image(systemName: "photo.on.rectangle.angled")
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.89))
+                            Text("Qalereyadan Model Şəkli Yüklə")
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundStyle(.white)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 54)
+                        .background {
+                            Capsule().fill(
+                                LinearGradient(
+                                    colors: [Color(red: 0x7B / 255, green: 0x19 / 255, blue: 0x34 / 255), Color(red: 0x2F / 255, green: 0x04 / 255, blue: 0x10 / 255)],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                )
                             )
-                            .frame(height: layout.tier == .compact ? 230 : 280)
                         }
-
-                        // Primary Capture & PhotosPicker Row
-                        ViewThatFits(in: .horizontal) {
-                            HStack(spacing: layout.gridSpacing) {
-                                cameraCaptureButton(palette: palette)
-                                libraryPickerButton(palette: palette)
-                            }
-
-                            VStack(spacing: 10) {
-                                cameraCaptureButton(palette: palette)
-                                libraryPickerButton(palette: palette)
-                            }
+                        .overlay {
+                            Capsule().strokeBorder(LiquidGlassPalette.burgundyRimBright.opacity(0.85), lineWidth: 1)
                         }
+                        .shadow(color: LiquidGlassPalette.burgundyDeep.opacity(0.40), radius: 10, y: 5)
+                    }
+                    .onChange(of: pickedPortraitItem) { _, newItem in
+                        guard let newItem else { return }
+                        Task {
+                            if let data = try? await newItem.loadTransferable(type: Data.self) {
+                                viewModel.addPortrait(imageData: data, title: "Gallery Portrait")
+                                onClose()
+                            }
+                            pickedPortraitItem = nil
+                        }
+                    }
 
-                        // Saved Portraits Grid
-                        VStack(alignment: .leading, spacing: 12) {
-                            Text(l10n.t(.photoSavedPortraits))
-                                .font(TryOnTheme.displayFont(size: 19, scale: layout.fontScale, weight: .regular))
-                                .foregroundStyle(palette.primaryText)
+                    // 2-Column Clean Portrait Grid (ZERO text beneath images)
+                    if viewModel.portraits.isEmpty {
+                        AtelierLiquidGlassCard(cornerRadius: 22) {
+                            Text("Heç bir model şəkli yoxdur.\nYuxarıdakı düymə ilə qalereyadan şəklinizi əlavə edin.")
+                                .font(.system(size: 13.5))
+                                .foregroundStyle(LiquidGlassPalette.mutedSlateInk)
+                                .multilineTextAlignment(.center)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 36)
+                                .padding(.horizontal, 16)
+                        }
+                    } else {
+                        let cols = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+                        LazyVGrid(columns: cols, spacing: 12) {
+                            ForEach(viewModel.portraits) { portrait in
+                                let isSelected = portrait.id == viewModel.selectedPortrait.id
+                                LiquidGlassSurface(cornerRadius: 22, darkTinted: false, shadowRadius: 8) {
+                                    ZStack {
+                                        PortraitImageView(portrait: portrait)
+                                            .aspectRatio(0.74, contentMode: .fill)
+                                            .clipped()
 
-                            LazyVGrid(columns: layout.twoColumnGridItems, spacing: layout.gridSpacing) {
-                                ForEach(viewModel.portraits) { portrait in
-                                    let isSelected = portrait.id == viewModel.selectedPortrait.id
-                                    VStack(alignment: .leading, spacing: 8) {
-                                        ZStack(alignment: .topTrailing) {
-                                            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                                .fill(
-                                                    LinearGradient(
-                                                        colors: [
-                                                            Color(hex: portrait.primaryToneHex),
-                                                            Color(hex: portrait.secondaryToneHex)
-                                                        ],
-                                                        startPoint: .top,
-                                                        endPoint: .bottom
-                                                    )
-                                                )
-                                                .frame(height: 132)
-                                                .overlay(
-                                                    Image(systemName: "person.fill")
-                                                        .font(.system(size: 42, weight: .ultraLight))
-                                                        .foregroundStyle(Color.black.opacity(0.32))
-                                                )
-
-                                            if isSelected {
-                                                Image(systemName: "checkmark.circle.fill")
-                                                    .font(.system(size: 18))
-                                                    .foregroundStyle(palette.primaryCTA)
-                                                    .padding(8)
-                                            }
-                                        }
-
-                                        Text(portrait.title)
-                                            .font(TryOnTheme.bodyFont(size: 13, scale: layout.fontScale, weight: .semibold))
-                                            .foregroundStyle(palette.primaryText)
-                                            .lineLimit(1)
-
-                                        Text(portrait.aspectRatioDescription)
-                                            .font(TryOnTheme.monoFont(size: 10, scale: layout.fontScale))
-                                            .foregroundStyle(palette.secondaryText)
-                                            .lineLimit(1)
-
-                                        HStack(spacing: 8) {
-                                            Button {
-                                                viewModel.selectedPortrait = portrait
-                                            } label: {
-                                                Text(l10n.t(.photoUseSelected))
-                                                    .font(TryOnTheme.bodyFont(size: 11, scale: layout.fontScale, weight: .medium))
-                                                    .foregroundStyle(isSelected ? palette.primaryCTAText : palette.primaryText)
-                                                    .editorialResponsiveText(lines: 1)
-                                                    .padding(.horizontal, 10)
-                                                    .padding(.vertical, 6)
-                                                    .frame(maxWidth: .infinity)
-                                                    .background(
-                                                        Capsule().fill(isSelected ? palette.primaryCTA : palette.secondaryCanvas)
-                                                    )
-                                            }
-                                            .buttonStyle(.plain)
-
-                                            if viewModel.portraits.count > 1 {
+                                        VStack {
+                                            HStack {
+                                                // Top-Left Delete
                                                 Button {
-                                                    viewModel.deletePortrait(portrait)
+                                                    viewModel.deletePortrait(id: portrait.id)
                                                 } label: {
-                                                    Image(systemName: "trash")
-                                                        .font(.system(size: 12))
-                                                        .foregroundStyle(palette.danger)
-                                                        .padding(6)
-                                                        .background(Circle().fill(palette.secondaryCanvas))
+                                                    LiquidGlassSurface(cornerRadius: 17, darkTinted: true, shadowRadius: 4) {
+                                                        Image(systemName: "trash")
+                                                            .font(.system(size: 13.5, weight: .medium))
+                                                            .foregroundStyle(.white)
+                                                            .frame(width: 34, height: 34)
+                                                    }
                                                 }
                                                 .buttonStyle(.plain)
+
+                                                Spacer()
+
+                                                // Top-Right Selection Checkmark
+                                                if isSelected {
+                                                    LiquidGlassSurface(cornerRadius: 17, darkTinted: true, shadowRadius: 4) {
+                                                        Image(systemName: "checkmark.circle.fill")
+                                                            .font(.system(size: 18, weight: .semibold))
+                                                            .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.89))
+                                                            .frame(width: 34, height: 34)
+                                                    }
+                                                }
                                             }
+                                            .padding(8)
+                                            Spacer()
                                         }
                                     }
-                                    .editorialCard(cornerRadius: 18, padding: 10)
+                                    .aspectRatio(0.74, contentMode: .fit)
+                                }
+                                .overlay {
+                                    if isSelected {
+                                        RoundedRectangle(cornerRadius: 22, style: .continuous)
+                                            .strokeBorder(LiquidGlassPalette.burgundyRimBright, lineWidth: 2)
+                                    }
+                                }
+                                .onTapGesture {
+                                    viewModel.selectPortrait(portrait)
+                                    onClose()
                                 }
                             }
                         }
+                    }
 
-                        // Posture & Lighting Guide Card
-                        VStack(alignment: .leading, spacing: 10) {
-                            Label(l10n.t(.photoPoseGuideTitle), systemImage: "viewfinder.circle")
-                                .font(TryOnTheme.bodyFont(size: 14, scale: layout.fontScale, weight: .semibold))
-                                .foregroundStyle(palette.primaryText)
-
-                            guideRow(icon: "figure.stand", text: l10n.t(.photoPoseGuideTipStandStraight), palette: palette)
-                            guideRow(icon: "sun.max", text: l10n.t(.photoPoseGuideTipLighting), palette: palette)
-                            guideRow(icon: "tshirt", text: l10n.t(.photoPoseGuideTipFittedClothing), palette: palette)
+                    // Privacy Note
+                    AtelierLiquidGlassCard(cornerRadius: 18) {
+                        HStack(spacing: 10) {
+                            LiquidGlassSurface(cornerRadius: 17, darkTinted: false, shadowRadius: 2) {
+                                Image(systemName: "lock.fill")
+                                    .font(.system(size: 14))
+                                    .foregroundStyle(.white)
+                                    .frame(width: 34, height: 34)
+                            }
+                            Text("Şəkilləriniz şifrələnmiş şəkildə Cloudflare R2 və Supabase üzərində saxlanılır.")
+                                .font(.system(size: 12.5))
+                                .foregroundStyle(LiquidGlassPalette.mutedSlateInk)
                         }
-                        .editorialCard(cornerRadius: 18, padding: 14)
+                        .padding(12)
                     }
-                    .padding(.horizontal, layout.horizontalPadding)
-                    .padding(.bottom, 28)
-                }
-            }
-            .navigationTitle(l10n.t(.photoSetupTitle))
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(l10n.t(.actionDone)) {
-                        dismiss()
-                    }
-                    .font(TryOnTheme.bodyFont(size: 14, scale: layout.fontScale, weight: .semibold))
-                }
-            }
-            .onChange(of: selectedPhotoItem) { _, newItem in
-                guard let newItem else { return }
-                Task {
-                    isAnalyzingPhoto = true
-                    let data = try? await newItem.loadTransferable(type: Data.self)
-                    let report = await VisionBodyAnalyzer.shared.analyzePortraitData(data ?? Data())
-                    let newPortrait = UserPortrait(
-                        title: "Library Portrait • 0\(viewModel.portraits.count + 1)",
-                        createdAt: .now,
-                        aspectRatioDescription: "3:4 • Vision Verified",
-                        primaryToneHex: 0xE5E0D8,
-                        secondaryToneHex: 0xC4BCB0,
-                        poseReport: report,
-                        isSampleModel: false,
-                        imageData: data
-                    )
-                    viewModel.addPortrait(newPortrait)
-                    isAnalyzingPhoto = false
-                }
-            }
-        }
-    }
 
-    @ViewBuilder
-    private func cameraCaptureButton(palette: TryOnTheme.Palette) -> some View {
-        Button {
-            Task {
-                let granted = await cameraService.requestCameraAccess()
-                if granted {
-                    let captured = await cameraService.captureStudioPortrait(existingCount: viewModel.portraits.count)
-                    viewModel.addPortrait(captured)
+                    AtelierPrimaryButton("Bu Modeli Təsdiq Et və Qayıt", action: onClose)
                 }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 14)
             }
-        } label: {
-            HStack(spacing: 8) {
-                Image(systemName: "camera.fill")
-                    .font(.system(size: 14, weight: .semibold))
-                Text(l10n.t(.photoCaptureCamera))
-                    .font(TryOnTheme.bodyFont(size: 14, scale: layout.fontScale, weight: .semibold))
-                    .editorialResponsiveText(lines: 1)
-            }
-            .foregroundStyle(palette.primaryCTAText)
-            .frame(maxWidth: .infinity)
-            .frame(height: layout.primaryButtonHeight)
-            .background(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(palette.primaryCTA)
-            )
-        }
-        .buttonStyle(.plain)
-    }
-
-    @ViewBuilder
-    private func libraryPickerButton(palette: TryOnTheme.Palette) -> some View {
-        PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
-            HStack(spacing: 8) {
-                Image(systemName: "photo.on.rectangle")
-                    .font(.system(size: 14, weight: .semibold))
-                Text(l10n.t(.photoChooseLibrary))
-                    .font(TryOnTheme.bodyFont(size: 14, scale: layout.fontScale, weight: .semibold))
-                    .editorialResponsiveText(lines: 1)
-            }
-            .foregroundStyle(palette.primaryText)
-            .frame(maxWidth: .infinity)
-            .frame(height: layout.primaryButtonHeight)
-            .background(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(palette.elevatedSurface)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(palette.hairlineBorder, lineWidth: 1)
-            )
-        }
-        .buttonStyle(.plain)
-    }
-
-    @ViewBuilder
-    private func guideRow(icon: String, text: String, palette: TryOnTheme.Palette) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            Image(systemName: icon)
-                .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(palette.accent)
-                .frame(width: 20)
-            Text(text)
-                .font(TryOnTheme.bodyFont(size: 12, scale: layout.fontScale))
-                .foregroundStyle(palette.secondaryText)
-                .editorialResponsiveText(lines: 3)
         }
     }
 }

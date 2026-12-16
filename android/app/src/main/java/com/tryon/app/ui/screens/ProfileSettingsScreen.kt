@@ -7,7 +7,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.lazy.LazyRow
+import com.tryon.app.domain.model.AvatarPresets
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -42,7 +45,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import com.tryon.app.ui.components.LiquidGlassPalette
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
@@ -56,6 +61,7 @@ import com.tryon.app.domain.model.ThemePreference
 import com.tryon.app.localization.LocalTryOnStrings
 import com.tryon.app.ui.components.AtelierHairlineCard
 import com.tryon.app.ui.components.AtelierSecondaryButton
+import com.tryon.app.ui.components.LiquidGlassSurface
 import com.tryon.app.ui.theme.LocalTryOnColors
 import com.tryon.app.viewmodel.TryOnUiState
 
@@ -71,8 +77,9 @@ fun ProfileSettingsScreen(
     onOpenPhotoSetup: () -> Unit = {},
     onSelectLanguage: (AppLanguage) -> Unit,
     onSelectTheme: (ThemePreference) -> Unit,
+    onSelectAvatarPreset: (Int) -> Unit = {},
     onToggleAutoDelete24h: (Boolean) -> Unit,
-    onToggleAiConsent: (Boolean) -> Unit,
+    onToggleAiConsent: (Boolean) -> Unit = {},
     onUpgradeAccount: (String) -> Unit,
     onClearAllPersonalData: (String) -> Unit,
     onSignOut: () -> Unit = {}
@@ -83,14 +90,12 @@ fun ProfileSettingsScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(colors.primaryCanvas)
-            .statusBarsPadding()
-            .navigationBarsPadding()
+            .background(Color.Transparent)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // 1. Top Header with Back Navigation and Title
+        // 1. Top Header with Liquid Glass Back Button and Crisp White Title
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -98,36 +103,37 @@ fun ProfileSettingsScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Box(
+            LiquidGlassSurface(
                 modifier = Modifier
-                    .size(38.dp)
-                    .clip(CircleShape)
-                    .background(colors.elevatedSurface)
-                    .border(0.5.dp, colors.hairlineBorder.copy(alpha = 0.6f), CircleShape)
+                    .size(40.dp)
                     .clickable { onBack() },
-                contentAlignment = Alignment.Center
+                shape = CircleShape,
+                cornerRadiusForMeniscus = 20.dp,
+                elevation = 6.dp
             ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                    contentDescription = "Back",
-                    tint = colors.primaryText,
-                    modifier = Modifier.size(19.dp)
-                )
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                        contentDescription = "Back",
+                        tint = Color.White,
+                        modifier = Modifier.size(19.dp)
+                    )
+                }
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 Text(
                     text = strings.profileTitle,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = colors.primaryText,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
                     fontFamily = FontFamily.SansSerif,
-                    letterSpacing = (-0.3).sp
+                    letterSpacing = (-0.4).sp
                 )
                 Text(
                     text = "alltryon atelier account",
                     fontSize = 13.sp,
-                    color = colors.secondaryText,
+                    color = Color.White.copy(alpha = 0.82f),
                     fontFamily = FontFamily.SansSerif
                 )
             }
@@ -142,7 +148,7 @@ fun ProfileSettingsScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                // User Avatar with edit badge
+                // User Avatar
                 Box(
                     modifier = Modifier
                         .size(56.dp)
@@ -150,7 +156,7 @@ fun ProfileSettingsScreen(
                         .border(1.5.dp, colors.hairlineBorder, CircleShape)
                 ) {
                     Image(
-                        painter = painterResource(id = R.drawable.user_avatar_editorial),
+                        painter = painterResource(id = AvatarPresets.getDrawableForIndex(uiState.userAccount.avatarPresetIndex)),
                         contentDescription = "User Avatar",
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop
@@ -168,17 +174,18 @@ fun ProfileSettingsScreen(
                             fontWeight = FontWeight.Bold,
                             color = colors.primaryText
                         )
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(Color(0xFFD7F17A).copy(alpha = 0.25f))
-                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                        LiquidGlassSurface(
+                            shape = CircleShape,
+                            cornerRadiusForMeniscus = 10.dp,
+                            elevation = 2.dp,
+                            darkTinted = true
                         ) {
                             Text(
                                 text = if (uiState.userAccount.authMode == AuthMode.GUEST) "GUEST" else "MEMBER",
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = colors.primaryText
+                                color = Color(0xFFFFD5E2),
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                             )
                         }
                     }
@@ -195,19 +202,100 @@ fun ProfileSettingsScreen(
                 }
 
                 if (uiState.userAccount.authMode == AuthMode.GUEST) {
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(colors.primaryCtaBg)
-                            .clickable { onUpgradeAccount("atelier.member@tryon.luxury") }
-                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                    LiquidGlassSurface(
+                        modifier = Modifier.clickable { onUpgradeAccount("atelier.member@tryon.luxury") },
+                        shape = CircleShape,
+                        cornerRadiusForMeniscus = 14.dp,
+                        elevation = 4.dp,
+                        darkTinted = true
                     ) {
                         Text(
                             text = strings.upgradeAccountAction,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = colors.primaryCtaText
+                            color = Color.White,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                         )
+                    }
+                }
+            }
+        }
+
+        // 2b. Avatar Selection Palette (12 Presets)
+        AtelierHairlineCard(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Profil Şəkli Seçimi",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.primaryText
+                    )
+                    Text(
+                        text = "${uiState.userAccount.avatarPresetIndex} / 12",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = colors.secondaryText
+                    )
+                }
+
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    contentPadding = PaddingValues(vertical = 4.dp)
+                ) {
+                    items(12) { idx ->
+                        val presetIndex = idx + 1
+                        val isSelected = uiState.userAccount.avatarPresetIndex == presetIndex
+                        val drawableRes = AvatarPresets.getDrawableForIndex(presetIndex)
+
+                        Box(
+                            modifier = Modifier
+                                .size(56.dp)
+                                .clip(CircleShape)
+                                .border(
+                                    width = if (isSelected) 2.5.dp else 1.dp,
+                                    color = if (isSelected) LiquidGlassPalette.BurgundyPrimary else LiquidGlassPalette.BurgundyRimBright.copy(alpha = 0.5f),
+                                    shape = CircleShape
+                                )
+                                .clickable { onSelectAvatarPreset(presetIndex) }
+                        ) {
+                            Image(
+                                painter = painterResource(id = drawableRes),
+                                contentDescription = "Avatar $presetIndex",
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop
+                            )
+
+                            if (isSelected) {
+                                LiquidGlassSurface(
+                                    modifier = Modifier
+                                        .align(Alignment.BottomEnd)
+                                        .size(18.dp),
+                                    shape = CircleShape,
+                                    cornerRadiusForMeniscus = 9.dp,
+                                    elevation = 2.dp,
+                                    darkTinted = true
+                                ) {
+                                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.Check,
+                                            contentDescription = "Selected",
+                                            tint = Color(0xFFFFD5E2),
+                                            modifier = Modifier.size(11.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -226,19 +314,20 @@ fun ProfileSettingsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(colors.secondaryCanvas),
-                        contentAlignment = Alignment.Center
+                    LiquidGlassSurface(
+                        modifier = Modifier.size(44.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        cornerRadiusForMeniscus = 14.dp,
+                        elevation = 4.dp
                     ) {
-                        Icon(
-                            imageVector = Icons.Outlined.PhotoCamera,
-                            contentDescription = null,
-                            tint = colors.primaryText,
-                            modifier = Modifier.size(20.dp)
-                        )
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Outlined.PhotoCamera,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
                     }
 
                     Column {
@@ -256,19 +345,18 @@ fun ProfileSettingsScreen(
                     }
                 }
 
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(colors.secondaryCanvas)
-                        .border(1.dp, colors.hairlineBorder, RoundedCornerShape(10.dp))
-                        .clickable { onOpenPhotoSetup() }
-                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                LiquidGlassSurface(
+                    modifier = Modifier.clickable { onOpenPhotoSetup() },
+                    shape = CircleShape,
+                    cornerRadiusForMeniscus = 16.dp,
+                    elevation = 4.dp
                 ) {
                     Text(
                         text = "Change",
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = colors.primaryText
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.White,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
                     )
                 }
             }
@@ -309,18 +397,36 @@ fun ProfileSettingsScreen(
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(if (selected) colors.primaryCtaBg else colors.secondaryCanvas)
-                                    .border(1.dp, colors.hairlineBorder, RoundedCornerShape(10.dp))
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(
+                                        if (selected) {
+                                            Brush.verticalGradient(
+                                                listOf(Color(0xFF7A1833), Color(0xFF470818))
+                                            )
+                                        } else {
+                                            Brush.verticalGradient(
+                                                listOf(
+                                                    Color.White.copy(alpha = 0.72f),
+                                                    Color(0xFFF3E2E7).copy(alpha = 0.58f)
+                                                )
+                                            )
+                                        }
+                                    )
+                                    .border(
+                                        width = 1.dp,
+                                        color = if (selected) LiquidGlassPalette.BurgundyRimBright.copy(alpha = 0.85f)
+                                        else Color.White.copy(alpha = 0.85f),
+                                        shape = RoundedCornerShape(14.dp)
+                                    )
                                     .clickable { onSelectLanguage(lang) }
-                                    .padding(vertical = 8.dp),
+                                    .padding(vertical = 9.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
                                     text = lang.flagCode,
                                     fontSize = 12.sp,
                                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (selected) colors.primaryCtaText else colors.primaryText
+                                    color = if (selected) Color.White else LiquidGlassPalette.BurgundyPrimary
                                 )
                             }
                         }
@@ -363,18 +469,36 @@ fun ProfileSettingsScreen(
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(if (selected) colors.primaryCtaBg else colors.secondaryCanvas)
-                                    .border(1.dp, colors.hairlineBorder, RoundedCornerShape(10.dp))
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(
+                                        if (selected) {
+                                            Brush.verticalGradient(
+                                                listOf(Color(0xFF7A1833), Color(0xFF470818))
+                                            )
+                                        } else {
+                                            Brush.verticalGradient(
+                                                listOf(
+                                                    Color.White.copy(alpha = 0.72f),
+                                                    Color(0xFFF3E2E7).copy(alpha = 0.58f)
+                                                )
+                                            )
+                                        }
+                                    )
+                                    .border(
+                                        width = 1.dp,
+                                        color = if (selected) LiquidGlassPalette.BurgundyRimBright.copy(alpha = 0.85f)
+                                        else Color.White.copy(alpha = 0.85f),
+                                        shape = RoundedCornerShape(14.dp)
+                                    )
                                     .clickable { onSelectTheme(theme) }
-                                    .padding(vertical = 8.dp),
+                                    .padding(vertical = 9.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
                                     text = label,
                                     fontSize = 12.sp,
                                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (selected) colors.primaryCtaText else colors.primaryText
+                                    color = if (selected) Color.White else LiquidGlassPalette.BurgundyPrimary
                                 )
                             }
                         }
@@ -411,38 +535,11 @@ fun ProfileSettingsScreen(
                         checked = uiState.userAccount.autoDeletePhotosAfter24h,
                         onCheckedChange = onToggleAutoDelete24h,
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = colors.primaryCtaText,
-                            checkedTrackColor = colors.primaryCtaBg
-                        )
-                    )
-                }
-
-                HorizontalDivider(color = colors.hairlineBorder, thickness = 0.5.dp)
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                        Text(
-                            text = strings.aiConsentTitle,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = colors.primaryText
-                        )
-                        Text(
-                            text = strings.aiConsentSubtitle,
-                            fontSize = 11.sp,
-                            color = colors.secondaryText
-                        )
-                    }
-                    Switch(
-                        checked = uiState.userAccount.aiProcessingConsentGranted,
-                        onCheckedChange = onToggleAiConsent,
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = colors.primaryCtaText,
-                            checkedTrackColor = colors.primaryCtaBg
+                            checkedThumbColor = Color.White,
+                            checkedTrackColor = LiquidGlassPalette.BurgundyPrimary,
+                            uncheckedThumbColor = Color.White,
+                            uncheckedTrackColor = LiquidGlassPalette.BurgundyRimBright.copy(alpha = 0.45f),
+                            uncheckedBorderColor = LiquidGlassPalette.BurgundyRimBright.copy(alpha = 0.7f)
                         )
                     )
                 }

@@ -1,327 +1,307 @@
 import SwiftUI
 
-/// Screen 10 — Profile, Privacy & Settings (`ProfileSettingsView`):
-/// Provides Guest / Apple / Google / Email authentication, live 4-language selector (`AZ`, `EN`, `TR`, `RU`),
-/// Appearance selector (`System`, `Light`, `Dark`), explicit Zero AI Training privacy guarantee,
-/// portrait auto-delete policy, one-tap photo/account deletion, and Backend Integration Status inspector.
+/// Screen 10: Profile & Atelier Settings — 100% Parity with Android:
+/// - Burgundy Liquid Glass cards, buttons, chips, and icon containers
+/// - 12-Avatar Horizontal Picker (persisted in UserDefaults & Supabase)
+/// - Model & Fitting Photo card with Liquid Glass "Change" button
+/// - Language (AZ/EN/TR/RU) & Appearance (System/Light/Dark) Liquid Glass chips
+/// - 24h Auto-Delete toggle (default OFF), NO AI visual consent toggle, Clear Data & Sign Out
 public struct ProfileSettingsView: View {
-    @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.adaptiveLayout) private var layout
-
     @Bindable public var viewModel: TryOnViewModel
-    public let l10n: LocalizationManager
+    @Environment(LocalizationManager.self) private var l10n
 
-    public init(viewModel: TryOnViewModel, l10n: LocalizationManager) {
+    public init(viewModel: TryOnViewModel) {
         self.viewModel = viewModel
-        self.l10n = l10n
     }
 
     public var body: some View {
-        let palette = TryOnTheme.palette(for: colorScheme)
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 16) {
+                // 1. Header
+                HStack(spacing: 12) {
+                    Button {
+                        viewModel.activeTab = .home
+                    } label: {
+                        LiquidGlassSurface(cornerRadius: 20, darkTinted: false, shadowRadius: 6) {
+                            Image(systemName: "chevron.left")
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundStyle(.white)
+                                .frame(width: 40, height: 40)
+                        }
+                    }
+                    .buttonStyle(.plain)
 
-        ScrollView(.vertical, showsIndicators: false) {
-            VStack(alignment: .leading, spacing: layout.sectionSpacing) {
-                // Header
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(l10n.t(.profileTitle))
-                        .font(TryOnTheme.displayFont(size: 26, scale: layout.fontScale, weight: .regular))
-                        .foregroundStyle(palette.primaryText)
-
-                    Text(l10n.t(.profileSubtitle))
-                        .font(TryOnTheme.bodyFont(size: 13, scale: layout.fontScale))
-                        .foregroundStyle(palette.secondaryText)
-                        .editorialResponsiveText(lines: 2)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Profil")
+                            .font(.system(size: 22, weight: .bold))
+                            .foregroundStyle(.white)
+                        Text("alltryon atelier account")
+                            .font(.system(size: 13))
+                            .foregroundStyle(Color.white.opacity(0.82))
+                    }
+                    Spacer()
                 }
-                .padding(.top, 8)
 
-                // Account & Authentication Card (Guest Mode + Sign in with Apple / Google / Email)
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack(spacing: 12) {
-                        Circle()
-                            .fill(palette.secondaryCanvas)
-                            .frame(width: 46, height: 46)
-                            .overlay(
-                                Image(systemName: viewModel.isSignedIn ? "person.crop.circle.badge.checkmark" : "person.crop.circle")
-                                    .font(.system(size: 20, weight: .regular))
-                                    .foregroundStyle(palette.primaryText)
-                            )
+                // 2. Identity Card
+                AtelierLiquidGlassCard(cornerRadius: 22) {
+                    HStack(spacing: 14) {
+                        Image(AvatarPresets.imageName(for: viewModel.avatarPresetIndex))
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: 56, height: 56)
+                            .clipShape(Circle())
+                            .overlay(Circle().strokeBorder(LiquidGlassPalette.burgundyRimBright, lineWidth: 1.5))
 
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(viewModel.userDisplayName)
-                                .font(TryOnTheme.bodyFont(size: 16, scale: layout.fontScale, weight: .semibold))
-                                .foregroundStyle(palette.primaryText)
-
-                            Text(viewModel.isSignedIn ? l10n.t(.profileSignedInBadge) : l10n.t(.profileGuestBadge))
-                                .font(TryOnTheme.monoFont(size: 10, scale: layout.fontScale))
-                                .foregroundStyle(palette.accent)
-                                .editorialResponsiveText(lines: 1)
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(spacing: 6) {
+                                Text(viewModel.userDisplayName)
+                                    .font(.system(size: 17, weight: .bold))
+                                    .foregroundStyle(LiquidGlassPalette.obsidianInk)
+                                LiquidGlassSurface(cornerRadius: 10, darkTinted: true, shadowRadius: 2) {
+                                    Text("MEMBER")
+                                        .font(.system(size: 9, weight: .bold))
+                                        .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.89))
+                                        .padding(.horizontal, 8)
+                                        .padding(.vertical, 2)
+                                }
+                            }
+                            Text(viewModel.userEmail ?? "member@alltryon.app")
+                                .font(.system(size: 13))
+                                .foregroundStyle(LiquidGlassPalette.mutedSlateInk)
                         }
                         Spacer()
                     }
+                    .padding(16)
+                }
 
-                    if viewModel.isSignedIn {
+                // 2b. 12-Avatar Picker Palette
+                AtelierLiquidGlassCard(cornerRadius: 22) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack {
+                            Text("Profil Şəkli Seçimi")
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundStyle(LiquidGlassPalette.obsidianInk)
+                            Spacer()
+                            Text("\(viewModel.avatarPresetIndex) / 12")
+                                .font(.system(size: 11, weight: .medium))
+                                .foregroundStyle(LiquidGlassPalette.mutedSlateInk)
+                        }
+
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 10) {
+                                ForEach(1...12, id: \.self) { idx in
+                                    let selected = viewModel.avatarPresetIndex == idx
+                                    Button {
+                                        viewModel.selectAvatarPreset(idx)
+                                    } label: {
+                                        ZStack(alignment: .bottomTrailing) {
+                                            Image(AvatarPresets.imageName(for: idx))
+                                                .resizable()
+                                                .scaledToFill()
+                                                .frame(width: 56, height: 56)
+                                                .clipShape(Circle())
+                                                .overlay(
+                                                    Circle().strokeBorder(
+                                                        selected ? LiquidGlassPalette.burgundyPrimary : LiquidGlassPalette.burgundyRimBright.opacity(0.5),
+                                                        lineWidth: selected ? 2.5 : 1
+                                                    )
+                                                )
+                                            if selected {
+                                                LiquidGlassSurface(cornerRadius: 9, darkTinted: true, shadowRadius: 2) {
+                                                    Image(systemName: "checkmark")
+                                                        .font(.system(size: 9, weight: .bold))
+                                                        .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.89))
+                                                        .frame(width: 18, height: 18)
+                                                }
+                                            }
+                                        }
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                            .padding(.vertical, 2)
+                        }
+                    }
+                    .padding(14)
+                }
+
+                // 3. Model & Fitting Photo Card
+                AtelierLiquidGlassCard(cornerRadius: 22) {
+                    HStack(spacing: 12) {
+                        LiquidGlassSurface(cornerRadius: 14, darkTinted: false, shadowRadius: 4) {
+                            Image(systemName: "camera")
+                                .font(.system(size: 18, weight: .medium))
+                                .foregroundStyle(.white)
+                                .frame(width: 44, height: 44)
+                        }
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Model & Fitting Photo")
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundStyle(LiquidGlassPalette.obsidianInk)
+                            Text(viewModel.selectedPortrait.title)
+                                .font(.system(size: 12))
+                                .foregroundStyle(LiquidGlassPalette.mutedSlateInk)
+                        }
+                        Spacer()
+                        Button {
+                            viewModel.showPhotoSetupSheet = true
+                        } label: {
+                            LiquidGlassSurface(cornerRadius: 16, darkTinted: false, shadowRadius: 4) {
+                                Text("Change")
+                                    .font(.system(size: 12, weight: .semibold))
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 14)
+                                    .padding(.vertical, 7)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .padding(14)
+                }
+
+                // 4. Language & Appearance Card
+                AtelierLiquidGlassCard(cornerRadius: 22) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        // Language
+                        VStack(alignment: .leading, spacing: 8) {
+                            Label("Dil Seçimi", systemImage: "globe")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(LiquidGlassPalette.obsidianInk)
+                            HStack(spacing: 8) {
+                                ForEach(AppLanguage.allCases) { lang in
+                                    let selected = l10n.language == lang
+                                    glassChip(title: lang.rawValue.uppercased(), selected: selected) {
+                                        l10n.language = lang
+                                    }
+                                }
+                            }
+                        }
+
+                        Divider().opacity(0.4)
+
+                        // Appearance
+                        VStack(alignment: .leading, spacing: 8) {
+                            Label("Görünüş", systemImage: "paintpalette")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(LiquidGlassPalette.obsidianInk)
+                            HStack(spacing: 8) {
+                                ForEach([
+                                    (AppearancePreference.system, "Sistem"),
+                                    (AppearancePreference.light, "İşıqlı"),
+                                    (AppearancePreference.dark, "Qaranlıq")
+                                ], id: \.0) { pref, label in
+                                    glassChip(title: label, selected: viewModel.appearancePreference == pref) {
+                                        viewModel.appearancePreference = pref
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    .padding(14)
+                }
+
+                // 5. Privacy & Data Controls (24h auto-delete default OFF, NO AI consent toggle)
+                AtelierLiquidGlassCard(cornerRadius: 22) {
+                    VStack(spacing: 12) {
+                        Toggle(isOn: Binding(
+                            get: { viewModel.autoDeletePhotosAfter24h },
+                            set: { viewModel.toggleAutoDelete24h($0) }
+                        )) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Şəkillərin 24 saat sonra təmizlənməsi")
+                                    .font(.system(size: 13, weight: .medium))
+                                    .foregroundStyle(LiquidGlassPalette.obsidianInk)
+                                Text("Aktiv edildikdə yüklənmiş şəkillər 24 saat sonra silinir")
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(LiquidGlassPalette.mutedSlateInk)
+                            }
+                        }
+                        .tint(LiquidGlassPalette.burgundyPrimary)
+
+                        Divider().opacity(0.4)
+
+                        Button {
+                            viewModel.clearAllPersonalData()
+                        } label: {
+                            HStack(spacing: 8) {
+                                Image(systemName: "trash")
+                                    .foregroundStyle(.red)
+                                Text("Bütün şəxsi məlumatları sil")
+                                    .font(.system(size: 13, weight: .medium))
+                                    .foregroundStyle(.red)
+                                Spacer()
+                            }
+                            .padding(.vertical, 4)
+                        }
+                        .buttonStyle(.plain)
+
+                        Divider().opacity(0.4)
+
                         Button {
                             viewModel.signOut()
                         } label: {
-                            Text(l10n.t(.profileSignOut))
-                                .font(TryOnTheme.bodyFont(size: 14, scale: layout.fontScale, weight: .semibold))
-                                .foregroundStyle(palette.primaryText)
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 44)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                        .fill(palette.secondaryCanvas)
-                                )
+                            HStack(spacing: 8) {
+                                Image(systemName: "rectangle.portrait.and.arrow.right")
+                                    .foregroundStyle(LiquidGlassPalette.mutedSlateInk)
+                                Text("Hesabdan çıxış et")
+                                    .font(.system(size: 13, weight: .medium))
+                                    .foregroundStyle(LiquidGlassPalette.mutedSlateInk)
+                                Spacer()
+                            }
+                            .padding(.vertical, 4)
                         }
                         .buttonStyle(.plain)
-                    } else {
-                        VStack(spacing: 8) {
-                            authButton(
-                                icon: "apple.logo",
-                                title: l10n.t(.profileSignInApple),
-                                isPrimary: true,
-                                palette: palette
-                            ) {
-                                viewModel.signIn(provider: "Apple", displayName: "Atelier Member", email: "member@icloud.com")
-                            }
-
-                            HStack(spacing: 8) {
-                                authButton(
-                                    icon: "globe",
-                                    title: l10n.t(.profileSignInGoogle),
-                                    isPrimary: false,
-                                    palette: palette
-                                ) {
-                                    viewModel.signIn(provider: "Google", displayName: "Atelier Member", email: "member@gmail.com")
-                                }
-
-                                authButton(
-                                    icon: "envelope",
-                                    title: l10n.t(.profileSignInEmail),
-                                    isPrimary: false,
-                                    palette: palette
-                                ) {
-                                    viewModel.signIn(provider: "Email", displayName: "Atelier Member", email: "atelier@tryon.app")
-                                }
-                            }
-                        }
                     }
+                    .padding(14)
                 }
-                .editorialCard(cornerRadius: 20, padding: 16)
 
-                // Live 4-Language Selector (AZ, EN, TR, RU)
-                VStack(alignment: .leading, spacing: 10) {
-                    Label(l10n.t(.profileLanguageSection), systemImage: "globe")
-                        .font(TryOnTheme.bodyFont(size: 14, scale: layout.fontScale, weight: .semibold))
-                        .foregroundStyle(palette.primaryText)
-
-                    LazyVGrid(columns: layout.twoColumnGridItems, spacing: 8) {
-                        ForEach(AppLanguage.allCases) { lang in
-                            let isSelected = l10n.currentLanguage == lang
-                            Button {
-                                withAnimation(.easeInOut(duration: 0.2)) {
-                                    l10n.currentLanguage = lang
-                                }
-                            } label: {
-                                HStack {
-                                    Text(lang.shortCode)
-                                        .font(TryOnTheme.monoFont(size: 11, scale: layout.fontScale))
-                                    Text(lang.displayName)
-                                        .font(TryOnTheme.bodyFont(size: 13, scale: layout.fontScale, weight: isSelected ? .semibold : .regular))
-                                        .lineLimit(1)
-                                    Spacer()
-                                    if isSelected {
-                                        Image(systemName: "checkmark.circle.fill")
-                                            .font(.system(size: 13))
-                                    }
-                                }
-                                .foregroundStyle(isSelected ? palette.primaryCTAText : palette.primaryText)
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 10)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                        .fill(isSelected ? palette.primaryCTA : palette.secondaryCanvas)
-                                )
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
+                // 6. Security Footer
+                HStack(spacing: 6) {
+                    Circle().fill(Color.green).frame(width: 6, height: 6)
+                    Text("alltryon AI Engine • End-to-End Encrypted")
+                        .font(.system(size: 11))
+                        .foregroundStyle(LiquidGlassPalette.mutedSlateInk)
                 }
-                .editorialCard(cornerRadius: 20, padding: 16)
-
-                // Appearance Mode Selector (System / Light / Dark)
-                VStack(alignment: .leading, spacing: 10) {
-                    Label(l10n.t(.profileAppearanceSection), systemImage: "circle.lefthalf.filled")
-                        .font(TryOnTheme.bodyFont(size: 14, scale: layout.fontScale, weight: .semibold))
-                        .foregroundStyle(palette.primaryText)
-
-                    HStack(spacing: 8) {
-                        ForEach(AppearancePreference.allCases) { mode in
-                            let isSelected = viewModel.appearancePreference == mode
-                            Button {
-                                viewModel.appearancePreference = mode
-                            } label: {
-                                Text(l10n.t(mode.titleKey))
-                                    .font(TryOnTheme.bodyFont(size: 13, scale: layout.fontScale, weight: isSelected ? .semibold : .regular))
-                                    .foregroundStyle(isSelected ? palette.primaryCTAText : palette.primaryText)
-                                    .editorialResponsiveText(lines: 1)
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 10)
-                                    .background(
-                                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                            .fill(isSelected ? palette.primaryCTA : palette.secondaryCanvas)
-                                    )
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                }
-                .editorialCard(cornerRadius: 20, padding: 16)
-
-                // Privacy & Photo Protection Section (Zero AI Training Guarantee + Retention Policy)
-                VStack(alignment: .leading, spacing: 12) {
-                    Label(l10n.t(.profilePrivacySection), systemImage: "lock.shield")
-                        .font(TryOnTheme.bodyFont(size: 14, scale: layout.fontScale, weight: .semibold))
-                        .foregroundStyle(palette.primaryText)
-
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(l10n.t(.profilePrivacyZeroTrainingTitle))
-                            .font(TryOnTheme.bodyFont(size: 13, scale: layout.fontScale, weight: .semibold))
-                            .foregroundStyle(palette.success)
-                        Text(l10n.t(.profilePrivacyZeroTrainingBody))
-                            .font(TryOnTheme.bodyFont(size: 12, scale: layout.fontScale))
-                            .foregroundStyle(palette.secondaryText)
-                            .editorialResponsiveText(lines: 4)
-                    }
-                    .padding(12)
-                    .background(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(palette.secondaryCanvas)
-                    )
-
-                    Text(l10n.t(.profileAutoDeleteSection))
-                        .font(TryOnTheme.bodyFont(size: 12, scale: layout.fontScale, weight: .semibold))
-                        .foregroundStyle(palette.secondaryText)
-
-                    VStack(spacing: 6) {
-                        ForEach(PortraitRetentionPolicy.allCases) { policy in
-                            let isSelected = viewModel.retentionPolicy == policy
-                            Button {
-                                viewModel.retentionPolicy = policy
-                            } label: {
-                                HStack {
-                                    Text(l10n.t(policy.titleKey))
-                                        .font(TryOnTheme.bodyFont(size: 13, scale: layout.fontScale))
-                                        .foregroundStyle(palette.primaryText)
-                                    Spacer()
-                                    Image(systemName: isSelected ? "largecircle.fill.circle" : "circle")
-                                        .foregroundStyle(isSelected ? palette.primaryText : palette.secondaryText)
-                                }
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 9)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                        .fill(palette.secondaryCanvas.opacity(0.6))
-                                )
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-
-                    // One-Tap Delete Uploaded Photos & Delete Account
-                    Button {
-                        viewModel.deleteAllUploadedPortraits()
-                    } label: {
-                        HStack {
-                            Image(systemName: "trash")
-                            Text(l10n.t(.profileDeleteAllPhotos))
-                                .editorialResponsiveText(lines: 1)
-                        }
-                        .font(TryOnTheme.bodyFont(size: 13, scale: layout.fontScale, weight: .medium))
-                        .foregroundStyle(palette.danger)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                        .background(
-                            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .strokeBorder(palette.danger.opacity(0.45), lineWidth: 1)
-                        )
-                    }
-                    .buttonStyle(.plain)
-
-                    Button {
-                        viewModel.deleteAccountAndAllData()
-                    } label: {
-                        Text(l10n.t(.profileDeleteAccount))
-                            .font(TryOnTheme.bodyFont(size: 12, scale: layout.fontScale, weight: .semibold))
-                            .foregroundStyle(palette.danger)
-                            .editorialResponsiveText(lines: 2)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 8)
-                    }
-                    .buttonStyle(.plain)
-                }
-                .editorialCard(cornerRadius: 20, padding: 16)
-
-                // Backend & AI Synthesis Integration Inspector
-                VStack(alignment: .leading, spacing: 8) {
-                    Label(l10n.t(.profileIntegrationSection), systemImage: "cpu")
-                        .font(TryOnTheme.bodyFont(size: 14, scale: layout.fontScale, weight: .semibold))
-                        .foregroundStyle(palette.primaryText)
-
-                    HStack {
-                        Text(l10n.t(.profileBackendStatus))
-                            .font(TryOnTheme.bodyFont(size: 12, scale: layout.fontScale))
-                            .foregroundStyle(palette.secondaryText)
-                        Spacer()
-                        Text("http://127.0.0.1:8000/api/v1")
-                            .font(TryOnTheme.monoFont(size: 11, scale: layout.fontScale))
-                            .foregroundStyle(palette.primaryText)
-                    }
-
-                    HStack {
-                        Text(l10n.t(.profileAIProviderMode))
-                            .font(TryOnTheme.bodyFont(size: 12, scale: layout.fontScale))
-                            .foregroundStyle(palette.secondaryText)
-                        Spacer()
-                        Text(viewModel.aiProviderModeLabel)
-                            .font(TryOnTheme.monoFont(size: 10, scale: layout.fontScale))
-                            .foregroundStyle(palette.accent)
-                            .lineLimit(1)
-                    }
-                }
-                .editorialCard(cornerRadius: 20, padding: 16)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 4)
             }
-            .padding(.horizontal, layout.horizontalPadding)
-            .padding(.bottom, layout.tabBarClearance)
-        }
-        .task {
-            await viewModel.refreshBackendStatus()
+            .padding(.horizontal, 16)
+            .padding(.top, 12)
+            .padding(.bottom, 108)
         }
     }
 
     @ViewBuilder
-    private func authButton(
-        icon: String,
-        title: String,
-        isPrimary: Bool,
-        palette: TryOnTheme.Palette,
-        action: @escaping () -> Void
-    ) -> some View {
+    private func glassChip(title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 8) {
-                Image(systemName: icon)
-                    .font(.system(size: 14, weight: .semibold))
-                Text(title)
-                    .font(TryOnTheme.bodyFont(size: 13, scale: layout.fontScale, weight: .semibold))
-                    .editorialResponsiveText(lines: 1)
-            }
-            .foregroundStyle(isPrimary ? palette.primaryCTAText : palette.primaryText)
-            .frame(maxWidth: .infinity)
-            .frame(height: 44)
-            .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(isPrimary ? palette.primaryCTA : palette.secondaryCanvas)
-            )
+            Text(title)
+                .font(.system(size: 12, weight: selected ? .bold : .medium))
+                .foregroundStyle(selected ? .white : LiquidGlassPalette.burgundyPrimary)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 9)
+                .background {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(
+                            selected
+                                ? LinearGradient(
+                                    colors: [Color(red: 0x7A / 255, green: 0x18 / 255, blue: 0x33 / 255), Color(red: 0x47 / 255, green: 0x08 / 255, blue: 0x18 / 255)],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                )
+                                : LinearGradient(
+                                    colors: [Color.white.opacity(0.72), Color(red: 0.95, green: 0.89, blue: 0.91).opacity(0.58)],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                )
+                        )
+                }
+                .overlay {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .strokeBorder(
+                            selected ? LiquidGlassPalette.burgundyRimBright.opacity(0.85) : Color.white.opacity(0.85),
+                            lineWidth: 1
+                        )
+                }
         }
         .buttonStyle(.plain)
     }

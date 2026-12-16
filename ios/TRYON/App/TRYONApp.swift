@@ -1,17 +1,18 @@
 import SwiftUI
 
-#if !TESTING_LIBRARY_ONLY
+/// Entry point for the TRYON Luxury Virtual Try-On iOS Application.
 @main
-#endif
 public struct TRYONApp: App {
     @State private var viewModel = TryOnViewModel()
-    @State private var l10n = LocalizationManager.shared
+    @State private var localizationManager = LocalizationManager()
 
     public init() {}
 
     public var body: some Scene {
         WindowGroup {
-            RootCoordinatorView(viewModel: viewModel, l10n: l10n)
+            RootCoordinatorView(viewModel: viewModel)
+                .environment(localizationManager)
+                .tint(LiquidGlassPalette.burgundyPrimary)
         }
     }
 }
