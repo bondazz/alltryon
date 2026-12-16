@@ -1,6 +1,15 @@
 package com.tryon.app.ui.screens
 
-import androidx.compose.animation.AnimatedContent
+import android.graphics.Matrix
+import android.graphics.SurfaceTexture
+import android.media.MediaPlayer
+import android.net.Uri
+import android.view.Surface
+import android.view.TextureView
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,62 +26,51 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.CameraAlt
-import androidx.compose.material.icons.outlined.Checkroom
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.tryon.app.data.repository.TryOnCatalogRepository
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import com.tryon.app.R
 import com.tryon.app.domain.model.AppLanguage
 import com.tryon.app.localization.LocalTryOnStrings
-import com.tryon.app.ui.adaptive.LocalAdaptiveLayout
-import com.tryon.app.ui.components.AtelierHairlineCard
-import com.tryon.app.ui.components.AtelierPortraitAndGarmentCanvas
 import com.tryon.app.ui.components.AtelierPrimaryButton
-import com.tryon.app.ui.components.AtelierSecondaryButton
-import com.tryon.app.ui.components.LanguagePillSelector
-import com.tryon.app.ui.components.LiquidGlassAmbientBackdrop
+import com.tryon.app.ui.components.LiquidGlassPalette
 import com.tryon.app.ui.components.LiquidGlassSurface
-import android.graphics.Matrix
-import android.graphics.SurfaceTexture
-import android.media.MediaPlayer
-import android.net.Uri
-import android.view.Surface
-import android.view.TextureView
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.viewinterop.AndroidView
-import com.tryon.app.ui.theme.LocalTryOnColors
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
- * Screen 01: 5-Second Video Splash Screen
- * Plays the official alltryon brand video seamlessly via TextureView,
- * eliminating SurfaceView z-order black screen issues on Compose.
+ * Screen 01: 3-Second 120fps Silent Splash Screen (`Alltryon-Atelier-3s-120fps.mp4`)
+ * Plays once per fresh cold start via TextureView with instant first-frame anchor.
  */
 @Composable
 fun LaunchScreen(
     onSplashFinished: () -> Unit
 ) {
-    val colors = LocalTryOnColors.current
     var hasFinished by remember { mutableStateOf(false) }
 
     fun finishSplash() {
@@ -82,24 +80,24 @@ fun LaunchScreen(
         }
     }
 
-    // Safety timeout: transition after 5.15 seconds (Alltryon-Atelier-120fps.mp4 is 4.90s)
+    // Safety timeout: transition after 3.25 seconds (Alltryon-Atelier-3s-120fps.mp4 is 3.00s)
     LaunchedEffect(Unit) {
-        delay(5150L)
+        delay(3250L)
         finishSplash()
     }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(colors.primaryCanvas),
+            .background(Color(0xFF28050E)),
         contentAlignment = Alignment.Center
     ) {
-        // Instant visual anchor: First frame of video displayed with 0ms delay
-        androidx.compose.foundation.Image(
-            painter = androidx.compose.ui.res.painterResource(id = com.tryon.app.R.drawable.splash_frame_first),
+        // Instant 0ms visual anchor matching exact first frame of 3s 120fps splash video
+        Image(
+            painter = painterResource(id = R.drawable.splash_frame_first),
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
-            contentScale = androidx.compose.ui.layout.ContentScale.Crop
+            contentScale = ContentScale.Crop
         )
 
         AndroidView(
@@ -120,9 +118,9 @@ fun LaunchScreen(
                                 val surface = Surface(surfaceTexture)
                                 player = MediaPlayer().apply {
                                     setSurface(surface)
-                                    setVolume(0f, 0f) // Completely silent splash as requested
+                                    setVolume(0f, 0f) // Completely silent
                                     val videoUri = Uri.parse(
-                                        "android.resource://${ctx.packageName}/${com.tryon.app.R.raw.splash_video}"
+                                        "android.resource://${ctx.packageName}/${R.raw.splash_video}"
                                     )
                                     setDataSource(ctx, videoUri)
                                     setOnVideoSizeChangedListener { _, w, h ->
@@ -135,7 +133,7 @@ fun LaunchScreen(
                                         val vh = mp.videoHeight.takeIf { it > 0 } ?: 1920
                                         adjustTextureAspectRatio(textureView, vw, vh)
                                         mp.isLooping = false
-                                        mp.setVolume(0f, 0f) // Ensure 0 volume
+                                        mp.setVolume(0f, 0f)
                                         mp.start()
                                     }
                                     setOnCompletionListener {
@@ -147,7 +145,7 @@ fun LaunchScreen(
                                     }
                                     prepareAsync()
                                 }
-                            } catch (e: Exception) {
+                            } catch (_: Exception) {
                                 finishSplash()
                             }
                         }
@@ -173,10 +171,6 @@ fun LaunchScreen(
     }
 }
 
-/**
- * Adjusts TextureView matrix transform so the 9:16 video preserves its exact natural proportions
- * via uniform center-crop, preventing vertical elongation or distortion on modern tall screens (e.g. 20:9, 19.5:9).
- */
 private fun adjustTextureAspectRatio(
     textureView: TextureView,
     videoWidth: Int,
@@ -195,10 +189,8 @@ private fun adjustTextureAspectRatio(
     var scaleY = 1f
 
     if (viewRatio > videoRatio) {
-        // View is wider than video: uniform scale by width
         scaleY = (viewWidth / videoWidth.toFloat()) / (viewHeight / videoHeight.toFloat())
     } else {
-        // View is taller than video (e.g. 20:9 on modern phones): uniform scale by height
         scaleX = (viewHeight / videoHeight.toFloat()) / (viewWidth / videoWidth.toFloat())
     }
 
@@ -207,9 +199,19 @@ private fun adjustTextureAspectRatio(
     textureView.setTransform(matrix)
 }
 
+private data class OnboardingSlide(
+    val imageRes: Int,
+    val eyebrow: String,
+    val titleLine1: String,
+    val titleLine2Italic: String,
+    val subtitle: String
+)
+
 /**
- * Screen 02: Onboarding & Value Proposition Flow
- * Designed with verticalScroll and adaptive spacing so nothing overlaps on compact or tall phones.
+ * Screen 02: Full-Bleed Editorial Onboarding (First Install Only — right after Splash)
+ * - Uses Home screen signature typography (SansSerif Bold + Serif Italic in crisp pure white)
+ * - 3 bespoke haute-couture burgundy slides with smooth HorizontalPager swipe
+ * - Burgundy Liquid Glass Skip button, page indicators, and Next / Start CTA
  */
 @Composable
 fun OnboardingScreen(
@@ -217,182 +219,238 @@ fun OnboardingScreen(
     onSelectLanguage: (AppLanguage) -> Unit,
     onFinishOnboarding: () -> Unit
 ) {
-    val colors = LocalTryOnColors.current
     val strings = LocalTryOnStrings.current
-    val adaptive = LocalAdaptiveLayout.current
+    val scope = rememberCoroutineScope()
 
-    var currentStep by rememberSaveable { mutableIntStateOf(0) }
-    val samplePhoto = TryOnCatalogRepository.defaultPortraits().first()
-    val sampleGarment = TryOnCatalogRepository.curatedGarments().first()
+    val slides = remember {
+        listOf(
+            OnboardingSlide(
+                imageRes = R.drawable.onboarding_step_1,
+                eyebrow = "YOUR DIGITAL FITTING ROOM",
+                titleLine1 = "Upload your",
+                titleLine2Italic = "photo.",
+                subtitle = "Öz şəklinizi yükləyin və ya canlı kamera ilə saniyələr ərzində çəkin."
+            ),
+            OnboardingSlide(
+                imageRes = R.drawable.onboarding_step_2,
+                eyebrow = "CAPTURE ANY GARMENT",
+                titleLine1 = "Choose any",
+                titleLine2Italic = "outfit.",
+                subtitle = "Mağazadan, qalereyadan və ya brend kolleksiyalarından istənilən geyimi seçin."
+            ),
+            OnboardingSlide(
+                imageRes = R.drawable.onboarding_step_3,
+                eyebrow = "AI ATELIER SYNTHESIS",
+                titleLine1 = "Looks better",
+                titleLine2Italic = "on you.",
+                subtitle = "Süni intellekt geyimi üzünüzü və duruşunuzu dəyişmədən üzərinizdə canlandırır."
+            )
+        )
+    }
 
-    val steps = listOf(
-        Triple(strings.onboardingStep1Title, strings.onboardingStep1Body, Icons.Outlined.CameraAlt),
-        Triple(strings.onboardingStep2Title, strings.onboardingStep2Body, Icons.Outlined.Checkroom),
-        Triple(strings.onboardingStep3Title, strings.onboardingStep3Body, Icons.Outlined.AutoAwesome)
-    )
+    val pagerState = rememberPagerState(pageCount = { slides.size })
+    val isLastPage = pagerState.currentPage == slides.lastIndex
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        LiquidGlassAmbientBackdrop(modifier = Modifier.fillMaxSize())
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Transparent)
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = adaptive.horizontalPadding, vertical = adaptive.verticalSpacing),
-            verticalArrangement = Arrangement.SpaceBetween
-        ) {
-        // Top Header: Brand Monogram + Live Language Pill + Skip CTA
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFF340310))
+    ) {
+        // Full-bleed swipeable editorial slides
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.fillMaxSize()
+        ) { page ->
+            val slide = slides[page]
+            Box(modifier = Modifier.fillMaxSize()) {
+                Image(
+                    painter = painterResource(id = slide.imageRes),
+                    contentDescription = slide.titleLine1,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+
+                // Soft top vignette for logo/skip legibility + seamless deep burgundy bottom floor
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                0.00f to Color(0xFF28050E).copy(alpha = 0.42f),
+                                0.16f to Color.Transparent,
+                                0.56f to Color.Transparent,
+                                0.74f to Color(0xFF3E0414).copy(alpha = 0.88f),
+                                1.00f to Color(0xFF2B030E).copy(alpha = 0.98f)
+                            )
+                        )
+                )
+            }
+        }
+
+        // Top Overlay: Div-free White Official Logo + Burgundy Liquid Glass Skip Pill
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .padding(horizontal = 20.dp, vertical = 14.dp)
+                .align(Alignment.TopCenter),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = strings.brandTitle,
-                style = MaterialTheme.typography.titleLarge,
-                color = colors.primaryText
+            Image(
+                painter = painterResource(id = R.drawable.alltryon_logo_white),
+                contentDescription = "alltryon",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.height(32.dp)
             )
 
-            LanguagePillSelector(
-                selectedCode = currentLanguage.code,
-                onSelectCode = { code ->
-                    onSelectLanguage(AppLanguage.fromCode(code))
-                }
-            )
-
-            Text(
-                text = strings.skip,
-                style = MaterialTheme.typography.labelLarge,
-                color = colors.secondaryText,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .clickable(onClick = onFinishOnboarding)
-                    .padding(horizontal = 10.dp, vertical = 6.dp)
-            )
+            LiquidGlassSurface(
+                modifier = Modifier.clickable { onFinishOnboarding() },
+                shape = CircleShape,
+                cornerRadiusForMeniscus = 18.dp,
+                elevation = 6.dp
+            ) {
+                Text(
+                    text = strings.skip,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    fontFamily = FontFamily.SansSerif,
+                    color = Color.White,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                )
+            }
         }
 
-        Spacer(modifier = Modifier.height(adaptive.verticalSpacing))
-
-        // Editorial Preview Card
-        AtelierHairlineCard(
-            modifier = Modifier.fillMaxWidth(),
-            cornerRadius = 18.dp
+        // Bottom Editorial Typography & Burgundy Liquid Glass Controls
+        val activeSlide = slides[pagerState.currentPage]
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(horizontal = 24.dp, vertical = 22.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Column(
-                modifier = Modifier.padding(adaptive.cardPadding),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+            // Eyebrow (exact Home screen style)
+            Text(
+                text = activeSlide.eyebrow,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 1.8.sp,
+                fontFamily = FontFamily.SansSerif,
+                color = Color.White.copy(alpha = 0.86f)
+            )
+
+            // Dual-font Editorial Headline (exact Home screen "Looks better / on you." typography)
+            Column(verticalArrangement = Arrangement.spacedBy((-6).dp)) {
+                Text(
+                    text = activeSlide.titleLine1,
+                    fontSize = 36.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-1.0).sp,
+                    lineHeight = 40.sp,
+                    fontFamily = FontFamily.SansSerif,
+                    color = Color.White
+                )
+                Text(
+                    text = activeSlide.titleLine2Italic,
+                    fontSize = 38.sp,
+                    fontWeight = FontWeight.Light,
+                    fontStyle = FontStyle.Italic,
+                    lineHeight = 42.sp,
+                    fontFamily = FontFamily.Serif,
+                    color = Color.White
+                )
+            }
+
+            // Subtitle
+            Text(
+                text = activeSlide.subtitle,
+                fontSize = 14.5.sp,
+                lineHeight = 21.sp,
+                fontFamily = FontFamily.SansSerif,
+                color = Color.White.copy(alpha = 0.84f)
+            )
+
+            Spacer(modifier = Modifier.height(2.dp))
+
+            // Page Indicator Pills + Liquid Glass Next / Start Button Row
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                val previewHeight = if (adaptive.isCompactScreen) 210.dp else 280.dp
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(previewHeight)
-                        .clip(RoundedCornerShape(12.dp))
-                        .border(1.dp, colors.hairlineBorder, RoundedCornerShape(12.dp))
-                ) {
-                    AtelierPortraitAndGarmentCanvas(
-                        userPhoto = samplePhoto,
-                        garment = sampleGarment,
-                        isAfterTryOn = currentStep >= 1,
-                        modifier = Modifier.fillMaxSize()
-                    )
-
-                    // Step badge overlay in top-left safe corner (Liquid Glass)
-                    LiquidGlassSurface(
-                        modifier = Modifier
-                            .align(Alignment.TopStart)
-                            .padding(10.dp),
-                        shape = CircleShape,
-                        cornerRadiusForMeniscus = 14.dp,
-                        elevation = 4.dp,
-                        darkTinted = true
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Icon(
-                                imageVector = steps[currentStep].third,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Text(
-                                text = "${currentStep + 1} / 3",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color.White
-                            )
-                        }
-                    }
-                }
-
-                AnimatedContent(
-                    targetState = currentStep,
-                    label = "onboarding_step_text"
-                ) { stepIdx ->
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(
-                            text = steps[stepIdx].first,
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = colors.primaryText
-                        )
-                        Text(
-                            text = steps[stepIdx].second,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = colors.secondaryText
-                        )
-                    }
-                }
-
-                // Step Indicator Dots
+                // Animated Liquid Glass Progress Pills
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    steps.indices.forEach { index ->
-                        val active = index == currentStep
+                    repeat(slides.size) { idx ->
+                        val selected = idx == pagerState.currentPage
+                        val pillWidth by animateDpAsState(
+                            targetValue = if (selected) 28.dp else 8.dp,
+                            animationSpec = spring(dampingRatio = 0.72f, stiffness = 360f),
+                            label = "indicatorWidth"
+                        )
+                        val pillColor by animateColorAsState(
+                            targetValue = if (selected) Color(0xFFFFD5E2) else Color.White.copy(alpha = 0.34f),
+                            label = "indicatorColor"
+                        )
                         Box(
                             modifier = Modifier
-                                .height(6.dp)
-                                .width(if (active) 24.dp else 8.dp)
+                                .height(8.dp)
+                                .width(pillWidth)
                                 .clip(CircleShape)
-                                .background(if (active) colors.primaryCtaBg else colors.hairlineBorder)
-                                .clickable { currentStep = index }
+                                .background(pillColor)
+                                .border(
+                                    width = if (selected) 0.8.dp else 0.dp,
+                                    color = if (selected) Color.White.copy(alpha = 0.85f) else Color.Transparent,
+                                    shape = CircleShape
+                                )
+                                .clickable {
+                                    scope.launch { pagerState.animateScrollToPage(idx) }
+                                }
+                        )
+                    }
+                }
+
+                // Liquid Glass Next / Start CTA Capsule
+                LiquidGlassSurface(
+                    modifier = Modifier.clickable {
+                        if (isLastPage) {
+                            onFinishOnboarding()
+                        } else {
+                            scope.launch {
+                                pagerState.animateScrollToPage(pagerState.currentPage + 1)
+                            }
+                        }
+                    },
+                    shape = CircleShape,
+                    cornerRadiusForMeniscus = 28.dp,
+                    elevation = 10.dp,
+                    darkTinted = isLastPage
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = if (isLastPage) "Başla" else strings.nextStep,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            fontFamily = FontFamily.SansSerif,
+                            color = Color.White
+                        )
+                        Icon(
+                            imageVector = if (isLastPage) Icons.Outlined.AutoAwesome else Icons.AutoMirrored.Outlined.ArrowForward,
+                            contentDescription = null,
+                            tint = Color(0xFFFFD5E2),
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                 }
             }
-        }
-
-        Spacer(modifier = Modifier.height(adaptive.verticalSpacing))
-
-        // Bottom Non-Overlapping Action Stack
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            if (currentStep < 2) {
-                AtelierPrimaryButton(
-                    text = strings.nextStep,
-                    onClick = { currentStep += 1 },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                AtelierSecondaryButton(
-                    text = strings.continueAsGuest,
-                    onClick = onFinishOnboarding,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            } else {
-                AtelierPrimaryButton(
-                    text = strings.continueAsGuest,
-                    onClick = onFinishOnboarding,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-        }
         }
     }
 }

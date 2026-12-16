@@ -59,9 +59,9 @@ public struct LaunchView: View {
             avPlayer.play()
         }
 
-        // Safety timeout: 5.15s (video is 4.90s)
+        // Safety timeout: 3.25s (Alltryon-Atelier-3s-120fps.mp4 is 3.00s)
         Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 5_150_000_000)
+            try? await Task.sleep(nanoseconds: 3_250_000_000)
             finishOnce()
         }
     }

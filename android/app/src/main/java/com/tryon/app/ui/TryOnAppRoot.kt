@@ -119,6 +119,14 @@ fun TryOnAppRoot(
                         )
                     }
 
+                    !uiState.hasCompletedOnboarding -> {
+                        OnboardingScreen(
+                            currentLanguage = uiState.language,
+                            onSelectLanguage = viewModel::setLanguage,
+                            onFinishOnboarding = viewModel::completeOnboarding
+                        )
+                    }
+
                     !uiState.isAuthenticated -> {
                         AuthScreen(
                             isLoading = uiState.authLoading,
@@ -130,14 +138,6 @@ fun TryOnAppRoot(
                             onGoogleSignIn = viewModel::signInWithGoogle,
                             onContinueAsGuest = viewModel::continueAsGuest,
                             onClearMessages = viewModel::clearAuthMessages
-                        )
-                    }
-
-                    !uiState.hasCompletedOnboarding -> {
-                        OnboardingScreen(
-                            currentLanguage = uiState.language,
-                            onSelectLanguage = viewModel::setLanguage,
-                            onFinishOnboarding = viewModel::completeOnboarding
                         )
                     }
 

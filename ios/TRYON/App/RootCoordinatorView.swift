@@ -23,6 +23,13 @@ public struct RootCoordinatorView: View {
                     }
                 }
                 .transition(.opacity)
+            } else if !viewModel.hasCompletedOnboarding {
+                OnboardingView {
+                    withAnimation(.easeOut(duration: 0.25)) {
+                        viewModel.completeOnboarding()
+                    }
+                }
+                .transition(.opacity)
             } else if !viewModel.isAuthenticated {
                 AuthView(viewModel: viewModel)
                     .transition(.opacity)
