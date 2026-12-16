@@ -93,8 +93,9 @@ public final class TryOnViewModel {
 
         self.hasCompletedOnboarding = ud.bool(forKey: Keys.onboarding)
         self.isAuthenticated = ud.bool(forKey: Keys.authenticated)
-        self.userId = ud.string(forKey: Keys.userId) ?? UUID().uuidString
-        ud.set(self.userId, forKey: Keys.userId)
+        let resolvedUserId = ud.string(forKey: Keys.userId) ?? UUID().uuidString
+        self.userId = resolvedUserId
+        ud.set(resolvedUserId, forKey: Keys.userId)
         self.accessToken = ud.string(forKey: Keys.accessToken)
         self.userDisplayName = ud.string(forKey: Keys.displayName) ?? "Atelier Member"
         self.userEmail = ud.string(forKey: Keys.email)
