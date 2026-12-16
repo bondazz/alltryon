@@ -200,8 +200,8 @@ public struct ProfileSettingsView: View {
                 .foregroundStyle(LiquidGlassPalette.obsidianInk)
             HStack(spacing: 8) {
                 ForEach(AppLanguage.allCases) { lang in
-                    glassChip(title: lang.rawValue.uppercased(), selected: l10n.language == lang) {
-                        l10n.language = lang
+                    glassChip(title: lang.rawValue.uppercased(), selected: l10n.currentLanguage == lang) {
+                        l10n.currentLanguage = lang
                     }
                 }
             }
