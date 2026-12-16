@@ -22,6 +22,7 @@ targets:
       - path: TRYON
         excludes:
           - Info.plist
+          - "**/AppIcon-1024.jpg"
     info:
       path: TRYON/Info.plist
     settings:
