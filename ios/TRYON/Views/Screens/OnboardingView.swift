@@ -9,10 +9,7 @@ private struct EditorialOnboardingSlide: Identifiable {
     let subtitle: String
 }
 
-/// Screen 02: Full-Bleed Editorial Onboarding (First Install Only — right after Splash)
-/// - Exact Home screen typography (Sans-Serif Bold + Serif Italic in crisp pure white)
-/// - 3 bespoke burgundy editorial slides (`onboarding_step_1/2/3`)
-/// - Burgundy Liquid Glass Skip pill, animated page indicators, and Next / Start CTA
+/// Screen 02: Full-Bleed Edge-to-Edge Editorial Onboarding (First Install Only — right after Splash)
 public struct OnboardingView: View {
     public let onComplete: () -> Void
 
@@ -54,35 +51,38 @@ public struct OnboardingView: View {
             Color(red: 0x34 / 255, green: 0x03 / 255, blue: 0x10 / 255)
                 .ignoresSafeArea()
 
-            // Full-bleed swipeable slides
-            TabView(selection: $currentPage) {
-                ForEach(slides) { slide in
-                    ZStack {
-                        Image(slide.imageName)
-                            .resizable()
-                            .scaledToFill()
-                            .ignoresSafeArea()
+            // Edge-to-edge full-screen swipeable editorial slides
+            GeometryReader { geo in
+                TabView(selection: $currentPage) {
+                    ForEach(slides) { slide in
+                        ZStack {
+                            Image(slide.imageName)
+                                .resizable()
+                                .scaledToFill()
+                                .frame(width: geo.size.width, height: geo.size.height)
+                                .clipped()
 
-                        LinearGradient(
-                            stops: [
-                                .init(color: Color(red: 0x28 / 255, green: 0x05 / 255, blue: 0x0E / 255).opacity(0.42), location: 0.00),
-                                .init(color: .clear, location: 0.16),
-                                .init(color: .clear, location: 0.56),
-                                .init(color: Color(red: 0x3E / 255, green: 0x04 / 255, blue: 0x14 / 255).opacity(0.88), location: 0.74),
-                                .init(color: Color(red: 0x2B / 255, green: 0x03 / 255, blue: 0x0E / 255).opacity(0.98), location: 1.00)
-                            ],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                        .ignoresSafeArea()
+                            LinearGradient(
+                                stops: [
+                                    .init(color: Color(red: 0x28 / 255, green: 0x05 / 255, blue: 0x0E / 255).opacity(0.42), location: 0.00),
+                                    .init(color: .clear, location: 0.16),
+                                    .init(color: .clear, location: 0.56),
+                                    .init(color: Color(red: 0x3E / 255, green: 0x04 / 255, blue: 0x14 / 255).opacity(0.88), location: 0.74),
+                                    .init(color: Color(red: 0x2B / 255, green: 0x03 / 255, blue: 0x0E / 255).opacity(0.98), location: 1.00)
+                                ],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        }
+                        .frame(width: geo.size.width, height: geo.size.height)
+                        .tag(slide.id)
                     }
-                    .tag(slide.id)
                 }
+                .tabViewStyle(.page(indexDisplayMode: .never))
             }
-            .tabViewStyle(.page(indexDisplayMode: .never))
             .ignoresSafeArea()
 
-            // Overlay UI: Top Logo + Skip Pill, Bottom Typography + Indicators + Liquid Glass CTA
+            // Safe-area-aware Overlay UI
             VStack {
                 topBar
                 Spacer()
@@ -112,7 +112,7 @@ public struct OnboardingView: View {
             .buttonStyle(.plain)
         }
         .padding(.horizontal, 20)
-        .padding(.top, 12)
+        .padding(.top, 8)
     }
 
     private var bottomContent: some View {
@@ -142,7 +142,6 @@ public struct OnboardingView: View {
                 .lineSpacing(3)
 
             HStack {
-                // Animated Liquid Glass Progress Pills
                 HStack(spacing: 8) {
                     ForEach(0..<slides.count, id: \.self) { idx in
                         let selected = idx == currentPage
@@ -165,7 +164,6 @@ public struct OnboardingView: View {
 
                 Spacer()
 
-                // Burgundy Liquid Glass Next / Start Button
                 Button {
                     if isLastPage {
                         onComplete()
@@ -193,6 +191,6 @@ public struct OnboardingView: View {
             .padding(.top, 4)
         }
         .padding(.horizontal, 24)
-        .padding(.bottom, 26)
+        .padding(.bottom, 18)
     }
 }

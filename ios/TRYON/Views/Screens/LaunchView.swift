@@ -4,8 +4,8 @@ import AVKit
 import UIKit
 #endif
 
-/// Screen 01: Silent 120fps Cold-Start Splash Screen (`Alltryon-Atelier-120fps.mp4`, 4.90s).
-/// Plays ONCE per fresh process launch; never replays when returning from background.
+/// Screen 01: Silent 120fps Cold-Start Splash Screen (`Alltryon-Atelier-3s-120fps.mp4`, 3.00s).
+/// Full-bleed edge-to-edge on all iPhones; plays ONCE per fresh process launch.
 public struct LaunchView: View {
     public let onSplashFinished: () -> Void
 
@@ -17,18 +17,23 @@ public struct LaunchView: View {
     }
 
     public var body: some View {
-        ZStack {
-            // Instant 0ms visual anchor matching exact first frame of Alltryon-Atelier-120fps.mp4
-            Image("splash_frame_first")
-                .resizable()
-                .scaledToFill()
-                .ignoresSafeArea()
+        GeometryReader { geo in
+            ZStack {
+                Color(red: 0x28 / 255, green: 0x05 / 255, blue: 0x0E / 255)
 
-            if let player {
-                SilentSplashPlayerRepresentable(player: player)
-                    .ignoresSafeArea()
+                Image("splash_frame_first")
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: geo.size.width, height: geo.size.height)
+                    .clipped()
+
+                if let player {
+                    SilentSplashPlayerRepresentable(player: player)
+                        .frame(width: geo.size.width, height: geo.size.height)
+                }
             }
         }
+        .ignoresSafeArea()
         .onAppear {
             startSilentSplash()
         }

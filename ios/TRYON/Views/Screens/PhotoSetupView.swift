@@ -11,6 +11,7 @@ public struct PhotoSetupView: View {
     public let onClose: () -> Void
 
     @State private var pickedPortraitItem: PhotosPickerItem? = nil
+    @State private var showCameraPicker: Bool = false
 
     public init(viewModel: TryOnViewModel, onClose: @escaping () -> Void) {
         self.viewModel = viewModel
@@ -45,41 +46,61 @@ public struct PhotoSetupView: View {
                         .buttonStyle(.plain)
                     }
 
-                    // Gallery Upload Button
-                    PhotosPicker(selection: $pickedPortraitItem, matching: .images) {
-                        HStack(spacing: 10) {
-                            Image(systemName: "photo.on.rectangle.angled")
-                                .font(.system(size: 16, weight: .semibold))
-                                .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.89))
-                            Text("Qalereyadan Model Şəkli Yüklə")
-                                .font(.system(size: 15, weight: .semibold))
-                                .foregroundStyle(.white)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 54)
-                        .background {
-                            Capsule().fill(
-                                LinearGradient(
-                                    colors: [Color(red: 0x7B / 255, green: 0x19 / 255, blue: 0x34 / 255), Color(red: 0x2F / 255, green: 0x04 / 255, blue: 0x10 / 255)],
-                                    startPoint: .top,
-                                    endPoint: .bottom
-                                )
-                            )
-                        }
-                        .overlay {
-                            Capsule().strokeBorder(LiquidGlassPalette.burgundyRimBright.opacity(0.85), lineWidth: 1)
-                        }
-                        .shadow(color: LiquidGlassPalette.burgundyDeep.opacity(0.40), radius: 10, y: 5)
-                    }
-                    .onChange(of: pickedPortraitItem) { _, newItem in
-                        guard let newItem else { return }
-                        Task {
-                            if let data = try? await newItem.loadTransferable(type: Data.self) {
-                                viewModel.addPortrait(imageData: data, title: "Gallery Portrait")
-                                onClose()
+                    // Gallery Upload + Live Camera Capture Row
+                    HStack(spacing: 10) {
+                        PhotosPicker(selection: $pickedPortraitItem, matching: .images) {
+                            HStack(spacing: 8) {
+                                Image(systemName: "photo.on.rectangle.angled")
+                                    .font(.system(size: 15, weight: .semibold))
+                                    .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.89))
+                                Text("Qalereyadan")
+                                    .font(.system(size: 14, weight: .semibold))
+                                    .foregroundStyle(.white)
                             }
-                            pickedPortraitItem = nil
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 52)
+                            .background {
+                                Capsule().fill(
+                                    LinearGradient(
+                                        colors: [Color(red: 0x7B / 255, green: 0x19 / 255, blue: 0x34 / 255), Color(red: 0x2F / 255, green: 0x04 / 255, blue: 0x10 / 255)],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    )
+                                )
+                            }
+                            .overlay {
+                                Capsule().strokeBorder(LiquidGlassPalette.burgundyRimBright.opacity(0.85), lineWidth: 1)
+                            }
+                            .shadow(color: LiquidGlassPalette.burgundyDeep.opacity(0.40), radius: 10, y: 5)
                         }
+                        .onChange(of: pickedPortraitItem) { _, newItem in
+                            guard let newItem else { return }
+                            Task {
+                                if let data = try? await newItem.loadTransferable(type: Data.self) {
+                                    viewModel.addPortrait(imageData: data, title: "Gallery Portrait")
+                                    onClose()
+                                }
+                                pickedPortraitItem = nil
+                            }
+                        }
+
+                        Button {
+                            showCameraPicker = true
+                        } label: {
+                            LiquidGlassSurface(cornerRadius: 26, darkTinted: false, shadowRadius: 6) {
+                                HStack(spacing: 8) {
+                                    Image(systemName: "camera")
+                                        .font(.system(size: 15, weight: .semibold))
+                                        .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.89))
+                                    Text("Kamera")
+                                        .font(.system(size: 14, weight: .semibold))
+                                        .foregroundStyle(.white)
+                                }
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 52)
+                            }
+                        }
+                        .buttonStyle(.plain)
                     }
 
                     // 2-Column Clean Portrait Grid (ZERO text beneath images)
@@ -172,6 +193,15 @@ public struct PhotoSetupView: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 14)
             }
+        }
+        .fullScreenCover(isPresented: $showCameraPicker) {
+            #if canImport(UIKit)
+            NativeCameraPicker { data in
+                viewModel.addPortrait(imageData: data, title: "Camera Capture")
+                onClose()
+            }
+            .ignoresSafeArea()
+            #endif
         }
     }
 }

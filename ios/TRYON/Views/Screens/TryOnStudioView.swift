@@ -16,6 +16,7 @@ public struct TryOnStudioView: View {
 
     @State private var pickedGarmentItem: PhotosPickerItem? = nil
     @State private var showFullscreenResult: Bool = false
+    @State private var showCameraPicker: Bool = false
 
     public init(viewModel: TryOnViewModel) {
         self.viewModel = viewModel
@@ -256,6 +257,14 @@ public struct TryOnStudioView: View {
             garmentSourceSheet
                 .presentationDetents([.medium])
         }
+        .fullScreenCover(isPresented: $showCameraPicker) {
+            #if canImport(UIKit)
+            NativeCameraPicker { data in
+                viewModel.addCustomGarment(imageData: data, assignToActiveSlot: true)
+            }
+            .ignoresSafeArea()
+            #endif
+        }
         .fullScreenCover(isPresented: $showFullscreenResult) {
             if let res = viewModel.currentResult {
                 ZStack(alignment: .topTrailing) {
@@ -389,6 +398,36 @@ public struct TryOnStudioView: View {
                                     .font(.system(size: 15, weight: .semibold))
                                     .foregroundStyle(LiquidGlassPalette.obsidianInk)
                                 Text("Explore bölməsindən geyim seçin")
+                                    .font(.system(size: 12))
+                                    .foregroundStyle(LiquidGlassPalette.mutedSlateInk)
+                            }
+                            Spacer()
+                        }
+                        .padding(14)
+                    }
+                }
+                .buttonStyle(.plain)
+
+                // Live Camera Capture Option
+                Button {
+                    viewModel.showGarmentSourceSheet = false
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                        showCameraPicker = true
+                    }
+                } label: {
+                    AtelierLiquidGlassCard(cornerRadius: 20) {
+                        HStack(spacing: 14) {
+                            LiquidGlassSurface(cornerRadius: 22, darkTinted: false, shadowRadius: 4) {
+                                Image(systemName: "camera")
+                                    .font(.system(size: 18, weight: .semibold))
+                                    .foregroundStyle(.white)
+                                    .frame(width: 44, height: 44)
+                            }
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Kamera ilə Geyim Çək")
+                                    .font(.system(size: 15, weight: .semibold))
+                                    .foregroundStyle(LiquidGlassPalette.obsidianInk)
+                                Text("Mağazada vitrindəki və ya qarderobunuzdakı geyimi anında çəkin")
                                     .font(.system(size: 12))
                                     .foregroundStyle(LiquidGlassPalette.mutedSlateInk)
                             }

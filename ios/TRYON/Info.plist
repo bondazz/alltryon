@@ -36,10 +36,9 @@
     <key>NSPhotoLibraryAddUsageDescription</key>
     <string>TRYON saves your high-resolution virtual try-on looks directly to your photo library.</string>
     <key>UILaunchScreen</key>
-    <dict>
-        <key>UIColorName</key>
-        <string>LaunchBackgroundColor</string>
-    </dict>
+    <dict/>
+    <key>UIRequiresFullScreen</key>
+    <true/>
     <key>UIStatusBarStyle</key>
     <string>UIStatusBarStyleLightContent</string>
     <key>UIViewControllerBasedStatusBarAppearance</key>

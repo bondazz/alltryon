@@ -107,10 +107,10 @@ public struct PartnerBrand: Identifiable, Sendable {
 
     public static let officialPartners: [PartnerBrand] = [
         PartnerBrand(id: "zara", name: "ZARA", logoAssetName: "partner_logo_zara"),
-        PartnerBrand(id: "mango", name: "MANGO", logoAssetName: "partner_logo_mango"),
-        PartnerBrand(id: "fendi", name: "FENDI", logoAssetName: "partner_logo_fendi"),
-        PartnerBrand(id: "massimo", name: "Massimo Dutti", logoAssetName: "partner_logo_massimo_dutti"),
         PartnerBrand(id: "ck", name: "Calvin Klein", logoAssetName: "partner_logo_calvin_klein"),
-        PartnerBrand(id: "ms", name: "M&S", logoAssetName: "partner_logo_ms")
+        PartnerBrand(id: "fendi", name: "FENDI", logoAssetName: "partner_logo_fendi"),
+        PartnerBrand(id: "mango", name: "MANGO", logoAssetName: "partner_logo_mango"),
+        PartnerBrand(id: "ms", name: "M&S", logoAssetName: "partner_logo_ms"),
+        PartnerBrand(id: "massimo", name: "Massimo Dutti", logoAssetName: "partner_logo_massimo_dutti")
     ]
 }

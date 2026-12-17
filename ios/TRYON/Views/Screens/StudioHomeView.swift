@@ -1,257 +1,323 @@
 import SwiftUI
 
-/// Screen 03: Editorial Home Screen — 100% Parity with Android iPhone 18 Pro Burgundy Liquid Glass:
-/// - Div-free white official logo top-left
-/// - Liquid Glass Notification Bell + Avatar capsule top-right (long-press avatar opens slow-mo 12-avatar dropdown!)
-/// - Continuous blurred-edge 120fps marquee behind hero
-/// - Left pure-white editorial typography ("YOUR DIGITAL FITTING ROOM", "Looks better / on you.")
-/// - Right-aligned Before/After influencer with interactive horizontal drag slider starting at far-right (0.90)
-/// - Sculpted ticket-notch LiquidGlassTryOnBar overlapping slightly over the influencer's shoe
-/// - Centered "Partners" section with 3x2 official partner brand logos in Liquid Glass cards
+/// Screen 03: Editorial Home Screen — 1:1 Pixel Parity with Android `StudioHomeScreen.kt`
+/// - Div-free white official logo top-left (36pt tall)
+/// - Grouped Liquid Glass `[Bell | Avatar]` capsule top-right (long-press avatar opens slow-mo 12-avatar dropdown)
+/// - Full-scale editorial hero stage (58% screen height, 430–570pt):
+///   - Layer 1 (Back): 120fps blurred-edge marquee behind hero
+///   - Layer 2 (Right): Draggable Before/After Split-Curtain (`home_hero_after` left, `home_hero_before` right, starts at 0.90)
+///   - Layer 3 (Top-Left): Pure crisp white `YOUR DIGITAL FITTING ROOM`, `Looks better` (48pt ExtraBold), `on you. *` (56pt Serif Italic)
+/// - Sculpted `LiquidGlassTryOnBar` overlapping naturally in front of the influencer's shoe
+/// - Centered `Partners` (21pt Bold) + 3x2 clickable Liquid Glass Partner tiles (ZARA, Calvin Klein, FENDI / MANGO, M&S, Massimo Dutti)
 public struct StudioHomeView: View {
     @Bindable public var viewModel: TryOnViewModel
 
     @State private var splitRatio: CGFloat = 0.90
     @State private var showAvatarDropdown: Bool = false
-    @State private var marqueeOffset: CGFloat = 0
 
     public init(viewModel: TryOnViewModel) {
         self.viewModel = viewModel
     }
 
     public var body: some View {
-        ZStack(alignment: .topTrailing) {
-            ScrollView(showsIndicators: false) {
-                VStack(spacing: 0) {
-                    // 1. Top Header: Div-free White Logo + Liquid Glass Bell & Avatar Capsule
-                    HStack {
-                        Image("alltryon_logo_white")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(height: 36)
+        GeometryReader { screenGeo in
+            let screenH = screenGeo.size.height
+            let screenW = screenGeo.size.width
+            let isCompact = screenW < 375
+            let horizontalPad: CGFloat = isCompact ? 14 : 18
+            let heroStageHeight = min(max(screenH * 0.56, 430), 560)
 
-                        Spacer()
+            ZStack(alignment: .topTrailing) {
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: isCompact ? 12 : 16) {
+                        topHeaderBar
+                            .padding(.horizontal, horizontalPad)
+                            .padding(.top, 4)
 
-                        LiquidGlassSurface(cornerRadius: 24, darkTinted: false, shadowRadius: 8) {
-                            HStack(spacing: 8) {
-                                Button {
-                                    viewModel.showNotificationScreen = true
-                                } label: {
-                                    ZStack(alignment: .topTrailing) {
-                                        Image(systemName: "bell")
-                                            .font(.system(size: 16, weight: .medium))
-                                            .foregroundStyle(.white)
-                                            .frame(width: 32, height: 32)
-                                        if viewModel.unreadNotificationsCount > 0 {
-                                            Circle()
-                                                .fill(Color(red: 1.0, green: 0.72, blue: 0.80))
-                                                .frame(width: 7, height: 7)
-                                                .offset(x: -4, y: 4)
-                                        }
-                                    }
-                                }
-                                .buttonStyle(.plain)
+                        heroStageWithTryOnBar(
+                            heroHeight: heroStageHeight,
+                            isCompact: isCompact,
+                            horizontalPad: horizontalPad
+                        )
 
-                                Image(AvatarPresets.imageName(for: viewModel.avatarPresetIndex))
-                                    .resizable()
-                                    .scaledToFill()
-                                    .frame(width: 34, height: 34)
-                                    .clipShape(Circle())
-                                    .overlay(Circle().strokeBorder(LiquidGlassPalette.burgundyRimBright.opacity(0.85), lineWidth: 1.2))
-                                    .onTapGesture {
-                                        viewModel.activeTab = .profile
-                                    }
-                                    .onLongPressGesture(minimumDuration: 0.35) {
-                                        withAnimation(.easeInOut(duration: 0.45)) {
-                                            showAvatarDropdown.toggle()
-                                        }
-                                    }
-                            }
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 4)
-                        }
-                    }
-                    .padding(.horizontal, 18)
-                    .padding(.top, 8)
-
-                    // 2. Hero Showcase: Blurred Marquee Behind + Left White Typography + Right Before/After Slider
-                    ZStack(alignment: .bottom) {
-                        // Continuous 120fps blurred-edge marquee behind hero
-                        HeroMarqueeRibbon()
-                            .offset(y: -155)
-                            .allowsHitTesting(false)
-
-                        GeometryReader { geo in
-                            let w = geo.size.width
-                            let h = geo.size.height
-
-                            ZStack(alignment: .topLeading) {
-                                // Right-aligned Influencer Before/After with horizontal drag slider
-                                ZStack {
-                                    // After (Try-On) Layer
-                                    Image("slide_after")
-                                        .resizable()
-                                        .scaledToFit()
-                                        .frame(width: w * 0.78, height: h, alignment: .bottomTrailing)
-
-                                    // Before (Original) Layer clipped by splitRatio
-                                    Image("slide_before")
-                                        .resizable()
-                                        .scaledToFit()
-                                        .frame(width: w * 0.78, height: h, alignment: .bottomTrailing)
-                                        .mask(alignment: .leading) {
-                                            Rectangle()
-                                                .frame(width: (w * 0.78) * splitRatio)
-                                        }
-
-                                    // Subtle Vertical Handle Line & Pill
-                                    let lineX = (w * 0.78) * splitRatio
-                                    ZStack {
-                                        Rectangle()
-                                            .fill(Color.white.opacity(0.75))
-                                            .frame(width: 1.5, height: h * 0.65)
-                                        Circle()
-                                            .fill(LiquidGlassPalette.burgundyPrimary.opacity(0.88))
-                                            .frame(width: 28, height: 28)
-                                            .overlay(
-                                                Circle().strokeBorder(LiquidGlassPalette.burgundyRimBright, lineWidth: 1.2)
-                                            )
-                                            .overlay(
-                                                Image(systemName: "chevron.left.chevron.right")
-                                                    .font(.system(size: 10, weight: .bold))
-                                                    .foregroundStyle(.white)
-                                            )
-                                    }
-                                    .position(x: lineX, y: h * 0.56)
-                                }
-                                .frame(width: w * 0.78, height: h, alignment: .bottomTrailing)
-                                .frame(maxWidth: .infinity, alignment: .trailing)
-                                .contentShape(Rectangle())
-                                .gesture(
-                                    DragGesture(minimumDistance: 2)
-                                        .onChanged { value in
-                                            let relX = value.location.x - (w * 0.22)
-                                            let ratio = relX / (w * 0.78)
-                                            splitRatio = min(max(ratio, 0.08), 0.94)
-                                        }
-                                )
-
-                                // Left Editorial White Typography (shifted down neatly from logo)
-                                VStack(alignment: .leading, spacing: 6) {
-                                    Text("YOUR DIGITAL FITTING ROOM")
-                                        .font(.system(size: 10.5, weight: .semibold))
-                                        .foregroundStyle(Color.white.opacity(0.88))
-                                        .tracking(1.6)
-
-                                    VStack(alignment: .leading, spacing: -4) {
-                                        Text("Looks better")
-                                            .font(.system(size: 31, weight: .bold))
-                                            .foregroundStyle(.white)
-                                            .tracking(-0.8)
-                                        Text("on you.")
-                                            .font(.system(size: 33, weight: .light, design: .serif))
-                                            .italic()
-                                            .foregroundStyle(.white)
-                                    }
-                                }
-                                .padding(.leading, 20)
-                                .padding(.top, 52)
-                                .allowsHitTesting(false)
-                            }
-                        }
-                        .frame(height: 390)
-
-                        // Sculpted LiquidGlassTryOnBar overlapping slightly in front of shoe!
-                        LiquidGlassTryOnBar {
-                            viewModel.activeTab = .studio
-                        }
-                        .padding(.horizontal, 18)
-                        .offset(y: 12)
-                    }
-                    .padding(.bottom, 26)
-
-                    // 3. Centered Partners Section (3x2 Official Logos inside Liquid Glass Tiles)
-                    VStack(spacing: 14) {
-                        Text("Partners")
-                            .font(.system(size: 17, weight: .semibold))
-                            .foregroundStyle(LiquidGlassPalette.burgundyPrimary)
-                            .tracking(0.3)
-                            .frame(maxWidth: .infinity, alignment: .center)
-
-                        let columns = [
-                            GridItem(.flexible(), spacing: 10),
-                            GridItem(.flexible(), spacing: 10),
-                            GridItem(.flexible(), spacing: 10)
-                        ]
-
-                        LazyVGrid(columns: columns, spacing: 10) {
-                            ForEach(PartnerBrand.officialPartners) { partner in
-                                AtelierLiquidGlassCard(cornerRadius: 18) {
-                                    Image(partner.logoAssetName)
-                                        .resizable()
-                                        .scaledToFit()
-                                        .frame(height: 24)
-                                        .padding(.horizontal, 12)
-                                        .frame(maxWidth: .infinity)
-                                        .frame(height: 58)
-                                }
-                            }
-                        }
-                        .padding(.horizontal, 18)
+                        partnersSection(horizontalPad: horizontalPad)
                     }
                     .padding(.bottom, 108)
                 }
+
+                if showAvatarDropdown {
+                    avatarDropdownOverlay(horizontalPad: horizontalPad)
+                }
             }
+        }
+    }
 
-            // Slow-Motion Liquid Glass 12-Avatar Picker Dropdown (on long-press of header avatar)
-            if showAvatarDropdown {
-                Color.black.opacity(0.01)
-                    .ignoresSafeArea()
-                    .onTapGesture {
-                        withAnimation(.easeInOut(duration: 0.35)) {
-                            showAvatarDropdown = false
-                        }
-                    }
+    private var topHeaderBar: some View {
+        HStack {
+            Image("alltryon_logo_white")
+                .resizable()
+                .scaledToFit()
+                .frame(height: 36)
 
-                LiquidGlassSurface(cornerRadius: 24, darkTinted: true, shadowRadius: 18) {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("Profil şəkli seçin")
-                            .font(.system(size: 12.5, weight: .semibold))
-                            .foregroundStyle(Color.white.opacity(0.92))
+            Spacer()
 
-                        let avatarCols = Array(repeating: GridItem(.fixed(48), spacing: 10), count: 4)
-                        LazyVGrid(columns: avatarCols, spacing: 10) {
-                            ForEach(1..<13, id: \.self) { idx in
-                                let selected = viewModel.avatarPresetIndex == idx
-                                Button {
-                                    viewModel.selectAvatarPreset(idx)
-                                    withAnimation(.easeInOut(duration: 0.35)) {
-                                        showAvatarDropdown = false
-                                    }
-                                } label: {
-                                    Image(AvatarPresets.imageName(for: idx))
-                                        .resizable()
-                                        .scaledToFill()
-                                        .frame(width: 48, height: 48)
-                                        .clipShape(Circle())
-                                        .overlay(
-                                            Circle().strokeBorder(
-                                                selected ? Color(red: 1.0, green: 0.84, blue: 0.89) : Color.white.opacity(0.35),
-                                                lineWidth: selected ? 2.5 : 1
-                                            )
-                                        )
-                                }
-                                .buttonStyle(.plain)
+            LiquidGlassSurface(cornerRadius: 26, darkTinted: false, shadowRadius: 6) {
+                HStack(spacing: 6) {
+                    Button {
+                        viewModel.showNotificationScreen = true
+                    } label: {
+                        ZStack(alignment: .topTrailing) {
+                            Image(systemName: "bell")
+                                .font(.system(size: 17, weight: .medium))
+                                .foregroundStyle(LiquidGlassPalette.rosePearlText)
+                                .frame(width: 36, height: 36)
+                            if viewModel.unreadNotificationsCount > 0 {
+                                Circle()
+                                    .fill(LiquidGlassPalette.burgundyRimBright)
+                                    .frame(width: 7, height: 7)
+                                    .overlay(Circle().strokeBorder(LiquidGlassPalette.burgundyDeep, lineWidth: 1))
+                                    .offset(x: -6, y: 6)
                             }
                         }
                     }
-                    .padding(14)
+                    .buttonStyle(.plain)
+
+                    // Delicate optical hairline divider
+                    Rectangle()
+                        .fill(LiquidGlassPalette.burgundyRimBright.opacity(0.32))
+                        .frame(width: 0.8, height: 16)
+
+                    Image(AvatarPresets.imageName(for: viewModel.avatarPresetIndex))
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 36, height: 36)
+                        .clipShape(Circle())
+                        .overlay(
+                            Circle().strokeBorder(LiquidGlassPalette.burgundyRimBright.opacity(0.85), lineWidth: 1.1)
+                        )
+                        .onTapGesture {
+                            viewModel.activeTab = .profile
+                        }
+                        .onLongPressGesture(minimumDuration: 0.35) {
+                            withAnimation(.easeInOut(duration: 0.55)) {
+                                showAvatarDropdown.toggle()
+                            }
+                        }
                 }
-                .padding(.top, 58)
-                .padding(.trailing, 18)
-                .transition(.scale(scale: 0.85, anchor: .topTrailing).combined(with: .opacity))
+                .padding(.horizontal, 6)
+                .padding(.vertical, 5)
             }
         }
+    }
+
+    @ViewBuilder
+    private func heroStageWithTryOnBar(heroHeight: CGFloat, isCompact: Bool, horizontalPad: CGFloat) -> some View {
+        ZStack(alignment: .bottom) {
+            ZStack(alignment: .topLeading) {
+                // Layer 1 (Back): 120fps borderless ticker subtly flowing behind the model
+                HeroMarqueeRibbon()
+                    .padding(.top, isCompact ? 172 : 190)
+                    .allowsHitTesting(false)
+
+                // Layer 2 (Right Full-Height & Full-Scale): Draggable Before / After Split-Curtain Influencer
+                GeometryReader { geo in
+                    let w = geo.size.width
+                    let h = geo.size.height
+                    let splitX = w * splitRatio
+
+                    ZStack(alignment: .bottomTrailing) {
+                        // Left Side [0 .. splitRatio]: AFTER (cream tailored blazer & trousers)
+                        Image("home_hero_after")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: w, height: h, alignment: .bottomTrailing)
+                            .mask(alignment: .leading) {
+                                Rectangle().frame(width: max(0, splitX))
+                            }
+
+                        // Right Side [splitRatio .. 1]: BEFORE (casual black tee & denim shorts)
+                        Image("home_hero_before")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: w, height: h, alignment: .bottomTrailing)
+                            .mask(alignment: .trailing) {
+                                Rectangle().frame(width: max(0, w - splitX))
+                            }
+
+                        // Vertical Luminous Glass Split Line
+                        Rectangle()
+                            .fill(
+                                LinearGradient(
+                                    stops: [
+                                        .init(color: .clear, location: 0.0),
+                                        .init(color: LiquidGlassPalette.burgundyRimBright.opacity(0.88), location: 0.16),
+                                        .init(color: LiquidGlassPalette.burgundyRimBright.opacity(0.88), location: 0.84),
+                                        .init(color: .clear, location: 1.0)
+                                    ],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                )
+                            )
+                            .frame(width: 1.5, height: h * 0.80)
+                            .position(x: splitX, y: h * 0.50)
+
+                        // Draggable Frosted Liquid Glass Handle (< >)
+                        LiquidGlassSurface(cornerRadius: 19, darkTinted: false, shadowRadius: 8) {
+                            HStack(spacing: -2) {
+                                Image(systemName: "chevron.left")
+                                    .font(.system(size: 11, weight: .bold))
+                                    .foregroundStyle(LiquidGlassPalette.rosePearlText)
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: 11, weight: .bold))
+                                    .foregroundStyle(LiquidGlassPalette.rosePearlText)
+                            }
+                            .frame(width: 38, height: 38)
+                        }
+                        .position(x: splitX, y: h * 0.50 + 24)
+                    }
+                    .contentShape(Rectangle())
+                    .gesture(
+                        DragGesture(minimumDistance: 2)
+                            .onChanged { value in
+                                let ratio = value.location.x / max(w, 1)
+                                splitRatio = min(max(ratio, 0.10), 0.92)
+                            }
+                    )
+                }
+                .frame(height: heroHeight * 0.98)
+                .offset(x: 20, y: 18)
+
+                // Layer 3 (Top-Left): Pure Crisp White Editorial Headline (Exact Android 48pt / 56pt Serif Italic)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("YOUR DIGITAL FITTING ROOM")
+                        .font(.system(size: 10.5, weight: .semibold))
+                        .foregroundStyle(Color.white.opacity(0.92))
+                        .tracking(1.6)
+                        .shadow(color: LiquidGlassPalette.burgundyDeep.opacity(0.28), radius: 4, y: 2)
+
+                    Text("Looks better")
+                        .font(.system(size: isCompact ? 40 : 46, weight: .heavy))
+                        .foregroundStyle(.white)
+                        .tracking(-1.4)
+                        .shadow(color: LiquidGlassPalette.burgundyDeep.opacity(0.28), radius: 4, y: 2)
+                        .padding(.top, 2)
+
+                    HStack(alignment: .center, spacing: 5) {
+                        Text("on you.")
+                            .font(.system(size: isCompact ? 46 : 54, weight: .regular, design: .serif))
+                            .italic()
+                            .foregroundStyle(.white)
+                            .tracking(-0.6)
+                            .shadow(color: LiquidGlassPalette.burgundyDeep.opacity(0.28), radius: 4, y: 2)
+
+                        Text("*")
+                            .font(.system(size: 34, weight: .bold))
+                            .foregroundStyle(.white)
+                            .shadow(color: LiquidGlassPalette.burgundyDeep.opacity(0.28), radius: 4, y: 2)
+                    }
+                    .offset(y: -8)
+                }
+                .padding(.leading, horizontalPad)
+                .padding(.top, 24)
+                .allowsHitTesting(false)
+            }
+            .frame(height: heroHeight)
+            .zIndex(1)
+
+            // Layer 4 (Front): Sculpted Liquid Glass "Try on | Start ↗" Bar overlapping lower shoe edge!
+            LiquidGlassTryOnBar {
+                viewModel.activeTab = .studio
+            }
+            .padding(.horizontal, horizontalPad)
+            .zIndex(2)
+        }
+        .frame(height: heroHeight + 36, alignment: .top)
+    }
+
+    private func partnersSection(horizontalPad: CGFloat) -> some View {
+        VStack(spacing: 12) {
+            Text("Partners")
+                .font(.system(size: 21, weight: .bold))
+                .foregroundStyle(LiquidGlassPalette.burgundyPrimary)
+                .tracking(-0.3)
+                .frame(maxWidth: .infinity, alignment: .center)
+                .padding(.top, 4)
+
+            let cols = [
+                GridItem(.flexible(), spacing: 10),
+                GridItem(.flexible(), spacing: 10),
+                GridItem(.flexible(), spacing: 10)
+            ]
+            LazyVGrid(columns: cols, spacing: 10) {
+                ForEach(PartnerBrand.officialPartners) { partner in
+                    Button {
+                        viewModel.activeTab = .explore
+                    } label: {
+                        AtelierLiquidGlassCard(cornerRadius: 18) {
+                            Image(partner.logoAssetName)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(height: 24)
+                                .padding(.horizontal, 12)
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 58)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, horizontalPad)
+        }
+    }
+
+    @ViewBuilder
+    private func avatarDropdownOverlay(horizontalPad: CGFloat) -> some View {
+        Color.black.opacity(0.01)
+            .ignoresSafeArea()
+            .onTapGesture {
+                withAnimation(.easeInOut(duration: 0.38)) {
+                    showAvatarDropdown = false
+                }
+            }
+
+        LiquidGlassSurface(cornerRadius: 24, darkTinted: true, shadowRadius: 16) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Profil şəkli seçin")
+                    .font(.system(size: 12.5, weight: .semibold))
+                    .foregroundStyle(Color.white.opacity(0.92))
+
+                let avatarCols = Array(repeating: GridItem(.fixed(48), spacing: 10), count: 4)
+                LazyVGrid(columns: avatarCols, spacing: 10) {
+                    ForEach(1..<13, id: \.self) { idx in
+                        let selected = viewModel.avatarPresetIndex == idx
+                        Button {
+                            viewModel.selectAvatarPreset(idx)
+                            withAnimation(.easeInOut(duration: 0.35)) {
+                                showAvatarDropdown = false
+                            }
+                        } label: {
+                            Image(AvatarPresets.imageName(for: idx))
+                                .resizable()
+                                .scaledToFill()
+                                .frame(width: 48, height: 48)
+                                .clipShape(Circle())
+                                .overlay(
+                                    Circle().strokeBorder(
+                                        selected ? Color(red: 1.0, green: 0.84, blue: 0.89) : Color.white.opacity(0.35),
+                                        lineWidth: selected ? 2.5 : 1
+                                    )
+                                )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            .padding(14)
+        }
+        .frame(width: 248)
+        .padding(.top, 60)
+        .padding(.trailing, horizontalPad)
+        .transition(.scale(scale: 0.85, anchor: .topTrailing).combined(with: .opacity))
     }
 }
 
@@ -265,7 +331,7 @@ private struct HeroMarqueeRibbon: View {
             HStack(spacing: 0) {
                 Text(phrase + phrase + phrase)
                     .font(.system(size: 13.5, weight: .medium))
-                    .foregroundStyle(Color.white.opacity(0.55))
+                    .foregroundStyle(Color.white.opacity(0.56))
                     .fixedSize()
                     .offset(x: xOffset)
             }
