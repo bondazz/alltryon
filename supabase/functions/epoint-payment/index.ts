@@ -10,9 +10,7 @@ const corsHeaders = {
 function toBase64Utf8(str: string): string {
   const bytes = new TextEncoder().encode(str);
   let binary = "";
-  for (let i = 0; i < bytes.length; i++) {
-    binary += String.fromCharCode(bytes[i]);
-  }
+  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
   return btoa(binary);
 }
 
@@ -21,23 +19,15 @@ async function computeEpointSignature(privateKey: string, data: string): Promise
   const hashBuffer = await crypto.subtle.digest("SHA-1", raw);
   const hashBytes = new Uint8Array(hashBuffer);
   let binary = "";
-  for (let i = 0; i < hashBytes.length; i++) {
-    binary += String.fromCharCode(hashBytes[i]);
-  }
+  for (let i = 0; i < hashBytes.length; i++) binary += String.fromCharCode(hashBytes[i]);
   return btoa(binary);
 }
 
 function durationDaysForTier(tier: string): number {
-  switch (tier) {
-    case "weekly":
-      return 7;
-    case "monthly":
-      return 30;
-    case "yearly":
-      return 365;
-    default:
-      return 7;
-  }
+  if (tier === "weekly") return 7;
+  if (tier === "monthly") return 30;
+  if (tier === "yearly") return 365;
+  return 7;
 }
 
 async function getEpointKeys(adminClient: ReturnType<typeof createClient>) {
@@ -56,11 +46,24 @@ async function getEpointKeys(adminClient: ReturnType<typeof createClient>) {
   return { publicKey, privateKey };
 }
 
-Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+async function callEpoint(endpoint: string, payload: Record<string, unknown>, privateKey: string) {
+  const encodedData = toBase64Utf8(JSON.stringify(payload));
+  const signature = await computeEpointSignature(privateKey, encodedData);
+  const resp = await fetch(`https://epoint.az${endpoint}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ data: encodedData, signature }).toString(),
+  });
+  const text = await resp.text();
+  try {
+    return JSON.parse(text);
+  } catch {
+    return { status: "error", message: text.slice(0, 200) };
   }
+}
 
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -68,8 +71,7 @@ Deno.serve(async (req: Request) => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-    const authHeader = req.headers.get("Authorization") ?? "";
-    const token = authHeader.replace(/^Bearer\s+/i, "").trim();
+    const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
     if (!token) {
       return new Response(JSON.stringify({ ok: false, error: "Unauthorized" }), {
         status: 401,
@@ -121,6 +123,7 @@ Deno.serve(async (req: Request) => {
       const orderId = `AT-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`;
       const langRaw = String(body.language ?? "az").toLowerCase();
       const language = ["az", "en", "ru"].includes(langRaw) ? langRaw : "az";
+      const description = `Alltryon ${planTier.toUpperCase()} Plan`;
 
       const { error: insertErr } = await adminClient.from("alltryon_payments").insert({
         user_id: user.id,
@@ -137,62 +140,72 @@ Deno.serve(async (req: Request) => {
         });
       }
 
-      const epointPayload = {
-        public_key: publicKey,
-        amount: Number(amount.toFixed(2)),
-        currency: "AZN",
-        language,
-        order_id: orderId,
-        description: `Alltryon ${planTier.toUpperCase()} Plan`,
-        success_redirect_url: `alltryon://payment-result?status=success&order_id=${encodeURIComponent(orderId)}`,
-        error_redirect_url: `alltryon://payment-result?status=error&order_id=${encodeURIComponent(orderId)}`,
-      };
-
-      const encodedData = toBase64Utf8(JSON.stringify(epointPayload));
-      const signature = await computeEpointSignature(privateKey, encodedData);
-
-      const formBody = new URLSearchParams({ data: encodedData, signature });
-      const epResp = await fetch("https://epoint.az/api/1/request", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: formBody.toString(),
-      });
-      const epJson = await epResp.json();
-
-      if (epJson.status !== "success" || !epJson.redirect_url) {
-        await adminClient
-          .from("alltryon_payments")
-          .update({ status: "failed", raw_response: epJson })
-          .eq("order_id", orderId);
-        return new Response(
-          JSON.stringify({
-            ok: false,
-            error: epJson.message ?? "Epoint request failed",
-            epoint: epJson,
-          }),
-          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
-      }
-
-      await adminClient
-        .from("alltryon_payments")
-        .update({
-          transaction_id: epJson.transaction ?? null,
-          raw_response: epJson,
-        })
-        .eq("order_id", orderId);
-
-      return new Response(
-        JSON.stringify({
-          ok: true,
+      const widgetJson = await callEpoint(
+        "/api/1/token/widget",
+        {
+          public_key: publicKey,
+          amount: Number(amount.toFixed(2)),
           order_id: orderId,
-          transaction: epJson.transaction ?? "",
-          redirect_url: epJson.redirect_url,
+          description,
+        },
+        privateKey
+      );
+
+      if (widgetJson.status === "success" && widgetJson.widget_url) {
+        await adminClient.from("alltryon_payments").update({
+          transaction_id: widgetJson.transaction ?? widgetJson.id ?? null,
+          raw_response: widgetJson,
+        }).eq("order_id", orderId);
+
+        return new Response(JSON.stringify({
+          ok: true,
+          mode: "wallet_widget",
+          order_id: orderId,
+          transaction: String(widgetJson.transaction ?? widgetJson.id ?? ""),
+          redirect_url: widgetJson.widget_url,
+          widget_url: widgetJson.widget_url,
           amount_azn: amount,
           currency: "AZN",
-        }),
-        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+
+      const epJson = await callEpoint(
+        "/api/1/request",
+        {
+          public_key: publicKey,
+          amount: Number(amount.toFixed(2)),
+          currency: "AZN",
+          language,
+          order_id: orderId,
+          description,
+          success_redirect_url: `alltryon://payment-result?status=success&order_id=${encodeURIComponent(orderId)}`,
+          error_redirect_url: `alltryon://payment-result?status=error&order_id=${encodeURIComponent(orderId)}`,
+        },
+        privateKey
       );
+
+      if (epJson.status !== "success" || !epJson.redirect_url) {
+        await adminClient.from("alltryon_payments").update({ status: "failed", raw_response: { widgetJson, epJson } }).eq("order_id", orderId);
+        return new Response(JSON.stringify({ ok: false, error: epJson.message ?? widgetJson.message ?? "Epoint request failed", epoint: epJson }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      await adminClient.from("alltryon_payments").update({
+        transaction_id: epJson.transaction ?? null,
+        raw_response: epJson,
+      }).eq("order_id", orderId);
+
+      return new Response(JSON.stringify({
+        ok: true,
+        mode: "checkout",
+        order_id: orderId,
+        transaction: epJson.transaction ?? "",
+        redirect_url: epJson.redirect_url,
+        amount_azn: amount,
+        currency: "AZN",
+      }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
     if (action === "verify") {
@@ -205,14 +218,10 @@ Deno.serve(async (req: Request) => {
         });
       }
 
-      let query = adminClient
-        .from("alltryon_payments")
-        .select("*")
-        .eq("user_id", user.id);
+      let query = adminClient.from("alltryon_payments").select("*").eq("user_id", user.id);
       query = orderId ? query.eq("order_id", orderId) : query.eq("transaction_id", transaction);
-      const { data: payment, error: pErr } = await query.maybeSingle();
-
-      if (pErr || !payment) {
+      const { data: payment } = await query.maybeSingle();
+      if (!payment) {
         return new Response(JSON.stringify({ ok: false, error: "Payment record not found" }), {
           status: 404,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -225,88 +234,51 @@ Deno.serve(async (req: Request) => {
           .select("subscription_plan, subscription_expires_at")
           .eq("id", user.id)
           .maybeSingle();
-        return new Response(
-          JSON.stringify({
-            ok: true,
-            paid: true,
-            plan_tier: prof?.subscription_plan ?? payment.plan_tier,
-            expires_at: prof?.subscription_expires_at ?? null,
-          }),
-          { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
+        return new Response(JSON.stringify({
+          ok: true,
+          paid: true,
+          plan_tier: prof?.subscription_plan ?? payment.plan_tier,
+          expires_at: prof?.subscription_expires_at ?? null,
+        }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
 
       const statusPayload: Record<string, string> = { public_key: publicKey };
-      if (payment.transaction_id) {
-        statusPayload.transaction = payment.transaction_id;
-      } else {
-        statusPayload.order_id = payment.order_id;
-      }
+      if (payment.transaction_id) statusPayload.transaction = payment.transaction_id;
+      else statusPayload.order_id = payment.order_id;
 
-      const encodedData = toBase64Utf8(JSON.stringify(statusPayload));
-      const signature = await computeEpointSignature(privateKey, encodedData);
-      const formBody = new URLSearchParams({ data: encodedData, signature });
+      const epJson = await callEpoint("/api/1/get-status", statusPayload, privateKey);
 
-      const epResp = await fetch("https://epoint.az/api/1/get-status", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: formBody.toString(),
-      });
-      const epJson = await epResp.json();
-
-      const isSuccess =
-        String(epJson.status ?? "").toLowerCase() === "success" ||
-        String(epJson.code ?? "") === "000";
-
+      const isSuccess = String(epJson.status ?? "").toLowerCase() === "success" || String(epJson.code ?? "") === "000";
       if (isSuccess) {
-        const expiresAt = new Date(
-          Date.now() + durationDaysForTier(payment.plan_tier) * 24 * 60 * 60 * 1000
-        ).toISOString();
+        const expiresAt = new Date(Date.now() + durationDaysForTier(payment.plan_tier) * 86400000).toISOString();
+        await adminClient.from("alltryon_payments").update({
+          status: "paid",
+          transaction_id: epJson.transaction ?? payment.transaction_id,
+          raw_response: epJson,
+          verified_at: new Date().toISOString(),
+        }).eq("id", payment.id);
 
-        await adminClient
-          .from("alltryon_payments")
-          .update({
-            status: "paid",
-            transaction_id: epJson.transaction ?? payment.transaction_id,
-            raw_response: epJson,
-            verified_at: new Date().toISOString(),
-          })
-          .eq("id", payment.id);
+        await adminClient.from("alltryon_profiles").update({
+          subscription_plan: payment.plan_tier,
+          subscription_expires_at: expiresAt,
+          updated_at: new Date().toISOString(),
+        }).eq("id", user.id);
 
-        await adminClient
-          .from("alltryon_profiles")
-          .update({
-            subscription_plan: payment.plan_tier,
-            subscription_expires_at: expiresAt,
-            updated_at: new Date().toISOString(),
-          })
-          .eq("id", user.id);
-
-        return new Response(
-          JSON.stringify({
-            ok: true,
-            paid: true,
-            plan_tier: payment.plan_tier,
-            expires_at: expiresAt,
-          }),
-          { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
+        return new Response(JSON.stringify({
+          ok: true,
+          paid: true,
+          plan_tier: payment.plan_tier,
+          expires_at: expiresAt,
+        }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
 
-      await adminClient
-        .from("alltryon_payments")
-        .update({ raw_response: epJson })
-        .eq("id", payment.id);
-
-      return new Response(
-        JSON.stringify({
-          ok: true,
-          paid: false,
-          status: epJson.status ?? "pending",
-          message: epJson.message ?? "",
-        }),
-        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+      await adminClient.from("alltryon_payments").update({ raw_response: epJson }).eq("id", payment.id);
+      return new Response(JSON.stringify({
+        ok: true,
+        paid: false,
+        status: epJson.status ?? "pending",
+        message: epJson.message ?? "",
+      }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
     return new Response(JSON.stringify({ ok: false, error: "Unsupported action" }), {
@@ -314,9 +286,9 @@ Deno.serve(async (req: Request) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (err) {
-    return new Response(
-      JSON.stringify({ ok: false, error: err instanceof Error ? err.message : String(err) }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
+    return new Response(JSON.stringify({ ok: false, error: err instanceof Error ? err.message : String(err) }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   }
 });

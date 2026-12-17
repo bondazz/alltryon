@@ -1,4 +1,30 @@
 import SwiftUI
+#if canImport(SafariServices)
+import SafariServices
+#endif
+
+private struct IdentifiablePaymentURL: Identifiable {
+    let id = UUID()
+    let url: URL
+}
+
+#if canImport(SafariServices) && canImport(UIKit)
+private struct InAppPaymentSafariSheet: UIViewControllerRepresentable {
+    let url: URL
+
+    func makeUIViewController(context: Context) -> SFSafariViewController {
+        let config = SFSafariViewController.Configuration()
+        config.entersReaderIfAvailable = false
+        let vc = SFSafariViewController(url: url, configuration: config)
+        vc.dismissButtonStyle = .close
+        vc.preferredBarTintColor = UIColor(red: 0.28, green: 0.04, blue: 0.10, alpha: 1.0)
+        vc.preferredControlTintColor = .white
+        return vc
+    }
+
+    func updateUIViewController(_ uiViewController: SFSafariViewController, context: Context) {}
+}
+#endif
 
 public enum SubscriptionPlanTier: String, CaseIterable, Codable, Identifiable, Sendable {
     case free
@@ -132,6 +158,24 @@ public struct SubscriptionPlansView: View {
         }
         .task {
             await viewModel.loadAppConfig()
+        }
+        .sheet(
+            item: Binding(
+                get: { viewModel.activePaymentSheetURL.map { IdentifiablePaymentURL(url: $0) } },
+                set: { newVal in
+                    if newVal == nil {
+                        viewModel.activePaymentSheetURL = nil
+                    }
+                }
+            ),
+            onDismiss: {
+                viewModel.verifyEpointPayment()
+            }
+        ) { item in
+            #if canImport(SafariServices) && canImport(UIKit)
+            InAppPaymentSafariSheet(url: item.url)
+                .ignoresSafeArea()
+            #endif
         }
     }
 

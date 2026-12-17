@@ -68,6 +68,7 @@ public final class TryOnViewModel {
     public var showPhotoSetupSheet: Bool = false
     public var showGarmentSourceSheet: Bool = false
     public var showPaywallSheet: Bool = false
+    public var activePaymentSheetURL: URL? = nil
     public var freeTryOnRemaining: Int
     public var subscriptionPlan: SubscriptionPlanTier
 
@@ -436,11 +437,7 @@ public final class TryOnViewModel {
                 if res.ok, let orderId = res.orderId, let urlStr = res.redirectUrl, let url = URL(string: urlStr) {
                     pendingPaymentOrderId = orderId
                     UserDefaults.standard.set(orderId, forKey: Keys.pendingOrderId)
-                    #if canImport(UIKit)
-                    await MainActor.run {
-                        UIApplication.shared.open(url)
-                    }
-                    #endif
+                    activePaymentSheetURL = url
                 } else {
                     paymentErrorMessage = res.error ?? LocalizationManager.shared.t(.plansPaymentInitFailed)
                 }

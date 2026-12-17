@@ -1,7 +1,13 @@
 package com.tryon.app.ui.screens
 
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.net.Uri
+import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -10,6 +16,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -38,6 +45,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
@@ -45,6 +53,9 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.tryon.app.domain.model.AppConfig
 import com.tryon.app.localization.LocalTryOnStrings
 import com.tryon.app.localization.TryOnStrings
@@ -124,16 +135,29 @@ fun SubscriptionPlansScreen(
     var selectedPlan by remember {
         mutableStateOf(if (currentPlan == SubscriptionPlanTier.FREE) SubscriptionPlanTier.MONTHLY else currentPlan)
     }
+    var activePaymentSheetUrl by remember { mutableStateOf<String?>(null) }
 
-    // Launch Epoint.az checkout in external browser when redirect_url is ready
+    // Open Epoint.az Apple Pay / Google Pay Token Widget directly inside an in-app sheet
     LaunchedEffect(pendingRedirectUrl) {
         if (!pendingRedirectUrl.isNullOrBlank()) {
-            try {
-                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(pendingRedirectUrl))
-                context.startActivity(intent)
-            } catch (_: Exception) {}
+            activePaymentSheetUrl = pendingRedirectUrl
             onConsumeRedirectUrl()
         }
+    }
+
+    if (activePaymentSheetUrl != null) {
+        InAppEpointPaymentDialog(
+            url = activePaymentSheetUrl!!,
+            onDismiss = {
+                activePaymentSheetUrl = null
+                onVerifyPayment()
+            },
+            onOpenExternal = { externalUrl ->
+                try {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(externalUrl)))
+                } catch (_: Exception) {}
+            }
+        )
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -440,6 +464,133 @@ fun SubscriptionPlansScreen(
             }
 
             Spacer(modifier = Modifier.height(10.dp))
+        }
+    }
+}
+
+@SuppressLint("SetJavaScriptEnabled")
+@Composable
+private fun InAppEpointPaymentDialog(
+    url: String,
+    onDismiss: () -> Unit,
+    onOpenExternal: (String) -> Unit
+) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color(0xB3000000))
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .padding(horizontal = 12.dp, vertical = 18.dp),
+            contentAlignment = Alignment.BottomCenter
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .fillMaxHeight(0.86f)
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(Color(0xFF1F060D))
+                    .border(1.dp, Color.White.copy(alpha = 0.24f), RoundedCornerShape(28.dp))
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Google Pay • Epoint",
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                    LiquidGlassSurface(
+                        modifier = Modifier
+                            .size(34.dp)
+                            .clickable { onDismiss() },
+                        shape = CircleShape,
+                        cornerRadiusForMeniscus = 17.dp,
+                        elevation = 0.dp
+                    ) {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Outlined.Close,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(17.dp)
+                            )
+                        }
+                    }
+                }
+
+                AndroidView(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    factory = { ctx ->
+                        WebView(ctx).apply {
+                            settings.javaScriptEnabled = true
+                            settings.domStorageEnabled = true
+                            settings.javaScriptCanOpenWindowsAutomatically = true
+                            settings.setSupportMultipleWindows(false)
+                            webChromeClient = WebChromeClient()
+                            addJavascriptInterface(
+                                object {
+                                    @JavascriptInterface
+                                    fun onPaymentResult(payload: String) {
+                                        post { onDismiss() }
+                                    }
+                                },
+                                "AlltryonBridge"
+                            )
+                            webViewClient = object : WebViewClient() {
+                                override fun shouldOverrideUrlLoading(
+                                    view: WebView?,
+                                    request: WebResourceRequest?
+                                ): Boolean {
+                                    val target = request?.url?.toString() ?: return false
+                                    if (target.startsWith("alltryon://")) {
+                                        onDismiss()
+                                        return true
+                                    }
+                                    if (!target.startsWith("http://") && !target.startsWith("https://")) {
+                                        onOpenExternal(target)
+                                        return true
+                                    }
+                                    return false
+                                }
+
+                                override fun onPageFinished(view: WebView?, loadedUrl: String?) {
+                                    super.onPageFinished(view, loadedUrl)
+                                    view?.evaluateJavascript(
+                                        """
+                                        (function(){
+                                          if (window.__alltryonHooked) return;
+                                          window.__alltryonHooked = true;
+                                          window.addEventListener('message', function(ev) {
+                                            try {
+                                              var d = typeof ev.data === 'string' ? ev.data : JSON.stringify(ev.data || {});
+                                              if (d.indexOf('success') !== -1 || d.indexOf('error') !== -1) {
+                                                if (window.AlltryonBridge) window.AlltryonBridge.onPaymentResult(d);
+                                              }
+                                            } catch(e) {}
+                                          });
+                                        })();
+                                        """.trimIndent(),
+                                        null
+                                    )
+                                }
+                            }
+                            loadUrl(url)
+                        }
+                    }
+                )
+            }
         }
     }
 }

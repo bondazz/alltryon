@@ -5,295 +5,303 @@ import com.tryon.app.domain.model.AppLanguage
 import com.tryon.app.domain.model.GarmentCategory
 import com.tryon.app.domain.model.TryOnPipelineStage
 
-data class TryOnStrings(
+class TryOnStrings(
     val language: AppLanguage,
-    val brandTitle: String,
-    val brandSubtitle: String,
-    val navHome: String,
-    val navExplore: String,
-    val navStudio: String,
-    val navChat: String,
-    val navWardrobe: String,
-    val navProfile: String,
+    block: TryOnStrings.() -> Unit
+) {
+
+    var brandTitle: String = ""
+    var brandSubtitle: String = ""
+    var navHome: String = ""
+    var navExplore: String = ""
+    var navStudio: String = ""
+    var navChat: String = ""
+    var navWardrobe: String = ""
+    var navProfile: String = ""
 
     // Onboarding
-    val skip: String,
-    val nextStep: String,
-    val continueAsGuest: String,
-    val signInWithEmail: String,
-    val onboardingStep1Title: String,
-    val onboardingStep1Body: String,
-    val onboardingStep2Title: String,
-    val onboardingStep2Body: String,
-    val onboardingStep3Title: String,
-    val onboardingStep3Body: String,
+    var skip: String = ""
+    var nextStep: String = ""
+    var continueAsGuest: String = ""
+    var signInWithEmail: String = ""
+    var onboardingStep1Title: String = ""
+    var onboardingStep1Body: String = ""
+    var onboardingStep2Title: String = ""
+    var onboardingStep2Body: String = ""
+    var onboardingStep3Title: String = ""
+    var onboardingStep3Body: String = ""
 
     // Auth
-    val authTagline: String,
-    val authSignInTab: String,
-    val authSignUpTab: String,
-    val authSignInSubtitle: String,
-    val authSignUpSubtitle: String,
-    val authFullNameLabel: String,
-    val authFullNamePlaceholder: String,
-    val authEmailLabel: String,
-    val authEmailPlaceholder: String,
-    val authPasswordLabel: String,
-    val authPasswordMinLabel: String,
-    val authConfirmPasswordLabel: String,
-    val authForgotPassword: String,
-    val authSignInCta: String,
-    val authSignUpCta: String,
-    val authOrDivider: String,
-    val authContinueGoogle: String,
-    val authNoAccount: String,
-    val authRegisterLink: String,
-    val authHaveAccount: String,
-    val authLoginLink: String,
-    val authResetTitle: String,
-    val authResetBody: String,
-    val authResetCta: String,
-    val authBackToSignIn: String,
-    val authErrorEmptyFields: String,
-    val authErrorPasswordShort: String,
-    val authErrorPasswordMismatch: String,
-    val authErrorInvalidEmail: String,
-    val authResetSent: String,
+    var authTagline: String = ""
+    var authSignInTab: String = ""
+    var authSignUpTab: String = ""
+    var authSignInSubtitle: String = ""
+    var authSignUpSubtitle: String = ""
+    var authFullNameLabel: String = ""
+    var authFullNamePlaceholder: String = ""
+    var authEmailLabel: String = ""
+    var authEmailPlaceholder: String = ""
+    var authPasswordLabel: String = ""
+    var authPasswordMinLabel: String = ""
+    var authConfirmPasswordLabel: String = ""
+    var authForgotPassword: String = ""
+    var authSignInCta: String = ""
+    var authSignUpCta: String = ""
+    var authOrDivider: String = ""
+    var authContinueGoogle: String = ""
+    var authNoAccount: String = ""
+    var authRegisterLink: String = ""
+    var authHaveAccount: String = ""
+    var authLoginLink: String = ""
+    var authResetTitle: String = ""
+    var authResetBody: String = ""
+    var authResetCta: String = ""
+    var authBackToSignIn: String = ""
+    var authErrorEmptyFields: String = ""
+    var authErrorPasswordShort: String = ""
+    var authErrorPasswordMismatch: String = ""
+    var authErrorInvalidEmail: String = ""
+    var authResetSent: String = ""
 
     // Home / Studio Entry
-    val studioGreetingMorning: String,
-    val studioGreetingEvening: String,
-    val heroHeadline: String,
-    val heroSubheadline: String,
-    val ctaTrySomethingOn: String,
-    val continueSessionTitle: String,
-    val continueSessionAction: String,
-    val quickUploadPhoto: String,
-    val quickBrowseGarments: String,
-    val sectionCuratedInspiration: String,
-    val sectionRecentlyTried: String,
-    val viewAll: String,
+    var studioGreetingMorning: String = ""
+    var studioGreetingEvening: String = ""
+    var heroHeadline: String = ""
+    var heroSubheadline: String = ""
+    var ctaTrySomethingOn: String = ""
+    var continueSessionTitle: String = ""
+    var continueSessionAction: String = ""
+    var quickUploadPhoto: String = ""
+    var quickBrowseGarments: String = ""
+    var sectionCuratedInspiration: String = ""
+    var sectionRecentlyTried: String = ""
+    var viewAll: String = ""
 
     // Photo Setup & CameraX
-    val photoSetupTitle: String,
-    val photoSetupSubtitle: String,
-    val tabLiveCamera: String,
-    val tabGalleryUpload: String,
-    val tabSavedPortraits: String,
-    val framingUpperBody: String,
-    val framingFullBody: String,
-    val cameraGuideAligned: String,
-    val cameraGuideHint: String,
-    val capturePhotoAction: String,
-    val uploadFromGalleryAction: String,
-    val cameraPermissionTitle: String,
-    val cameraPermissionRationale: String,
-    val grantCameraPermission: String,
-    val photoPrivacyNotice: String,
-    val postureTipOptimal: String,
-    val postureTipLighting: String,
-    val selectPortraitAction: String,
+    var photoSetupTitle: String = ""
+    var photoSetupSubtitle: String = ""
+    var tabLiveCamera: String = ""
+    var tabGalleryUpload: String = ""
+    var tabSavedPortraits: String = ""
+    var framingUpperBody: String = ""
+    var framingFullBody: String = ""
+    var cameraGuideAligned: String = ""
+    var cameraGuideHint: String = ""
+    var capturePhotoAction: String = ""
+    var uploadFromGalleryAction: String = ""
+    var cameraPermissionTitle: String = ""
+    var cameraPermissionRationale: String = ""
+    var grantCameraPermission: String = ""
+    var photoPrivacyNotice: String = ""
+    var postureTipOptimal: String = ""
+    var postureTipLighting: String = ""
+    var selectPortraitAction: String = ""
 
     // Garment Selection (Explore)
-    val exploreTitle: String,
-    val exploreSubtitle: String,
-    val searchGarmentsPlaceholder: String,
-    val uploadCustomGarment: String,
-    val uploadCustomGarmentSub: String,
-    val filterFavoritesOnly: String,
-    val selectForTryOn: String,
-    val selectedBadge: String,
-    val catAll: String,
-    val catTops: String,
-    val catShirts: String,
-    val catJackets: String,
-    val catDresses: String,
-    val catPants: String,
-    val catSkirts: String,
-    val catOutfits: String,
+    var exploreTitle: String = ""
+    var exploreSubtitle: String = ""
+    var searchGarmentsPlaceholder: String = ""
+    var uploadCustomGarment: String = ""
+    var uploadCustomGarmentSub: String = ""
+    var filterFavoritesOnly: String = ""
+    var selectForTryOn: String = ""
+    var selectedBadge: String = ""
+    var catAll: String = ""
+    var catTops: String = ""
+    var catShirts: String = ""
+    var catJackets: String = ""
+    var catDresses: String = ""
+    var catPants: String = ""
+    var catSkirts: String = ""
+    var catOutfits: String = ""
 
     // Try-On Studio
-    val studioHeaderTitle: String,
-    val studioBadgeLabel: String,
-    val studioSubtitle: String,
-    val studioStartHint: String,
-    val studioTapZoomHint: String,
-    val studioStartCta: String,
-    val studioRegenerateCta: String,
-    val studioSaveShort: String,
-    val studioSavedShort: String,
-    val studioGalleryOptionTitle: String,
-    val studioGalleryOptionSub: String,
-    val studioWaveHint: String,
-    val studioSavedToast: String,
-    val studioErrorTitle: String,
-    val labelOriginalPhoto: String,
-    val labelTryOnResult: String,
-    val splitCurtainHint: String,
-    val loupeInspectHint: String,
-    val zoomResetAction: String,
-    val changePhotoAction: String,
-    val changeGarmentAction: String,
-    val generateTryOnCta: String,
-    val regenerateAction: String,
-    val saveToWardrobeAction: String,
-    val savedInWardrobeBadge: String,
-    val shareResultAction: String,
-    val inspectDetailsAction: String,
+    var studioHeaderTitle: String = ""
+    var studioBadgeLabel: String = ""
+    var studioSubtitle: String = ""
+    var studioStartHint: String = ""
+    var studioTapZoomHint: String = ""
+    var studioStartCta: String = ""
+    var studioRegenerateCta: String = ""
+    var studioSaveShort: String = ""
+    var studioSavedShort: String = ""
+    var studioGalleryOptionTitle: String = ""
+    var studioGalleryOptionSub: String = ""
+    var studioWaveHint: String = ""
+    var studioSavedToast: String = ""
+    var studioErrorTitle: String = ""
+    var labelOriginalPhoto: String = ""
+    var labelTryOnResult: String = ""
+    var splitCurtainHint: String = ""
+    var loupeInspectHint: String = ""
+    var zoomResetAction: String = ""
+    var changePhotoAction: String = ""
+    var changeGarmentAction: String = ""
+    var generateTryOnCta: String = ""
+    var regenerateAction: String = ""
+    var saveToWardrobeAction: String = ""
+    var savedInWardrobeBadge: String = ""
+    var shareResultAction: String = ""
+    var inspectDetailsAction: String = ""
 
     // Generation Pipeline States
-    val generatingHeadline: String,
-    val generatingNonBlockingHint: String,
-    val stagePoseDetection: String,
-    val stageBodySegmentation: String,
-    val stageGarmentAlignment: String,
-    val stageHighFidelitySynthesis: String,
-    val stageQualityValidation: String,
-    val cancelGenerationAction: String,
-    val bannerReadyTitle: String,
-    val bannerReadyAction: String,
+    var generatingHeadline: String = ""
+    var generatingNonBlockingHint: String = ""
+    var stagePoseDetection: String = ""
+    var stageBodySegmentation: String = ""
+    var stageGarmentAlignment: String = ""
+    var stageHighFidelitySynthesis: String = ""
+    var stageQualityValidation: String = ""
+    var cancelGenerationAction: String = ""
+    var bannerReadyTitle: String = ""
+    var bannerReadyAction: String = ""
 
     // Result Presentation & Honest Fit Disclaimer
-    val resultSheetTitle: String,
-    val fabricCompositionLabel: String,
-    val silhouetteDrapeLabel: String,
-    val aiConfidenceLabel: String,
-    val visualPreviewDisclaimer: String,
-    val tryAnotherGarmentCta: String,
+    var resultSheetTitle: String = ""
+    var fabricCompositionLabel: String = ""
+    var silhouetteDrapeLabel: String = ""
+    var aiConfidenceLabel: String = ""
+    var visualPreviewDisclaimer: String = ""
+    var tryAnotherGarmentCta: String = ""
 
     // Wardrobe & Saved Looks
-    val wardrobeTitle: String,
-    val wardrobeSubtitle: String,
-    val tabSavedTryOns: String,
-    val tabFavoriteGarments: String,
-    val tabMyPortraits: String,
-    val emptyWardrobeTitle: String,
-    val emptyWardrobeBody: String,
-    val deleteItemAction: String,
-    val reopenInStudioAction: String,
+    var wardrobeTitle: String = ""
+    var wardrobeSubtitle: String = ""
+    var tabSavedTryOns: String = ""
+    var tabFavoriteGarments: String = ""
+    var tabMyPortraits: String = ""
+    var emptyWardrobeTitle: String = ""
+    var emptyWardrobeBody: String = ""
+    var deleteItemAction: String = ""
+    var reopenInStudioAction: String = ""
 
     // Profile & Settings
-    val profileTitle: String,
-    val profileSubtitle: String,
-    val profileAccountTagline: String,
-    val memberBadge: String,
-    val guestBadge: String,
-    val adminBadge: String,
-    val plansButton: String,
-    val freeCreditsRemainingFormat: String, // e.g. "%d / %d pulsuz sınaq qalıb"
-    val unlimitedActiveLabel: String,
-    val avatarPickerTitle: String,
-    val fittingPhotoTitle: String,
-    val changeAction: String,
-    val adminPanelTitle: String,
-    val adminPanelSubtitle: String,
-    val openAction: String,
-    val accountSectionTitle: String,
-    val guestModeBadge: String,
-    val upgradeAccountAction: String,
-    val signOutAction: String,
-    val languageSectionTitle: String,
-    val appearanceSectionTitle: String,
-    val themeSystem: String,
-    val themeLight: String,
-    val themeDark: String,
-    val privacySectionTitle: String,
-    val autoDelete24hTitle: String,
-    val autoDelete24hSubtitle: String,
-    val aiConsentTitle: String,
-    val aiConsentSubtitle: String,
-    val clearAllDataAction: String,
-    val dataClearedConfirmation: String,
-    val systemStatusSectionTitle: String,
-    val aiEngineOnline: String,
-    val encryptionStatusLabel: String,
-    val profileSecurityFooter: String,
+    var profileTitle: String = ""
+    var profileSubtitle: String = ""
+    var profileAccountTagline: String = ""
+    var memberBadge: String = ""
+    var guestBadge: String = ""
+    var adminBadge: String = ""
+    var plansButton: String = ""
+    var freeCreditsRemainingFormat: String = "" // e.g. "%d / %d pulsuz sınaq qalıb"
+    var unlimitedActiveLabel: String = ""
+    var avatarPickerTitle: String = ""
+    var fittingPhotoTitle: String = ""
+    var changeAction: String = ""
+    var adminPanelTitle: String = ""
+    var adminPanelSubtitle: String = ""
+    var openAction: String = ""
+    var accountSectionTitle: String = ""
+    var guestModeBadge: String = ""
+    var upgradeAccountAction: String = ""
+    var signOutAction: String = ""
+    var languageSectionTitle: String = ""
+    var appearanceSectionTitle: String = ""
+    var themeSystem: String = ""
+    var themeLight: String = ""
+    var themeDark: String = ""
+    var privacySectionTitle: String = ""
+    var autoDelete24hTitle: String = ""
+    var autoDelete24hSubtitle: String = ""
+    var aiConsentTitle: String = ""
+    var aiConsentSubtitle: String = ""
+    var clearAllDataAction: String = ""
+    var dataClearedConfirmation: String = ""
+    var systemStatusSectionTitle: String = ""
+    var aiEngineOnline: String = ""
+    var encryptionStatusLabel: String = ""
+    var profileSecurityFooter: String = ""
 
     // Subscription Plans & Epoint Payment
-    val plansBadge: String,
-    val plansOutOfCreditsTag: String,
-    val plansUnlimitedTag: String,
-    val plansHeadlineTop: String,
-    val plansHeadlineItalic: String,
-    val plansCurrentPrefix: String,
-    val plansUnlimitedShort: String,
-    val planFreeTitle: String,
-    val planWeeklyTitle: String,
-    val planWeeklyPeriod: String,
-    val planWeeklySub: String,
-    val planMonthlyTitle: String,
-    val planMonthlyPeriod: String,
-    val planMonthlyBadge: String,
-    val planMonthlySub: String,
-    val planYearlyTitle: String,
-    val planYearlyPeriod: String,
-    val planYearlyBadge: String,
-    val planYearlySub: String,
-    val planBenefit1: String,
-    val planBenefit2: String,
-    val planBenefit3: String,
-    val planBenefit4: String,
-    val planSubscribeCtaFormat: String, // "%s • %s Ödə"
-    val planVerifyPaymentCta: String,
-    val planPendingHint: String,
-    val planVerifiedSuccess: String,
-    val planNotPaidYet: String,
-    val planSignInRequired: String,
+    var plansBadge: String = ""
+    var plansOutOfCreditsTag: String = ""
+    var plansUnlimitedTag: String = ""
+    var plansHeadlineTop: String = ""
+    var plansHeadlineItalic: String = ""
+    var plansCurrentPrefix: String = ""
+    var plansUnlimitedShort: String = ""
+    var planFreeTitle: String = ""
+    var planWeeklyTitle: String = ""
+    var planWeeklyPeriod: String = ""
+    var planWeeklySub: String = ""
+    var planMonthlyTitle: String = ""
+    var planMonthlyPeriod: String = ""
+    var planMonthlyBadge: String = ""
+    var planMonthlySub: String = ""
+    var planYearlyTitle: String = ""
+    var planYearlyPeriod: String = ""
+    var planYearlyBadge: String = ""
+    var planYearlySub: String = ""
+    var planBenefit1: String = ""
+    var planBenefit2: String = ""
+    var planBenefit3: String = ""
+    var planBenefit4: String = ""
+    var planSubscribeCtaFormat: String = "" // "%s • %s Ödə"
+    var planVerifyPaymentCta: String = ""
+    var planPendingHint: String = ""
+    var planVerifiedSuccess: String = ""
+    var planNotPaidYet: String = ""
+    var planSignInRequired: String = ""
 
     // Live Support Ticket Chat
-    val supportTitle: String,
-    val supportSubtitle: String,
-    val supportNewTicket: String,
-    val supportEmptyTitle: String,
-    val supportEmptyBody: String,
-    val supportSubjectLabel: String,
-    val supportSubjectPlaceholder: String,
-    val supportMessageLabel: String,
-    val supportMessagePlaceholder: String,
-    val supportCreateCta: String,
-    val supportStatusOpen: String,
-    val supportStatusResolved: String,
-    val supportTeamLabel: String,
-    val supportInputPlaceholder: String,
-    val supportSignInNotice: String,
+    var supportTitle: String = ""
+    var supportSubtitle: String = ""
+    var supportNewTicket: String = ""
+    var supportEmptyTitle: String = ""
+    var supportEmptyBody: String = ""
+    var supportSubjectLabel: String = ""
+    var supportSubjectPlaceholder: String = ""
+    var supportMessageLabel: String = ""
+    var supportMessagePlaceholder: String = ""
+    var supportCreateCta: String = ""
+    var supportStatusOpen: String = ""
+    var supportStatusResolved: String = ""
+    var supportTeamLabel: String = ""
+    var supportInputPlaceholder: String = ""
+    var supportSignInNotice: String = ""
 
     // Notifications
-    val notificationsTitle: String,
-    val notificationsSubtitle: String,
-    val notificationsMarkAllRead: String,
-    val notificationsEmptyTitle: String,
-    val notificationsEmptyBody: String,
+    var notificationsTitle: String = ""
+    var notificationsSubtitle: String = ""
+    var notificationsMarkAllRead: String = ""
+    var notificationsEmptyTitle: String = ""
+    var notificationsEmptyBody: String = ""
 
     // Admin Panel
-    val adminHeaderTitle: String,
-    val adminHeaderSubtitle: String,
-    val adminTabUsers: String,
-    val adminTabTickets: String,
-    val adminTabNotify: String,
-    val adminTabBranding: String,
-    val adminUsersSection: String,
-    val adminPaymentsSection: String,
-    val adminSaveChanges: String,
-    val adminFreeCreditsLabel: String,
-    val adminReplyPlaceholder: String,
-    val adminMarkResolved: String,
-    val adminReopenTicket: String,
-    val adminBroadcastAll: String,
-    val adminSpecificUser: String,
-    val adminNotifTitleLabel: String,
-    val adminNotifBodyLabel: String,
-    val adminSendNotifCta: String,
-    val adminLogoTitle: String,
-    val adminAndroidIconTitle: String,
-    val adminIosIconTitle: String,
-    val adminUploadImageCta: String,
-    val adminPricingTitle: String,
-    val adminWeeklyPriceLabel: String,
-    val adminMonthlyPriceLabel: String,
-    val adminYearlyPriceLabel: String,
-    val adminSaveConfigCta: String,
-    val adminSavedToast: String
-) {
+    var adminHeaderTitle: String = ""
+    var adminHeaderSubtitle: String = ""
+    var adminTabUsers: String = ""
+    var adminTabTickets: String = ""
+    var adminTabNotify: String = ""
+    var adminTabBranding: String = ""
+    var adminUsersSection: String = ""
+    var adminPaymentsSection: String = ""
+    var adminSaveChanges: String = ""
+    var adminFreeCreditsLabel: String = ""
+    var adminReplyPlaceholder: String = ""
+    var adminMarkResolved: String = ""
+    var adminReopenTicket: String = ""
+    var adminBroadcastAll: String = ""
+    var adminSpecificUser: String = ""
+    var adminNotifTitleLabel: String = ""
+    var adminNotifBodyLabel: String = ""
+    var adminSendNotifCta: String = ""
+    var adminLogoTitle: String = ""
+    var adminAndroidIconTitle: String = ""
+    var adminIosIconTitle: String = ""
+    var adminUploadImageCta: String = ""
+    var adminPricingTitle: String = ""
+    var adminWeeklyPriceLabel: String = ""
+    var adminMonthlyPriceLabel: String = ""
+    var adminYearlyPriceLabel: String = ""
+    var adminSaveConfigCta: String = ""
+    var adminSavedToast: String = ""
+
+
+    init {
+        block()
+    }
+
     fun categoryLabel(category: GarmentCategory): String = when (category) {
         GarmentCategory.ALL -> catAll
         GarmentCategory.TOPS -> catTops
@@ -316,1053 +324,1049 @@ data class TryOnStrings(
 
 object TryOnStringsCatalog {
 
-    val Azerbaijani = TryOnStrings(
-        language = AppLanguage.AZ,
-        brandTitle = "alltryon",
-        brandSubtitle = "Fərdi Virtual Geyim Atelyesi",
-        navHome = "Ana Səhifə",
-        navExplore = "Kolleksiya",
-        navStudio = "Sınaq",
-        navChat = "Dəstək",
-        navWardrobe = "Qarderob",
-        navProfile = "Profil",
-        skip = "Keç",
-        nextStep = "Növbəti",
-        continueAsGuest = "Qonaq Kimi Başla",
-        signInWithEmail = "Hesabla Daxil Ol",
-        onboardingStep1Title = "01. Şəklinizi Əlavə Edin",
-        onboardingStep1Body = "Aydın işıqlandırmada tam boy və ya üst bədən çərçivəsində təbii portretinizi çəkin və ya qalereyadan seçin.",
-        onboardingStep2Title = "02. Geyim Seçin",
-        onboardingStep2Body = "Seçilmiş lüks kolleksiyadan geyim bəyənin və ya öz qalereyanızdan istənilən paltar şəklini yükləyin.",
-        onboardingStep3Title = "03. Özünüzü Geyimdə Görün",
-        onboardingStep3Body = "Müqayisə pərdəsi və böyüdücü ilə parçanın duruşunu, siluetini və nisbətlərini dəqiq yoxlayın.",
-        authTagline = "RƏQƏMSAL GEYİM OTAĞINIZ",
-        authSignInTab = "Daxil ol",
-        authSignUpTab = "Qeydiyyat",
-        authSignInSubtitle = "Şəxsi kabinetinizə daxil olun",
-        authSignUpSubtitle = "Eksklüziv virtual stil üzvü olun",
-        authFullNameLabel = "Ad və Soyad",
-        authFullNamePlaceholder = "Məsələn: Leyla Əliyeva",
-        authEmailLabel = "E-poçt ünvanı",
-        authEmailPlaceholder = "ad@example.com",
-        authPasswordLabel = "Şifrə",
-        authPasswordMinLabel = "Şifrə (ən azı 6 simvol)",
-        authConfirmPasswordLabel = "Şifrənin təkrarı",
-        authForgotPassword = "Şifrəni unutmusunuz?",
-        authSignInCta = "Daxil ol",
-        authSignUpCta = "Hesab yarat",
-        authOrDivider = "və ya",
-        authContinueGoogle = "Google ilə davam et",
-        authNoAccount = "Hesabınız yoxdur? ",
-        authRegisterLink = "Qeydiyyatdan keçin",
-        authHaveAccount = "Artıq hesabınız var? ",
-        authLoginLink = "Daxil olun",
-        authResetTitle = "Şifrənin bərpası",
-        authResetBody = "Qeydiyyatdan keçdiyiniz e-poçt ünvanınızı daxil edin. Şifrənizi yeniləmək üçün bərpa linki göndərəcəyik.",
-        authResetCta = "Bərpa linki göndər",
-        authBackToSignIn = "← Daxil olmaq üçün geri qayıdın",
-        authErrorEmptyFields = "Zəhmət olmasa bütün xanaları doldurun.",
-        authErrorPasswordShort = "Şifrə ən azı 6 simvoldan ibarət olmalıdır.",
-        authErrorPasswordMismatch = "Şifrələr uyğun gəlmir.",
-        authErrorInvalidEmail = "Düzgün e-poçt ünvanı daxil edin.",
-        authResetSent = "Bərpa təlimatları e-poçt ünvanınıza göndərildi.",
-        studioGreetingMorning = "Xoş gördük, Fərdi Atelyeniz hazırdır",
-        studioGreetingEvening = "Axşamınız xeyir, Fərdi Atelyeniz",
-        heroHeadline = "Geyimi almadan öncə öz üzərinizdə kəşf edin.",
-        heroSubheadline = "Fotorealistik parça teksturası, təbii işıqlandırma və bədən nisbətlərinin dəqiq qorunması.",
-        ctaTrySomethingOn = "Geyim Sınaqdan Keçir",
-        continueSessionTitle = "Sonuncu Sınaq Sessiyası",
-        continueSessionAction = "Davam Et",
-        quickUploadPhoto = "Portret Seç",
-        quickBrowseGarments = "Geyimlərə Bax",
-        sectionCuratedInspiration = "Seçilmiş Atelye Kolleksiyası",
-        sectionRecentlyTried = "Son Sınaqdan Keçirilənlər",
-        viewAll = "Hamısı",
-        photoSetupTitle = "Portret və Çərçivə Hazırlığı",
-        photoSetupSubtitle = "Ən yüksək dəqiqlik üçün düz duruş və bərabər işıqlandırma tövsiyə olunur.",
-        tabLiveCamera = "Canlı Kamera",
-        tabGalleryUpload = "Qalereya",
-        tabSavedPortraits = "Hazır Portretlər",
-        framingUpperBody = "Üst Bədən",
-        framingFullBody = "Tam Boy",
-        cameraGuideAligned = "Siluet çərçivəyə uyğundur",
-        cameraGuideHint = "Çiyinləri və bədən xəttini bələdçi çərçivə daxilində saxlayın",
-        capturePhotoAction = "Portreti Çək",
-        uploadFromGalleryAction = "Qalereyadan Şəkil Seç",
-        cameraPermissionTitle = "Kamera İcazəsi Tələb Olunur",
-        cameraPermissionRationale = "Canlı bədən çərçivəsi bələdçisi ilə şəkil çəkmək üçün kamera icazəsi verin və ya qalereyadan hazır şəkil yükləyin.",
-        grantCameraPermission = "Kameraya İcazə Ver",
-        photoPrivacyNotice = "Şəkilləriniz şifrələmə ilə qorunur və icazəniz olmadan paylaşılmır.",
-        postureTipOptimal = "İdeal işıqlandırma və aydın siluet",
-        postureTipLighting = "Üz və çiyin xətti aydın görünür",
-        selectPortraitAction = "Bu Portreti Seç",
-        exploreTitle = "Geyim Kolleksiyası",
-        exploreSubtitle = "Atelye parçalarını süzgəcdən keçirin və ya öz geyiminizi əlavə edin.",
-        searchGarmentsPlaceholder = "Ad, brend və ya parça axtar...",
-        uploadCustomGarment = "Qalereyadan Geyim Yüklə",
-        uploadCustomGarmentSub = "İstənilən mağaza və ya şəxsi geyim şəkli",
-        filterFavoritesOnly = "Seçilmişlər",
-        selectForTryOn = "Sınaq Üçün Seç",
-        selectedBadge = "Seçildi",
-        catAll = "Hamısı",
-        catTops = "Üst Geyim",
-        catShirts = "Köynəklər",
-        catJackets = "Pencəklər",
-        catDresses = "Donlar",
-        catPants = "Şalvarlar",
-        catSkirts = "Ətəklər",
-        catOutfits = "Tam Dəstlər",
-        studioHeaderTitle = "Virtual Sınaq",
-        studioBadgeLabel = "VİRTUAL SINAQ",
-        studioSubtitle = "Pərdəni sürüşdürərək Orijinal və yeni görünüşü müqayisə edin",
-        studioStartHint = "Geyimləri yuxarıdan seçin və Virtual Sınağa Başlayın ✦",
-        studioTapZoomHint = "Tam ekranda böyütmək üçün toxunun",
-        studioStartCta = "Virtual Sınağa Başla ✦",
-        studioRegenerateCta = "Yenidən Yarat ✦",
-        studioSaveShort = "Yadda Saxla",
-        studioSavedShort = "Saxlanıldı ✓",
-        studioGalleryOptionTitle = "Qalereyadan Şəkil Seç",
-        studioGalleryOptionSub = "Telefon yaddaşındakı istənilən geyim şəklini dərhal yükləyin",
-        studioWaveHint = "Yüksək dəqiqlikli virtual görünüş hazırlanır\nGözləyərkən digər bölmələrə keçə bilərsiniz",
-        studioSavedToast = "Nəticə Qarderobunuzda saxlanıldı!",
-        studioErrorTitle = "Yaratma Xətası",
-        labelOriginalPhoto = "ORİJİNAL",
-        labelTryOnResult = "NƏTİCƏ",
-        splitCurtainHint = "Müqayisə üçün pərdəni sağa-sola sürüşdürün",
-        loupeInspectHint = "Parça teksturasını böyütmək üçün basıb saxlayın",
-        zoomResetAction = "Miqyası Sıfırla",
-        changePhotoAction = "Portreti Dəyiş",
-        changeGarmentAction = "Geyimi Dəyiş",
-        generateTryOnCta = "Görünüşü Yarat",
-        regenerateAction = "Yenidən Yarat",
-        saveToWardrobeAction = "Qarderoba Saxla",
-        savedInWardrobeBadge = "Qarderobda Saxlanıldı",
-        shareResultAction = "Paylaş",
-        inspectDetailsAction = "Parça Detalları",
-        generatingHeadline = "Fərdi Görünüşünüz Hazırlanır",
-        generatingNonBlockingHint = "Gözləyərkən digər bölmələrə keçə bilərsiniz — hazır olduqda bildiriş çıxacaq.",
-        stagePoseDetection = "Portret və Duruş Təhlili",
-        stageBodySegmentation = "Geyim Həndəsəsi və Kəsim Uyğunlaşdırması",
-        stageGarmentAlignment = "İşıqlandırma və Doku Qatlarının Sintezi",
-        stageHighFidelitySynthesis = "Fiziki Drap və Parça Axıcılığı",
-        stageQualityValidation = "Ultra-HD Render",
-        cancelGenerationAction = "Ləğv Et",
-        bannerReadyTitle = "Yeni görünüşünüz hazırdır!",
-        bannerReadyAction = "Bax",
-        resultSheetTitle = "Geyim və Uyğunluq Məlumatı",
-        fabricCompositionLabel = "Parça Tərkibi",
-        silhouetteDrapeLabel = "Siluet və Duruş",
-        aiConfidenceLabel = "Vizual Dəqiqlik İndeksi",
-        visualPreviewDisclaimer = "Qeyd: Bu görüntü vizual stil önizləməsidir. Fiziki ölçü uyğunluğu geyimin dəqiq ölçülərindən asılıdır.",
-        tryAnotherGarmentCta = "Başqa Geyim Sınaqdan Keçir",
-        wardrobeTitle = "Şəxsi Qarderob",
-        wardrobeSubtitle = "Saxlanılmış görünüşləriniz, bəyəndiyiniz geyimlər və portretlər.",
-        tabSavedTryOns = "Saxlanılan Görünüşlər",
-        tabFavoriteGarments = "Seçilmiş Geyimlər",
-        tabMyPortraits = "Portretlərim",
-        emptyWardrobeTitle = "Qarderobunuz Hələ Boşdur",
-        emptyWardrobeBody = "Yaratdığınız görünüşləri və bəyəndiyiniz geyimləri burada saxlaya bilərsiniz.",
-        deleteItemAction = "Sil",
-        reopenInStudioAction = "Yenidən Aç",
-        profileTitle = "Profil və Tənzimləmələr",
-        profileSubtitle = "Dil, məxfilik və hesab idarəetməsi.",
-        profileAccountTagline = "alltryon şəxsi hesabı",
-        memberBadge = "ÜZV",
-        guestBadge = "QONAQ",
-        adminBadge = "ADMİN",
-        plansButton = "Planlar",
-        freeCreditsRemainingFormat = "%d / %d pulsuz sınaq qalıb",
-        unlimitedActiveLabel = "Limitsiz Virtual Sınaq aktivdir ✦",
-        avatarPickerTitle = "Profil Şəkli Seçimi",
-        fittingPhotoTitle = "Model və Sınaq Şəkli",
-        changeAction = "Dəyiş",
-        adminPanelTitle = "Admin Paneli",
-        adminPanelSubtitle = "İstifadəçilər, dəstək, bildirişlər və brendinq",
-        openAction = "Aç",
-        accountSectionTitle = "Hesab Statusu",
-        guestModeBadge = "Qonaq Sessiyası",
-        upgradeAccountAction = "Hesaba Keç",
-        signOutAction = "Hesabdan çıxış et",
-        languageSectionTitle = "Tətbiq Dili",
-        appearanceSectionTitle = "Görünüş",
-        themeSystem = "Sistem",
-        themeLight = "İşıqlı",
-        themeDark = "Qaranlıq",
-        privacySectionTitle = "Məxfilik və Şəkil İdarəetməsi",
-        autoDelete24hTitle = "Şəkilləri 24 saat sonra avtomatik təmizlə",
-        autoDelete24hSubtitle = "Müvəqqəti emal keşini avtomatik silir",
-        aiConsentTitle = "Vizual Emal Razılığı",
-        aiConsentSubtitle = "Yalnız seçdiyiniz şəkil və geyim üzərində sintez aparılır",
-        clearAllDataAction = "Bütün Şəkilləri və Tarixçəni Sil",
-        dataClearedConfirmation = "Bütün şəxsi görünüş və keş məlumatları təmizləndi.",
-        systemStatusSectionTitle = "Təhlükəsizlik",
-        aiEngineOnline = "Aktivdir",
-        encryptionStatusLabel = "Ucdan-uca Şifrələmə Aktivdir",
-        profileSecurityFooter = "alltryon • Ucdan-uca Şifrəli Qorunma",
-        plansBadge = "ALLTRYON PRO",
-        plansOutOfCreditsTag = "PULSUZ SINAQ HAQQINIZ BİTDİ",
-        plansUnlimitedTag = "LİMİTSİZ VİRTUAL ATELYE",
-        plansHeadlineTop = "Limitsiz stilin",
-        plansHeadlineItalic = "qapısını açın.",
-        plansCurrentPrefix = "Cari:",
-        plansUnlimitedShort = "Limitsiz ✦",
-        planFreeTitle = "Pulsuz Plan",
-        planWeeklyTitle = "Həftəlik Pro",
-        planWeeklyPeriod = "/ həftə",
-        planWeeklySub = "Limitsiz Virtual Sınaq • Ultra-HD Keyfiyyət",
-        planMonthlyTitle = "Aylıq Pro",
-        planMonthlyPeriod = "/ ay",
-        planMonthlyBadge = "ƏN POPULYAR",
-        planMonthlySub = "Limitsiz Sınaq • Prioritet Sürət • 3 Geyim",
-        planYearlyTitle = "İllik Atelier",
-        planYearlyPeriod = "/ il",
-        planYearlyBadge = "ƏN SƏRFƏLİ",
-        planYearlySub = "Bütün Premium Özəlliklər • VIP Dəstək",
-        planBenefit1 = "Limitsiz Virtual Sınaq imkanı",
-        planBenefit2 = "Eyni anda 3 geyim kombinasiyası",
-        planBenefit3 = "Ultra-HD keyfiyyət və bulud qarderob",
-        planBenefit4 = "Apple Pay, Google Pay və Bank Kartı ilə ödəniş",
-        planSubscribeCtaFormat = "%s • %s Ödə",
-        planVerifyPaymentCta = "Ödənişi Yoxla",
-        planPendingHint = "Ödənişi tamamladıqdan sonra aşağıdakı düymə ilə təsdiqləyin.",
-        planVerifiedSuccess = "Abunəliyiniz uğurla aktivləşdirildi!",
-        planNotPaidYet = "Ödəniş hələ təsdiqlənməyib. Zəhmət olmasa bir az sonra yenidən yoxlayın.",
-        planSignInRequired = "Ödəniş üçün hesabınıza daxil olun.",
-        supportTitle = "Canlı Dəstək",
-        supportSubtitle = "Suallarınız və müraciətləriniz üçün birbaşa dəstək",
-        supportNewTicket = "Yeni Müraciət",
-        supportEmptyTitle = "Hələ müraciətiniz yoxdur",
-        supportEmptyBody = "Hər hansı sualınız varsa yeni dəstək müraciəti yaradın.",
-        supportSubjectLabel = "Mövzu",
-        supportSubjectPlaceholder = "Məsələn: Abunəlik və ya sınaq sualı",
-        supportMessageLabel = "Mesajınız",
-        supportMessagePlaceholder = "Sualınızı ətraflı yazın...",
-        supportCreateCta = "Göndər",
-        supportStatusOpen = "AÇIQ",
-        supportStatusResolved = "HƏLL OLUNDU",
-        supportTeamLabel = "alltryon Dəstək Komandası",
-        supportInputPlaceholder = "Mesajınızı yazın...",
-        supportSignInNotice = "Canlı dəstək üçün hesabınıza daxil olun.",
-        notificationsTitle = "Bildirişlər",
-        notificationsSubtitle = "alltryon yenilikləri və bildirişlər",
-        notificationsMarkAllRead = "Oxundu",
-        notificationsEmptyTitle = "Heç bir yeni bildiriş yoxdur",
-        notificationsEmptyBody = "Yeni kolleksiyalar və xəbərlər burada görünəcək",
-        adminHeaderTitle = "Admin Paneli",
-        adminHeaderSubtitle = "alltryon idarəetmə mərkəzi",
-        adminTabUsers = "İstifadəçilər",
-        adminTabTickets = "Dəstək",
-        adminTabNotify = "Bildiriş",
-        adminTabBranding = "Brendinq",
-        adminUsersSection = "İstifadəçilər və Planlar",
-        adminPaymentsSection = "Son Ödənişlər",
-        adminSaveChanges = "Yadda Saxla",
-        adminFreeCreditsLabel = "Pulsuz sınaq sayı",
-        adminReplyPlaceholder = "Admin cavabı yazın...",
-        adminMarkResolved = "Həll olundu",
-        adminReopenTicket = "Yenidən aç",
-        adminBroadcastAll = "Hamıya göndər",
-        adminSpecificUser = "Konkret istifadəçi",
-        adminNotifTitleLabel = "Başlıq",
-        adminNotifBodyLabel = "Mətn",
-        adminSendNotifCta = "Bildiriş Göndər",
-        adminLogoTitle = "Tətbiq Loqosu",
-        adminAndroidIconTitle = "Android İkonu",
-        adminIosIconTitle = "iOS İkonu",
-        adminUploadImageCta = "Şəkil Yüklə",
-        adminPricingTitle = "Plan Qiymətləri (AZN)",
-        adminWeeklyPriceLabel = "Həftəlik (AZN)",
-        adminMonthlyPriceLabel = "Aylıq (AZN)",
-        adminYearlyPriceLabel = "İllik (AZN)",
-        adminSaveConfigCta = "Konfiqurasiyanı Saxla",
+    val Azerbaijani = TryOnStrings(AppLanguage.AZ) {
+        brandTitle = "alltryon"
+        brandSubtitle = "Fərdi Virtual Geyim Atelyesi"
+        navHome = "Ana Səhifə"
+        navExplore = "Kolleksiya"
+        navStudio = "Sınaq"
+        navChat = "Dəstək"
+        navWardrobe = "Qarderob"
+        navProfile = "Profil"
+        skip = "Keç"
+        nextStep = "Növbəti"
+        continueAsGuest = "Qonaq Kimi Başla"
+        signInWithEmail = "Hesabla Daxil Ol"
+        onboardingStep1Title = "01. Şəklinizi Əlavə Edin"
+        onboardingStep1Body = "Aydın işıqlandırmada tam boy və ya üst bədən çərçivəsində təbii portretinizi çəkin və ya qalereyadan seçin."
+        onboardingStep2Title = "02. Geyim Seçin"
+        onboardingStep2Body = "Seçilmiş lüks kolleksiyadan geyim bəyənin və ya öz qalereyanızdan istənilən paltar şəklini yükləyin."
+        onboardingStep3Title = "03. Özünüzü Geyimdə Görün"
+        onboardingStep3Body = "Müqayisə pərdəsi və böyüdücü ilə parçanın duruşunu, siluetini və nisbətlərini dəqiq yoxlayın."
+        authTagline = "RƏQƏMSAL GEYİM OTAĞINIZ"
+        authSignInTab = "Daxil ol"
+        authSignUpTab = "Qeydiyyat"
+        authSignInSubtitle = "Şəxsi kabinetinizə daxil olun"
+        authSignUpSubtitle = "Eksklüziv virtual stil üzvü olun"
+        authFullNameLabel = "Ad və Soyad"
+        authFullNamePlaceholder = "Məsələn: Leyla Əliyeva"
+        authEmailLabel = "E-poçt ünvanı"
+        authEmailPlaceholder = "ad@example.com"
+        authPasswordLabel = "Şifrə"
+        authPasswordMinLabel = "Şifrə (ən azı 6 simvol)"
+        authConfirmPasswordLabel = "Şifrənin təkrarı"
+        authForgotPassword = "Şifrəni unutmusunuz?"
+        authSignInCta = "Daxil ol"
+        authSignUpCta = "Hesab yarat"
+        authOrDivider = "və ya"
+        authContinueGoogle = "Google ilə davam et"
+        authNoAccount = "Hesabınız yoxdur? "
+        authRegisterLink = "Qeydiyyatdan keçin"
+        authHaveAccount = "Artıq hesabınız var? "
+        authLoginLink = "Daxil olun"
+        authResetTitle = "Şifrənin bərpası"
+        authResetBody = "Qeydiyyatdan keçdiyiniz e-poçt ünvanınızı daxil edin. Şifrənizi yeniləmək üçün bərpa linki göndərəcəyik."
+        authResetCta = "Bərpa linki göndər"
+        authBackToSignIn = "← Daxil olmaq üçün geri qayıdın"
+        authErrorEmptyFields = "Zəhmət olmasa bütün xanaları doldurun."
+        authErrorPasswordShort = "Şifrə ən azı 6 simvoldan ibarət olmalıdır."
+        authErrorPasswordMismatch = "Şifrələr uyğun gəlmir."
+        authErrorInvalidEmail = "Düzgün e-poçt ünvanı daxil edin."
+        authResetSent = "Bərpa təlimatları e-poçt ünvanınıza göndərildi."
+        studioGreetingMorning = "Xoş gördük, Fərdi Atelyeniz hazırdır"
+        studioGreetingEvening = "Axşamınız xeyir, Fərdi Atelyeniz"
+        heroHeadline = "Geyimi almadan öncə öz üzərinizdə kəşf edin."
+        heroSubheadline = "Fotorealistik parça teksturası, təbii işıqlandırma və bədən nisbətlərinin dəqiq qorunması."
+        ctaTrySomethingOn = "Geyim Sınaqdan Keçir"
+        continueSessionTitle = "Sonuncu Sınaq Sessiyası"
+        continueSessionAction = "Davam Et"
+        quickUploadPhoto = "Portret Seç"
+        quickBrowseGarments = "Geyimlərə Bax"
+        sectionCuratedInspiration = "Seçilmiş Atelye Kolleksiyası"
+        sectionRecentlyTried = "Son Sınaqdan Keçirilənlər"
+        viewAll = "Hamısı"
+        photoSetupTitle = "Portret və Çərçivə Hazırlığı"
+        photoSetupSubtitle = "Ən yüksək dəqiqlik üçün düz duruş və bərabər işıqlandırma tövsiyə olunur."
+        tabLiveCamera = "Canlı Kamera"
+        tabGalleryUpload = "Qalereya"
+        tabSavedPortraits = "Hazır Portretlər"
+        framingUpperBody = "Üst Bədən"
+        framingFullBody = "Tam Boy"
+        cameraGuideAligned = "Siluet çərçivəyə uyğundur"
+        cameraGuideHint = "Çiyinləri və bədən xəttini bələdçi çərçivə daxilində saxlayın"
+        capturePhotoAction = "Portreti Çək"
+        uploadFromGalleryAction = "Qalereyadan Şəkil Seç"
+        cameraPermissionTitle = "Kamera İcazəsi Tələb Olunur"
+        cameraPermissionRationale = "Canlı bədən çərçivəsi bələdçisi ilə şəkil çəkmək üçün kamera icazəsi verin və ya qalereyadan hazır şəkil yükləyin."
+        grantCameraPermission = "Kameraya İcazə Ver"
+        photoPrivacyNotice = "Şəkilləriniz şifrələmə ilə qorunur və icazəniz olmadan paylaşılmır."
+        postureTipOptimal = "İdeal işıqlandırma və aydın siluet"
+        postureTipLighting = "Üz və çiyin xətti aydın görünür"
+        selectPortraitAction = "Bu Portreti Seç"
+        exploreTitle = "Geyim Kolleksiyası"
+        exploreSubtitle = "Atelye parçalarını süzgəcdən keçirin və ya öz geyiminizi əlavə edin."
+        searchGarmentsPlaceholder = "Ad, brend və ya parça axtar..."
+        uploadCustomGarment = "Qalereyadan Geyim Yüklə"
+        uploadCustomGarmentSub = "İstənilən mağaza və ya şəxsi geyim şəkli"
+        filterFavoritesOnly = "Seçilmişlər"
+        selectForTryOn = "Sınaq Üçün Seç"
+        selectedBadge = "Seçildi"
+        catAll = "Hamısı"
+        catTops = "Üst Geyim"
+        catShirts = "Köynəklər"
+        catJackets = "Pencəklər"
+        catDresses = "Donlar"
+        catPants = "Şalvarlar"
+        catSkirts = "Ətəklər"
+        catOutfits = "Tam Dəstlər"
+        studioHeaderTitle = "Virtual Sınaq"
+        studioBadgeLabel = "VİRTUAL SINAQ"
+        studioSubtitle = "Pərdəni sürüşdürərək Orijinal və yeni görünüşü müqayisə edin"
+        studioStartHint = "Geyimləri yuxarıdan seçin və Virtual Sınağa Başlayın ✦"
+        studioTapZoomHint = "Tam ekranda böyütmək üçün toxunun"
+        studioStartCta = "Virtual Sınağa Başla ✦"
+        studioRegenerateCta = "Yenidən Yarat ✦"
+        studioSaveShort = "Yadda Saxla"
+        studioSavedShort = "Saxlanıldı ✓"
+        studioGalleryOptionTitle = "Qalereyadan Şəkil Seç"
+        studioGalleryOptionSub = "Telefon yaddaşındakı istənilən geyim şəklini dərhal yükləyin"
+        studioWaveHint = "Yüksək dəqiqlikli virtual görünüş hazırlanır\nGözləyərkən digər bölmələrə keçə bilərsiniz"
+        studioSavedToast = "Nəticə Qarderobunuzda saxlanıldı!"
+        studioErrorTitle = "Yaratma Xətası"
+        labelOriginalPhoto = "ORİJİNAL"
+        labelTryOnResult = "NƏTİCƏ"
+        splitCurtainHint = "Müqayisə üçün pərdəni sağa-sola sürüşdürün"
+        loupeInspectHint = "Parça teksturasını böyütmək üçün basıb saxlayın"
+        zoomResetAction = "Miqyası Sıfırla"
+        changePhotoAction = "Portreti Dəyiş"
+        changeGarmentAction = "Geyimi Dəyiş"
+        generateTryOnCta = "Görünüşü Yarat"
+        regenerateAction = "Yenidən Yarat"
+        saveToWardrobeAction = "Qarderoba Saxla"
+        savedInWardrobeBadge = "Qarderobda Saxlanıldı"
+        shareResultAction = "Paylaş"
+        inspectDetailsAction = "Parça Detalları"
+        generatingHeadline = "Fərdi Görünüşünüz Hazırlanır"
+        generatingNonBlockingHint = "Gözləyərkən digər bölmələrə keçə bilərsiniz — hazır olduqda bildiriş çıxacaq."
+        stagePoseDetection = "Portret və Duruş Təhlili"
+        stageBodySegmentation = "Geyim Həndəsəsi və Kəsim Uyğunlaşdırması"
+        stageGarmentAlignment = "İşıqlandırma və Doku Qatlarının Sintezi"
+        stageHighFidelitySynthesis = "Fiziki Drap və Parça Axıcılığı"
+        stageQualityValidation = "Ultra-HD Render"
+        cancelGenerationAction = "Ləğv Et"
+        bannerReadyTitle = "Yeni görünüşünüz hazırdır!"
+        bannerReadyAction = "Bax"
+        resultSheetTitle = "Geyim və Uyğunluq Məlumatı"
+        fabricCompositionLabel = "Parça Tərkibi"
+        silhouetteDrapeLabel = "Siluet və Duruş"
+        aiConfidenceLabel = "Vizual Dəqiqlik İndeksi"
+        visualPreviewDisclaimer = "Qeyd: Bu görüntü vizual stil önizləməsidir. Fiziki ölçü uyğunluğu geyimin dəqiq ölçülərindən asılıdır."
+        tryAnotherGarmentCta = "Başqa Geyim Sınaqdan Keçir"
+        wardrobeTitle = "Şəxsi Qarderob"
+        wardrobeSubtitle = "Saxlanılmış görünüşləriniz, bəyəndiyiniz geyimlər və portretlər."
+        tabSavedTryOns = "Saxlanılan Görünüşlər"
+        tabFavoriteGarments = "Seçilmiş Geyimlər"
+        tabMyPortraits = "Portretlərim"
+        emptyWardrobeTitle = "Qarderobunuz Hələ Boşdur"
+        emptyWardrobeBody = "Yaratdığınız görünüşləri və bəyəndiyiniz geyimləri burada saxlaya bilərsiniz."
+        deleteItemAction = "Sil"
+        reopenInStudioAction = "Yenidən Aç"
+        profileTitle = "Profil və Tənzimləmələr"
+        profileSubtitle = "Dil, məxfilik və hesab idarəetməsi."
+        profileAccountTagline = "alltryon şəxsi hesabı"
+        memberBadge = "ÜZV"
+        guestBadge = "QONAQ"
+        adminBadge = "ADMİN"
+        plansButton = "Planlar"
+        freeCreditsRemainingFormat = "%d / %d pulsuz sınaq qalıb"
+        unlimitedActiveLabel = "Limitsiz Virtual Sınaq aktivdir ✦"
+        avatarPickerTitle = "Profil Şəkli Seçimi"
+        fittingPhotoTitle = "Model və Sınaq Şəkli"
+        changeAction = "Dəyiş"
+        adminPanelTitle = "Admin Paneli"
+        adminPanelSubtitle = "İstifadəçilər, dəstək, bildirişlər və brendinq"
+        openAction = "Aç"
+        accountSectionTitle = "Hesab Statusu"
+        guestModeBadge = "Qonaq Sessiyası"
+        upgradeAccountAction = "Hesaba Keç"
+        signOutAction = "Hesabdan çıxış et"
+        languageSectionTitle = "Tətbiq Dili"
+        appearanceSectionTitle = "Görünüş"
+        themeSystem = "Sistem"
+        themeLight = "İşıqlı"
+        themeDark = "Qaranlıq"
+        privacySectionTitle = "Məxfilik və Şəkil İdarəetməsi"
+        autoDelete24hTitle = "Şəkilləri 24 saat sonra avtomatik təmizlə"
+        autoDelete24hSubtitle = "Müvəqqəti emal keşini avtomatik silir"
+        aiConsentTitle = "Vizual Emal Razılığı"
+        aiConsentSubtitle = "Yalnız seçdiyiniz şəkil və geyim üzərində sintez aparılır"
+        clearAllDataAction = "Bütün Şəkilləri və Tarixçəni Sil"
+        dataClearedConfirmation = "Bütün şəxsi görünüş və keş məlumatları təmizləndi."
+        systemStatusSectionTitle = "Təhlükəsizlik"
+        aiEngineOnline = "Aktivdir"
+        encryptionStatusLabel = "Ucdan-uca Şifrələmə Aktivdir"
+        profileSecurityFooter = "alltryon • Ucdan-uca Şifrəli Qorunma"
+        plansBadge = "ALLTRYON PRO"
+        plansOutOfCreditsTag = "PULSUZ SINAQ HAQQINIZ BİTDİ"
+        plansUnlimitedTag = "LİMİTSİZ VİRTUAL ATELYE"
+        plansHeadlineTop = "Limitsiz stilin"
+        plansHeadlineItalic = "qapısını açın."
+        plansCurrentPrefix = "Cari:"
+        plansUnlimitedShort = "Limitsiz ✦"
+        planFreeTitle = "Pulsuz Plan"
+        planWeeklyTitle = "Həftəlik Pro"
+        planWeeklyPeriod = "/ həftə"
+        planWeeklySub = "Limitsiz Virtual Sınaq • Ultra-HD Keyfiyyət"
+        planMonthlyTitle = "Aylıq Pro"
+        planMonthlyPeriod = "/ ay"
+        planMonthlyBadge = "ƏN POPULYAR"
+        planMonthlySub = "Limitsiz Sınaq • Prioritet Sürət • 3 Geyim"
+        planYearlyTitle = "İllik Atelier"
+        planYearlyPeriod = "/ il"
+        planYearlyBadge = "ƏN SƏRFƏLİ"
+        planYearlySub = "Bütün Premium Özəlliklər • VIP Dəstək"
+        planBenefit1 = "Limitsiz Virtual Sınaq imkanı"
+        planBenefit2 = "Eyni anda 3 geyim kombinasiyası"
+        planBenefit3 = "Ultra-HD keyfiyyət və bulud qarderob"
+        planBenefit4 = "Apple Pay, Google Pay və Bank Kartı ilə ödəniş"
+        planSubscribeCtaFormat = "%s • %s Ödə"
+        planVerifyPaymentCta = "Ödənişi Yoxla"
+        planPendingHint = "Ödənişi tamamladıqdan sonra aşağıdakı düymə ilə təsdiqləyin."
+        planVerifiedSuccess = "Abunəliyiniz uğurla aktivləşdirildi!"
+        planNotPaidYet = "Ödəniş hələ təsdiqlənməyib. Zəhmət olmasa bir az sonra yenidən yoxlayın."
+        planSignInRequired = "Ödəniş üçün hesabınıza daxil olun."
+        supportTitle = "Canlı Dəstək"
+        supportSubtitle = "Suallarınız və müraciətləriniz üçün birbaşa dəstək"
+        supportNewTicket = "Yeni Müraciət"
+        supportEmptyTitle = "Hələ müraciətiniz yoxdur"
+        supportEmptyBody = "Hər hansı sualınız varsa yeni dəstək müraciəti yaradın."
+        supportSubjectLabel = "Mövzu"
+        supportSubjectPlaceholder = "Məsələn: Abunəlik və ya sınaq sualı"
+        supportMessageLabel = "Mesajınız"
+        supportMessagePlaceholder = "Sualınızı ətraflı yazın..."
+        supportCreateCta = "Göndər"
+        supportStatusOpen = "AÇIQ"
+        supportStatusResolved = "HƏLL OLUNDU"
+        supportTeamLabel = "alltryon Dəstək Komandası"
+        supportInputPlaceholder = "Mesajınızı yazın..."
+        supportSignInNotice = "Canlı dəstək üçün hesabınıza daxil olun."
+        notificationsTitle = "Bildirişlər"
+        notificationsSubtitle = "alltryon yenilikləri və bildirişlər"
+        notificationsMarkAllRead = "Oxundu"
+        notificationsEmptyTitle = "Heç bir yeni bildiriş yoxdur"
+        notificationsEmptyBody = "Yeni kolleksiyalar və xəbərlər burada görünəcək"
+        adminHeaderTitle = "Admin Paneli"
+        adminHeaderSubtitle = "alltryon idarəetmə mərkəzi"
+        adminTabUsers = "İstifadəçilər"
+        adminTabTickets = "Dəstək"
+        adminTabNotify = "Bildiriş"
+        adminTabBranding = "Brendinq"
+        adminUsersSection = "İstifadəçilər və Planlar"
+        adminPaymentsSection = "Son Ödənişlər"
+        adminSaveChanges = "Yadda Saxla"
+        adminFreeCreditsLabel = "Pulsuz sınaq sayı"
+        adminReplyPlaceholder = "Admin cavabı yazın..."
+        adminMarkResolved = "Həll olundu"
+        adminReopenTicket = "Yenidən aç"
+        adminBroadcastAll = "Hamıya göndər"
+        adminSpecificUser = "Konkret istifadəçi"
+        adminNotifTitleLabel = "Başlıq"
+        adminNotifBodyLabel = "Mətn"
+        adminSendNotifCta = "Bildiriş Göndər"
+        adminLogoTitle = "Tətbiq Loqosu"
+        adminAndroidIconTitle = "Android İkonu"
+        adminIosIconTitle = "iOS İkonu"
+        adminUploadImageCta = "Şəkil Yüklə"
+        adminPricingTitle = "Plan Qiymətləri (AZN)"
+        adminWeeklyPriceLabel = "Həftəlik (AZN)"
+        adminMonthlyPriceLabel = "Aylıq (AZN)"
+        adminYearlyPriceLabel = "İllik (AZN)"
+        adminSaveConfigCta = "Konfiqurasiyanı Saxla"
         adminSavedToast = "Dəyişikliklər uğurla saxlanıldı!"
-    )
+    }
 
-    val English = TryOnStrings(
-        language = AppLanguage.EN,
-        brandTitle = "alltryon",
-        brandSubtitle = "Personal Virtual Fitting Atelier",
-        navHome = "Home",
-        navExplore = "Explore",
-        navStudio = "Try On",
-        navChat = "Support",
-        navWardrobe = "Wardrobe",
-        navProfile = "Profile",
-        skip = "Skip",
-        nextStep = "Next",
-        continueAsGuest = "Continue as Guest",
-        signInWithEmail = "Sign In with Account",
-        onboardingStep1Title = "01. Add Your Photo",
-        onboardingStep1Body = "Capture or upload a natural portrait in even lighting with upper-body or full-body framing.",
-        onboardingStep2Title = "02. Select Clothing",
-        onboardingStep2Body = "Browse our curated luxury pieces or upload any garment photo directly from your gallery.",
-        onboardingStep3Title = "03. See Yourself Wearing It",
-        onboardingStep3Body = "Use the split-curtain comparison and zoom to inspect fabric drape, silhouette, and proportions.",
-        authTagline = "YOUR DIGITAL FITTING ROOM",
-        authSignInTab = "Sign In",
-        authSignUpTab = "Sign Up",
-        authSignInSubtitle = "Sign in to your personal account",
-        authSignUpSubtitle = "Become an exclusive virtual style member",
-        authFullNameLabel = "Full Name",
-        authFullNamePlaceholder = "e.g. Leyla Aliyeva",
-        authEmailLabel = "Email Address",
-        authEmailPlaceholder = "name@example.com",
-        authPasswordLabel = "Password",
-        authPasswordMinLabel = "Password (min 6 characters)",
-        authConfirmPasswordLabel = "Confirm Password",
-        authForgotPassword = "Forgot password?",
-        authSignInCta = "Sign In",
-        authSignUpCta = "Create Account",
-        authOrDivider = "or",
-        authContinueGoogle = "Continue with Google",
-        authNoAccount = "Don't have an account? ",
-        authRegisterLink = "Sign Up",
-        authHaveAccount = "Already have an account? ",
-        authLoginLink = "Sign In",
-        authResetTitle = "Reset Password",
-        authResetBody = "Enter your registered email address and we will send you a password recovery link.",
-        authResetCta = "Send Reset Link",
-        authBackToSignIn = "← Back to Sign In",
-        authErrorEmptyFields = "Please fill in all fields.",
-        authErrorPasswordShort = "Password must be at least 6 characters.",
-        authErrorPasswordMismatch = "Passwords do not match.",
-        authErrorInvalidEmail = "Please enter a valid email address.",
-        authResetSent = "Recovery instructions have been sent to your email.",
-        studioGreetingMorning = "Welcome to Your Personal Atelier",
-        studioGreetingEvening = "Good Evening, Personal Fitting Room",
-        heroHeadline = "See how every piece drapes on you before you commit.",
-        heroSubheadline = "Photorealistic fabric synthesis, natural ambient lighting, and faithful body proportion preservation.",
-        ctaTrySomethingOn = "Try Something On",
-        continueSessionTitle = "Recent Session",
-        continueSessionAction = "Resume",
-        quickUploadPhoto = "Choose Portrait",
-        quickBrowseGarments = "Browse Garments",
-        sectionCuratedInspiration = "Curated Atelier Edit",
-        sectionRecentlyTried = "Recently Tried Looks",
-        viewAll = "View All",
-        photoSetupTitle = "Portrait & Framing Setup",
-        photoSetupSubtitle = "Stand naturally in clear lighting for optimal garment alignment.",
-        tabLiveCamera = "Live Camera",
-        tabGalleryUpload = "Gallery",
-        tabSavedPortraits = "Saved Portraits",
-        framingUpperBody = "Upper Body",
-        framingFullBody = "Full Body",
-        cameraGuideAligned = "Silhouette aligned with frame",
-        cameraGuideHint = "Align shoulders and posture inside the guide lines",
-        capturePhotoAction = "Capture Portrait",
-        uploadFromGalleryAction = "Choose Photo from Gallery",
-        cameraPermissionTitle = "Camera Access Needed",
-        cameraPermissionRationale = "Grant camera permission to use the live posture guide, or upload an existing photo from your gallery anytime.",
-        grantCameraPermission = "Allow Camera Access",
-        photoPrivacyNotice = "Your portraits are protected with encryption and never shared publicly.",
-        postureTipOptimal = "Optimal lighting & clear silhouette",
-        postureTipLighting = "Unobstructed shoulder & neckline contour",
-        selectPortraitAction = "Use This Portrait",
-        exploreTitle = "Garment Collection",
-        exploreSubtitle = "Filter curated luxury pieces or upload your own clothing image.",
-        searchGarmentsPlaceholder = "Search garment, brand, or fabric...",
-        uploadCustomGarment = "Upload Garment from Gallery",
-        uploadCustomGarmentSub = "Use any store screenshot or flat-lay photo",
-        filterFavoritesOnly = "Favorites",
-        selectForTryOn = "Select for Try-On",
-        selectedBadge = "Selected",
-        catAll = "All",
-        catTops = "Tops",
-        catShirts = "Shirts",
-        catJackets = "Jackets",
-        catDresses = "Dresses",
-        catPants = "Pants",
-        catSkirts = "Skirts",
-        catOutfits = "Outfits",
-        studioHeaderTitle = "Virtual Try-On",
-        studioBadgeLabel = "VIRTUAL TRY-ON",
-        studioSubtitle = "Drag the curtain to compare Original vs. Virtual Try-On",
-        studioStartHint = "Select garments above and start Virtual Try-On ✦",
-        studioTapZoomHint = "Tap to inspect full screen",
-        studioStartCta = "Start Virtual Try-On ✦",
-        studioRegenerateCta = "Regenerate ✦",
-        studioSaveShort = "Save",
-        studioSavedShort = "Saved ✓",
-        studioGalleryOptionTitle = "Choose Photo from Gallery",
-        studioGalleryOptionSub = "Upload any garment image from your device immediately",
-        studioWaveHint = "Tailoring your high-definition look\nYou can browse other tabs while waiting",
-        studioSavedToast = "Look saved to your Wardrobe!",
-        studioErrorTitle = "Generation Error",
-        labelOriginalPhoto = "ORIGINAL",
-        labelTryOnResult = "RESULT",
-        splitCurtainHint = "Slide curtain horizontally to compare",
-        loupeInspectHint = "Press & hold canvas to inspect fabric weave",
-        zoomResetAction = "Reset Zoom",
-        changePhotoAction = "Change Photo",
-        changeGarmentAction = "Change Garment",
-        generateTryOnCta = "Generate Try-On",
-        regenerateAction = "Regenerate",
-        saveToWardrobeAction = "Save to Wardrobe",
-        savedInWardrobeBadge = "Saved in Wardrobe",
-        shareResultAction = "Share Look",
-        inspectDetailsAction = "Fabric Details",
-        generatingHeadline = "Tailoring Your Visual Look",
-        generatingNonBlockingHint = "You can browse Explore or Wardrobe while we finish — we will notify you immediately.",
-        stagePoseDetection = "Analyzing body posture & proportions...",
-        stageBodySegmentation = "Isolating silhouette & garment boundaries...",
-        stageGarmentAlignment = "Warping fabric drape to your contour...",
-        stageHighFidelitySynthesis = "Synthesizing natural folds & lighting...",
-        stageQualityValidation = "Validating edge fidelity & color balance...",
-        cancelGenerationAction = "Cancel",
-        bannerReadyTitle = "Your Try-On look is ready!",
-        bannerReadyAction = "View",
-        resultSheetTitle = "Garment & Styling Specifications",
-        fabricCompositionLabel = "Fabric Composition",
-        silhouetteDrapeLabel = "Silhouette & Drape",
-        aiConfidenceLabel = "Visual Alignment Score",
-        visualPreviewDisclaimer = "Note: This image is a visual styling preview only. Physical garment fit depends on exact tailoring measurements.",
-        tryAnotherGarmentCta = "Try Another Garment",
-        wardrobeTitle = "Personal Wardrobe",
-        wardrobeSubtitle = "Your saved try-on results, favorite garments, and portraits.",
-        tabSavedTryOns = "Saved Try-Ons",
-        tabFavoriteGarments = "Favorite Pieces",
-        tabMyPortraits = "My Portraits",
-        emptyWardrobeTitle = "Your Wardrobe Is Empty",
-        emptyWardrobeBody = "Save generated looks or bookmark favorite pieces to build your personal wardrobe.",
-        deleteItemAction = "Delete",
-        reopenInStudioAction = "Open Look",
-        profileTitle = "Profile & Settings",
-        profileSubtitle = "Language, privacy controls, and account settings.",
-        profileAccountTagline = "alltryon personal account",
-        memberBadge = "MEMBER",
-        guestBadge = "GUEST",
-        adminBadge = "ADMIN",
-        plansButton = "Plans",
-        freeCreditsRemainingFormat = "%d / %d free try-ons left",
-        unlimitedActiveLabel = "Unlimited Virtual Try-On active ✦",
-        avatarPickerTitle = "Choose Profile Avatar",
-        fittingPhotoTitle = "Model & Fitting Photo",
-        changeAction = "Change",
-        adminPanelTitle = "Admin Panel",
-        adminPanelSubtitle = "Users, support tickets, notifications & branding",
-        openAction = "Open",
-        accountSectionTitle = "Account Status",
-        guestModeBadge = "Guest Session",
-        upgradeAccountAction = "Connect Account",
-        signOutAction = "Sign Out",
-        languageSectionTitle = "App Language",
-        appearanceSectionTitle = "Appearance",
-        themeSystem = "System",
-        themeLight = "Light",
-        themeDark = "Dark",
-        privacySectionTitle = "Privacy & Photo Retention",
-        autoDelete24hTitle = "Auto-delete temporary cache after 24h",
-        autoDelete24hSubtitle = "Automatically purges transient synthesis cache",
-        aiConsentTitle = "Visual Processing Consent",
-        aiConsentSubtitle = "Processes only your selected portrait and garment pair",
-        clearAllDataAction = "Delete All Photos & Wardrobe History",
-        dataClearedConfirmation = "All personal portraits and saved history have been cleared.",
-        systemStatusSectionTitle = "Security",
-        aiEngineOnline = "Online",
-        encryptionStatusLabel = "End-to-End Encryption Active",
-        profileSecurityFooter = "alltryon • End-to-End Encrypted",
-        plansBadge = "ALLTRYON PRO",
-        plansOutOfCreditsTag = "FREE TRY-ON CREDITS USED",
-        plansUnlimitedTag = "UNLIMITED VIRTUAL ATELIER",
-        plansHeadlineTop = "Unlock unlimited",
-        plansHeadlineItalic = "atelier style.",
-        plansCurrentPrefix = "Current:",
-        plansUnlimitedShort = "Unlimited ✦",
-        planFreeTitle = "Free Plan",
-        planWeeklyTitle = "Weekly Pro",
-        planWeeklyPeriod = "/ week",
-        planWeeklySub = "Unlimited Virtual Try-On • Ultra-HD Quality",
-        planMonthlyTitle = "Monthly Pro",
-        planMonthlyPeriod = "/ month",
-        planMonthlyBadge = "MOST POPULAR",
-        planMonthlySub = "Unlimited Try-On • Priority Speed • 3 Garments",
-        planYearlyTitle = "Yearly Atelier",
-        planYearlyPeriod = "/ year",
-        planYearlyBadge = "BEST VALUE",
-        planYearlySub = "All Premium Features • VIP Support",
-        planBenefit1 = "Unlimited Virtual Try-On generations",
-        planBenefit2 = "Combine up to 3 garments at once",
-        planBenefit3 = "Ultra-HD quality & cloud wardrobe",
-        planBenefit4 = "Pay with Apple Pay, Google Pay or Bank Card",
-        planSubscribeCtaFormat = "Pay %s • %s",
-        planVerifyPaymentCta = "Verify Payment",
-        planPendingHint = "After completing checkout, tap below to verify your subscription.",
-        planVerifiedSuccess = "Your subscription is now active!",
-        planNotPaidYet = "Payment not confirmed yet. Please try again in a moment.",
-        planSignInRequired = "Please sign in to subscribe.",
-        supportTitle = "Live Support",
-        supportSubtitle = "Direct support for your questions & requests",
-        supportNewTicket = "New Ticket",
-        supportEmptyTitle = "No support tickets yet",
-        supportEmptyBody = "Have a question? Open a new support ticket and our team will reply live.",
-        supportSubjectLabel = "Subject",
-        supportSubjectPlaceholder = "e.g. Subscription or fitting question",
-        supportMessageLabel = "Message",
-        supportMessagePlaceholder = "Describe how we can help...",
-        supportCreateCta = "Submit",
-        supportStatusOpen = "OPEN",
-        supportStatusResolved = "RESOLVED",
-        supportTeamLabel = "alltryon Support Team",
-        supportInputPlaceholder = "Write your message...",
-        supportSignInNotice = "Please sign in to contact live support.",
-        notificationsTitle = "Notifications",
-        notificationsSubtitle = "alltryon updates and alerts",
-        notificationsMarkAllRead = "Mark Read",
-        notificationsEmptyTitle = "No new notifications",
-        notificationsEmptyBody = "New collections and updates will appear here",
-        adminHeaderTitle = "Admin Panel",
-        adminHeaderSubtitle = "alltryon management center",
-        adminTabUsers = "Users",
-        adminTabTickets = "Tickets",
-        adminTabNotify = "Notify",
-        adminTabBranding = "Branding",
-        adminUsersSection = "Users & Plans",
-        adminPaymentsSection = "Recent Payments",
-        adminSaveChanges = "Save",
-        adminFreeCreditsLabel = "Free credits",
-        adminReplyPlaceholder = "Write admin reply...",
-        adminMarkResolved = "Mark Resolved",
-        adminReopenTicket = "Reopen",
-        adminBroadcastAll = "Broadcast to all",
-        adminSpecificUser = "Specific user",
-        adminNotifTitleLabel = "Title",
-        adminNotifBodyLabel = "Message",
-        adminSendNotifCta = "Send Notification",
-        adminLogoTitle = "App Logo",
-        adminAndroidIconTitle = "Android Icon",
-        adminIosIconTitle = "iOS Icon",
-        adminUploadImageCta = "Upload Image",
-        adminPricingTitle = "Plan Pricing (AZN)",
-        adminWeeklyPriceLabel = "Weekly (AZN)",
-        adminMonthlyPriceLabel = "Monthly (AZN)",
-        adminYearlyPriceLabel = "Yearly (AZN)",
-        adminSaveConfigCta = "Save Configuration",
+    val English = TryOnStrings(AppLanguage.EN) {
+        brandTitle = "alltryon"
+        brandSubtitle = "Personal Virtual Fitting Atelier"
+        navHome = "Home"
+        navExplore = "Explore"
+        navStudio = "Try On"
+        navChat = "Support"
+        navWardrobe = "Wardrobe"
+        navProfile = "Profile"
+        skip = "Skip"
+        nextStep = "Next"
+        continueAsGuest = "Continue as Guest"
+        signInWithEmail = "Sign In with Account"
+        onboardingStep1Title = "01. Add Your Photo"
+        onboardingStep1Body = "Capture or upload a natural portrait in even lighting with upper-body or full-body framing."
+        onboardingStep2Title = "02. Select Clothing"
+        onboardingStep2Body = "Browse our curated luxury pieces or upload any garment photo directly from your gallery."
+        onboardingStep3Title = "03. See Yourself Wearing It"
+        onboardingStep3Body = "Use the split-curtain comparison and zoom to inspect fabric drape, silhouette, and proportions."
+        authTagline = "YOUR DIGITAL FITTING ROOM"
+        authSignInTab = "Sign In"
+        authSignUpTab = "Sign Up"
+        authSignInSubtitle = "Sign in to your personal account"
+        authSignUpSubtitle = "Become an exclusive virtual style member"
+        authFullNameLabel = "Full Name"
+        authFullNamePlaceholder = "e.g. Leyla Aliyeva"
+        authEmailLabel = "Email Address"
+        authEmailPlaceholder = "name@example.com"
+        authPasswordLabel = "Password"
+        authPasswordMinLabel = "Password (min 6 characters)"
+        authConfirmPasswordLabel = "Confirm Password"
+        authForgotPassword = "Forgot password?"
+        authSignInCta = "Sign In"
+        authSignUpCta = "Create Account"
+        authOrDivider = "or"
+        authContinueGoogle = "Continue with Google"
+        authNoAccount = "Don't have an account? "
+        authRegisterLink = "Sign Up"
+        authHaveAccount = "Already have an account? "
+        authLoginLink = "Sign In"
+        authResetTitle = "Reset Password"
+        authResetBody = "Enter your registered email address and we will send you a password recovery link."
+        authResetCta = "Send Reset Link"
+        authBackToSignIn = "← Back to Sign In"
+        authErrorEmptyFields = "Please fill in all fields."
+        authErrorPasswordShort = "Password must be at least 6 characters."
+        authErrorPasswordMismatch = "Passwords do not match."
+        authErrorInvalidEmail = "Please enter a valid email address."
+        authResetSent = "Recovery instructions have been sent to your email."
+        studioGreetingMorning = "Welcome to Your Personal Atelier"
+        studioGreetingEvening = "Good Evening, Personal Fitting Room"
+        heroHeadline = "See how every piece drapes on you before you commit."
+        heroSubheadline = "Photorealistic fabric synthesis, natural ambient lighting, and faithful body proportion preservation."
+        ctaTrySomethingOn = "Try Something On"
+        continueSessionTitle = "Recent Session"
+        continueSessionAction = "Resume"
+        quickUploadPhoto = "Choose Portrait"
+        quickBrowseGarments = "Browse Garments"
+        sectionCuratedInspiration = "Curated Atelier Edit"
+        sectionRecentlyTried = "Recently Tried Looks"
+        viewAll = "View All"
+        photoSetupTitle = "Portrait & Framing Setup"
+        photoSetupSubtitle = "Stand naturally in clear lighting for optimal garment alignment."
+        tabLiveCamera = "Live Camera"
+        tabGalleryUpload = "Gallery"
+        tabSavedPortraits = "Saved Portraits"
+        framingUpperBody = "Upper Body"
+        framingFullBody = "Full Body"
+        cameraGuideAligned = "Silhouette aligned with frame"
+        cameraGuideHint = "Align shoulders and posture inside the guide lines"
+        capturePhotoAction = "Capture Portrait"
+        uploadFromGalleryAction = "Choose Photo from Gallery"
+        cameraPermissionTitle = "Camera Access Needed"
+        cameraPermissionRationale = "Grant camera permission to use the live posture guide, or upload an existing photo from your gallery anytime."
+        grantCameraPermission = "Allow Camera Access"
+        photoPrivacyNotice = "Your portraits are protected with encryption and never shared publicly."
+        postureTipOptimal = "Optimal lighting & clear silhouette"
+        postureTipLighting = "Unobstructed shoulder & neckline contour"
+        selectPortraitAction = "Use This Portrait"
+        exploreTitle = "Garment Collection"
+        exploreSubtitle = "Filter curated luxury pieces or upload your own clothing image."
+        searchGarmentsPlaceholder = "Search garment, brand, or fabric..."
+        uploadCustomGarment = "Upload Garment from Gallery"
+        uploadCustomGarmentSub = "Use any store screenshot or flat-lay photo"
+        filterFavoritesOnly = "Favorites"
+        selectForTryOn = "Select for Try-On"
+        selectedBadge = "Selected"
+        catAll = "All"
+        catTops = "Tops"
+        catShirts = "Shirts"
+        catJackets = "Jackets"
+        catDresses = "Dresses"
+        catPants = "Pants"
+        catSkirts = "Skirts"
+        catOutfits = "Outfits"
+        studioHeaderTitle = "Virtual Try-On"
+        studioBadgeLabel = "VIRTUAL TRY-ON"
+        studioSubtitle = "Drag the curtain to compare Original vs. Virtual Try-On"
+        studioStartHint = "Select garments above and start Virtual Try-On ✦"
+        studioTapZoomHint = "Tap to inspect full screen"
+        studioStartCta = "Start Virtual Try-On ✦"
+        studioRegenerateCta = "Regenerate ✦"
+        studioSaveShort = "Save"
+        studioSavedShort = "Saved ✓"
+        studioGalleryOptionTitle = "Choose Photo from Gallery"
+        studioGalleryOptionSub = "Upload any garment image from your device immediately"
+        studioWaveHint = "Tailoring your high-definition look\nYou can browse other tabs while waiting"
+        studioSavedToast = "Look saved to your Wardrobe!"
+        studioErrorTitle = "Generation Error"
+        labelOriginalPhoto = "ORIGINAL"
+        labelTryOnResult = "RESULT"
+        splitCurtainHint = "Slide curtain horizontally to compare"
+        loupeInspectHint = "Press & hold canvas to inspect fabric weave"
+        zoomResetAction = "Reset Zoom"
+        changePhotoAction = "Change Photo"
+        changeGarmentAction = "Change Garment"
+        generateTryOnCta = "Generate Try-On"
+        regenerateAction = "Regenerate"
+        saveToWardrobeAction = "Save to Wardrobe"
+        savedInWardrobeBadge = "Saved in Wardrobe"
+        shareResultAction = "Share Look"
+        inspectDetailsAction = "Fabric Details"
+        generatingHeadline = "Tailoring Your Visual Look"
+        generatingNonBlockingHint = "You can browse Explore or Wardrobe while we finish — we will notify you immediately."
+        stagePoseDetection = "Analyzing body posture & proportions..."
+        stageBodySegmentation = "Isolating silhouette & garment boundaries..."
+        stageGarmentAlignment = "Warping fabric drape to your contour..."
+        stageHighFidelitySynthesis = "Synthesizing natural folds & lighting..."
+        stageQualityValidation = "Validating edge fidelity & color balance..."
+        cancelGenerationAction = "Cancel"
+        bannerReadyTitle = "Your Try-On look is ready!"
+        bannerReadyAction = "View"
+        resultSheetTitle = "Garment & Styling Specifications"
+        fabricCompositionLabel = "Fabric Composition"
+        silhouetteDrapeLabel = "Silhouette & Drape"
+        aiConfidenceLabel = "Visual Alignment Score"
+        visualPreviewDisclaimer = "Note: This image is a visual styling preview only. Physical garment fit depends on exact tailoring measurements."
+        tryAnotherGarmentCta = "Try Another Garment"
+        wardrobeTitle = "Personal Wardrobe"
+        wardrobeSubtitle = "Your saved try-on results, favorite garments, and portraits."
+        tabSavedTryOns = "Saved Try-Ons"
+        tabFavoriteGarments = "Favorite Pieces"
+        tabMyPortraits = "My Portraits"
+        emptyWardrobeTitle = "Your Wardrobe Is Empty"
+        emptyWardrobeBody = "Save generated looks or bookmark favorite pieces to build your personal wardrobe."
+        deleteItemAction = "Delete"
+        reopenInStudioAction = "Open Look"
+        profileTitle = "Profile & Settings"
+        profileSubtitle = "Language, privacy controls, and account settings."
+        profileAccountTagline = "alltryon personal account"
+        memberBadge = "MEMBER"
+        guestBadge = "GUEST"
+        adminBadge = "ADMIN"
+        plansButton = "Plans"
+        freeCreditsRemainingFormat = "%d / %d free try-ons left"
+        unlimitedActiveLabel = "Unlimited Virtual Try-On active ✦"
+        avatarPickerTitle = "Choose Profile Avatar"
+        fittingPhotoTitle = "Model & Fitting Photo"
+        changeAction = "Change"
+        adminPanelTitle = "Admin Panel"
+        adminPanelSubtitle = "Users, support tickets, notifications & branding"
+        openAction = "Open"
+        accountSectionTitle = "Account Status"
+        guestModeBadge = "Guest Session"
+        upgradeAccountAction = "Connect Account"
+        signOutAction = "Sign Out"
+        languageSectionTitle = "App Language"
+        appearanceSectionTitle = "Appearance"
+        themeSystem = "System"
+        themeLight = "Light"
+        themeDark = "Dark"
+        privacySectionTitle = "Privacy & Photo Retention"
+        autoDelete24hTitle = "Auto-delete temporary cache after 24h"
+        autoDelete24hSubtitle = "Automatically purges transient synthesis cache"
+        aiConsentTitle = "Visual Processing Consent"
+        aiConsentSubtitle = "Processes only your selected portrait and garment pair"
+        clearAllDataAction = "Delete All Photos & Wardrobe History"
+        dataClearedConfirmation = "All personal portraits and saved history have been cleared."
+        systemStatusSectionTitle = "Security"
+        aiEngineOnline = "Online"
+        encryptionStatusLabel = "End-to-End Encryption Active"
+        profileSecurityFooter = "alltryon • End-to-End Encrypted"
+        plansBadge = "ALLTRYON PRO"
+        plansOutOfCreditsTag = "FREE TRY-ON CREDITS USED"
+        plansUnlimitedTag = "UNLIMITED VIRTUAL ATELIER"
+        plansHeadlineTop = "Unlock unlimited"
+        plansHeadlineItalic = "atelier style."
+        plansCurrentPrefix = "Current:"
+        plansUnlimitedShort = "Unlimited ✦"
+        planFreeTitle = "Free Plan"
+        planWeeklyTitle = "Weekly Pro"
+        planWeeklyPeriod = "/ week"
+        planWeeklySub = "Unlimited Virtual Try-On • Ultra-HD Quality"
+        planMonthlyTitle = "Monthly Pro"
+        planMonthlyPeriod = "/ month"
+        planMonthlyBadge = "MOST POPULAR"
+        planMonthlySub = "Unlimited Try-On • Priority Speed • 3 Garments"
+        planYearlyTitle = "Yearly Atelier"
+        planYearlyPeriod = "/ year"
+        planYearlyBadge = "BEST VALUE"
+        planYearlySub = "All Premium Features • VIP Support"
+        planBenefit1 = "Unlimited Virtual Try-On generations"
+        planBenefit2 = "Combine up to 3 garments at once"
+        planBenefit3 = "Ultra-HD quality & cloud wardrobe"
+        planBenefit4 = "Pay with Apple Pay, Google Pay or Bank Card"
+        planSubscribeCtaFormat = "Pay %s • %s"
+        planVerifyPaymentCta = "Verify Payment"
+        planPendingHint = "After completing checkout, tap below to verify your subscription."
+        planVerifiedSuccess = "Your subscription is now active!"
+        planNotPaidYet = "Payment not confirmed yet. Please try again in a moment."
+        planSignInRequired = "Please sign in to subscribe."
+        supportTitle = "Live Support"
+        supportSubtitle = "Direct support for your questions & requests"
+        supportNewTicket = "New Ticket"
+        supportEmptyTitle = "No support tickets yet"
+        supportEmptyBody = "Have a question? Open a new support ticket and our team will reply live."
+        supportSubjectLabel = "Subject"
+        supportSubjectPlaceholder = "e.g. Subscription or fitting question"
+        supportMessageLabel = "Message"
+        supportMessagePlaceholder = "Describe how we can help..."
+        supportCreateCta = "Submit"
+        supportStatusOpen = "OPEN"
+        supportStatusResolved = "RESOLVED"
+        supportTeamLabel = "alltryon Support Team"
+        supportInputPlaceholder = "Write your message..."
+        supportSignInNotice = "Please sign in to contact live support."
+        notificationsTitle = "Notifications"
+        notificationsSubtitle = "alltryon updates and alerts"
+        notificationsMarkAllRead = "Mark Read"
+        notificationsEmptyTitle = "No new notifications"
+        notificationsEmptyBody = "New collections and updates will appear here"
+        adminHeaderTitle = "Admin Panel"
+        adminHeaderSubtitle = "alltryon management center"
+        adminTabUsers = "Users"
+        adminTabTickets = "Tickets"
+        adminTabNotify = "Notify"
+        adminTabBranding = "Branding"
+        adminUsersSection = "Users & Plans"
+        adminPaymentsSection = "Recent Payments"
+        adminSaveChanges = "Save"
+        adminFreeCreditsLabel = "Free credits"
+        adminReplyPlaceholder = "Write admin reply..."
+        adminMarkResolved = "Mark Resolved"
+        adminReopenTicket = "Reopen"
+        adminBroadcastAll = "Broadcast to all"
+        adminSpecificUser = "Specific user"
+        adminNotifTitleLabel = "Title"
+        adminNotifBodyLabel = "Message"
+        adminSendNotifCta = "Send Notification"
+        adminLogoTitle = "App Logo"
+        adminAndroidIconTitle = "Android Icon"
+        adminIosIconTitle = "iOS Icon"
+        adminUploadImageCta = "Upload Image"
+        adminPricingTitle = "Plan Pricing (AZN)"
+        adminWeeklyPriceLabel = "Weekly (AZN)"
+        adminMonthlyPriceLabel = "Monthly (AZN)"
+        adminYearlyPriceLabel = "Yearly (AZN)"
+        adminSaveConfigCta = "Save Configuration"
         adminSavedToast = "Changes saved successfully!"
-    )
+    }
 
-    val Turkish = TryOnStrings(
-        language = AppLanguage.TR,
-        brandTitle = "alltryon",
-        brandSubtitle = "Kişisel Sanal Prova Atölyesi",
-        navHome = "Ana Sayfa",
-        navExplore = "Keşfet",
-        navStudio = "Prova",
-        navChat = "Destek",
-        navWardrobe = "Gardırop",
-        navProfile = "Profil",
-        skip = "Geç",
-        nextStep = "İleri",
-        continueAsGuest = "Misafir Olarak Başla",
-        signInWithEmail = "Hesapla Giriş Yap",
-        onboardingStep1Title = "01. Fotoğrafınızı Ekleyin",
-        onboardingStep1Body = "Doğal ışıkta tam boy veya üst beden çerçevesinde net bir portrenizi çekin ya da galeriden seçin.",
-        onboardingStep2Title = "02. Kıyafet Seçin",
-        onboardingStep2Body = "Seçkin lüks koleksiyonumuzu inceleyin veya galerinizden herhangi bir kıyafet fotoğrafı yükleyin.",
-        onboardingStep3Title = "03. Üzerinizde Görün",
-        onboardingStep3Body = "Karşılaştırma perdesi ve yakınlaştırma ile kumaş dökümünü, silüeti ve oranları incelikle karşılaştırın.",
-        authTagline = "DİJİTAL PROVA ODANIZ",
-        authSignInTab = "Giriş Yap",
-        authSignUpTab = "Kayıt Ol",
-        authSignInSubtitle = "Kişisel hesabınıza giriş yapın",
-        authSignUpSubtitle = "Ayrıcalıklı sanal stil üyesi olun",
-        authFullNameLabel = "Ad Soyad",
-        authFullNamePlaceholder = "Örn: Leyla Aliyeva",
-        authEmailLabel = "E-posta adresi",
-        authEmailPlaceholder = "ad@example.com",
-        authPasswordLabel = "Şifre",
-        authPasswordMinLabel = "Şifre (en az 6 karakter)",
-        authConfirmPasswordLabel = "Şifre Tekrarı",
-        authForgotPassword = "Şifrenizi mi unuttunuz?",
-        authSignInCta = "Giriş Yap",
-        authSignUpCta = "Hesap Oluştur",
-        authOrDivider = "veya",
-        authContinueGoogle = "Google ile devam et",
-        authNoAccount = "Hesabınız yok mu? ",
-        authRegisterLink = "Kayıt Olun",
-        authHaveAccount = "Zaten hesabınız var mı? ",
-        authLoginLink = "Giriş Yapın",
-        authResetTitle = "Şifre Sıfırlama",
-        authResetBody = "Kayıtlı e-posta adresinizi girin. Şifrenizi yenilemeniz için bir bağlantı göndereceğiz.",
-        authResetCta = "Sıfırlama Bağlantısı Gönder",
-        authBackToSignIn = "← Giriş ekranına dön",
-        authErrorEmptyFields = "Lütfen tüm alanları doldurun.",
-        authErrorPasswordShort = "Şifre en az 6 karakter olmalıdır.",
-        authErrorPasswordMismatch = "Şifreler eşleşmiyor.",
-        authErrorInvalidEmail = "Geçerli bir e-posta adresi girin.",
-        authResetSent = "Sıfırlama talimatları e-posta adresinize gönderildi.",
-        studioGreetingMorning = "Kişisel Prova Atölyenize Hoş Geldiniz",
-        studioGreetingEvening = "İyi Akşamlar, Kişisel Prova Odanız",
-        heroHeadline = "Satın almadan önce her parçanın üzerinizdeki duruşunu keşfedin.",
-        heroSubheadline = "Fotogerçekçi kumaş dokusu, doğal ışık uyumu ve vücut oranlarının kusursuz korunması.",
-        ctaTrySomethingOn = "Bir Kıyafet Dene",
-        continueSessionTitle = "Son Prova Oturumu",
-        continueSessionAction = "Devam Et",
-        quickUploadPhoto = "Portre Seç",
-        quickBrowseGarments = "Kıyafetlere Bak",
-        sectionCuratedInspiration = "Seçkin Atölye Koleksiyonu",
-        sectionRecentlyTried = "Son Denenen Görünümler",
-        viewAll = "Tümü",
-        photoSetupTitle = "Portre ve Çerçeve Hazırlığı",
-        photoSetupSubtitle = "En yüksek doğruluk için doğal duruş ve dengeli aydınlatma önerilir.",
-        tabLiveCamera = "Canlı Kamera",
-        tabGalleryUpload = "Galeri",
-        tabSavedPortraits = "Kayıtlı Portreler",
-        framingUpperBody = "Üst Beden",
-        framingFullBody = "Tam Boy",
-        cameraGuideAligned = "Silüet çerçeveyle hizalandı",
-        cameraGuideHint = "Omuzları ve duruşunuzu kılavuz çizgiler içinde tutun",
-        capturePhotoAction = "Portreyi Çek",
-        uploadFromGalleryAction = "Galeriden Fotoğraf Seç",
-        cameraPermissionTitle = "Kamera İzni Gerekiyor",
-        cameraPermissionRationale = "Canlı duruş kılavuzuyla fotoğraf çekmek için kamera izni verin veya galerinizden mevcut bir fotoğraf yükleyin.",
-        grantCameraPermission = "Kameraya İzin Ver",
-        photoPrivacyNotice = "Fotoğraflarınız şifreleme ile korunur ve izniniz olmadan paylaşılmaz.",
-        postureTipOptimal = "İdeal aydınlatma ve net silüet",
-        postureTipLighting = "Açık omuz ve yaka hattı görünümü",
-        selectPortraitAction = "Bu Portreyi Kullan",
-        exploreTitle = "Kıyafet Koleksiyonu",
-        exploreSubtitle = "Atölye parçalarını filtreleyin veya kendi kıyafet görselinizi yükleyin.",
-        searchGarmentsPlaceholder = "Parça, marka veya kumaş ara...",
-        uploadCustomGarment = "Galeriden Kıyafet Yükle",
-        uploadCustomGarmentSub = "Mağaza ekran görüntüsü veya ürün fotoğrafı",
-        filterFavoritesOnly = "Favoriler",
-        selectForTryOn = "Prova İçin Seç",
-        selectedBadge = "Seçildi",
-        catAll = "Tümü",
-        catTops = "Üst Giyim",
-        catShirts = "Gömlekler",
-        catJackets = "Ceketler",
-        catDresses = "Elbiseler",
-        catPants = "Pantolonlar",
-        catSkirts = "Etekler",
-        catOutfits = "Tam Takımlar",
-        studioHeaderTitle = "Sanal Prova",
-        studioBadgeLabel = "SANAL PROVA",
-        studioSubtitle = "Orijinal ve yeni görünümü karşılaştırmak için perdeyi kaydırın",
-        studioStartHint = "Yukarıdan kıyafet seçin ve Sanal Provaya Başlayın ✦",
-        studioTapZoomHint = "Tam ekran büyütmek için dokunun",
-        studioStartCta = "Sanal Provaya Başla ✦",
-        studioRegenerateCta = "Yeniden Oluştur ✦",
-        studioSaveShort = "Kaydet",
-        studioSavedShort = "Kaydedildi ✓",
-        studioGalleryOptionTitle = "Galeriden Fotoğraf Seç",
-        studioGalleryOptionSub = "Cihazınızdaki herhangi bir kıyafet görselini hemen yükleyin",
-        studioWaveHint = "Yüksek çözünürlüklü görünümünüz hazırlanıyor\nBeklerken diğer sekmelere göz atabilirsiniz",
-        studioSavedToast = "Görünüm Gardırobunuza kaydedildi!",
-        studioErrorTitle = "Oluşturma Hatası",
-        labelOriginalPhoto = "ORİJİNAL",
-        labelTryOnResult = "SONUÇ",
-        splitCurtainHint = "Karşılaştırmak için perdeyi sağa sola kaydırın",
-        loupeInspectHint = "Kumaş dokusunu incelemek için basılı tutun",
-        zoomResetAction = "Yakınlaştırmayı Sıfırla",
-        changePhotoAction = "Fotoğrafı Değiştir",
-        changeGarmentAction = "Kıyafeti Değiştir",
-        generateTryOnCta = "Görünümü Oluştur",
-        regenerateAction = "Yeniden Oluştur",
-        saveToWardrobeAction = "Gardıroba Kaydet",
-        savedInWardrobeBadge = "Gardıropta Kayıtlı",
-        shareResultAction = "Paylaş",
-        inspectDetailsAction = "Kumaş Detayları",
-        generatingHeadline = "Görünümünüz Hazırlanıyor",
-        generatingNonBlockingHint = "İşlem sürerken Keşfet veya Gardırop sekmelerinde gezinebilirsiniz — hazır olduğunda bildirim alacaksınız.",
-        stagePoseDetection = "Vücut duruşu ve oranları analiz ediliyor...",
-        stageBodySegmentation = "Silüet ve kıyafet sınırları ayrıştırılıyor...",
-        stageGarmentAlignment = "Kumaş dökümü vücut hatlarına uyarlanıyor...",
-        stageHighFidelitySynthesis = "Doğal kıvrımlar ve ışık gölgeleri sentezleniyor...",
-        stageQualityValidation = "Kenar netliği ve renk dengesi doğrulanıyor...",
-        cancelGenerationAction = "İptal Et",
-        bannerReadyTitle = "Yeni prova görünümünüz hazır!",
-        bannerReadyAction = "Gör",
-        resultSheetTitle = "Kıyafet ve Kalıp Bilgileri",
-        fabricCompositionLabel = "Kumaş İçeriği",
-        silhouetteDrapeLabel = "Silüet ve Döküm",
-        aiConfidenceLabel = "Görsel Uyum Oranı",
-        visualPreviewDisclaimer = "Not: Bu görsel yalnızca stil önizlemesidir. Fiziksel beden uyumu ürünün gerçek ölçülerine bağlıdır.",
-        tryAnotherGarmentCta = "Başka Kıyafet Dene",
-        wardrobeTitle = "Kişisel Gardırop",
-        wardrobeSubtitle = "Kaydedilen prova görünümleriniz, favori parçalarınız ve portreleriniz.",
-        tabSavedTryOns = "Kayıtlı Görünümler",
-        tabFavoriteGarments = "Favori Parçalar",
-        tabMyPortraits = "Portrelerim",
-        emptyWardrobeTitle = "Gardırobunuz Henüz Boş",
-        emptyWardrobeBody = "Oluşturduğunuz görünümleri veya beğendiğiniz parçaları buraya kaydedebilirsiniz.",
-        deleteItemAction = "Sil",
-        reopenInStudioAction = "Görünümü Aç",
-        profileTitle = "Profil ve Ayarlar",
-        profileSubtitle = "Dil, gizlilik ve hesap ayarları.",
-        profileAccountTagline = "alltryon kişisel hesabı",
-        memberBadge = "ÜYE",
-        guestBadge = "MİSAFİR",
-        adminBadge = "YÖNETİCİ",
-        plansButton = "Planlar",
-        freeCreditsRemainingFormat = "%d / %d ücretsiz prova kaldı",
-        unlimitedActiveLabel = "Sınırsız Sanal Prova aktif ✦",
-        avatarPickerTitle = "Profil Resmi Seçimi",
-        fittingPhotoTitle = "Model ve Prova Fotoğrafı",
-        changeAction = "Değiştir",
-        adminPanelTitle = "Admin Paneli",
-        adminPanelSubtitle = "Kullanıcılar, destek, bildirimler ve marka",
-        openAction = "Aç",
-        accountSectionTitle = "Hesap Durumu",
-        guestModeBadge = "Misafir Oturumu",
-        upgradeAccountAction = "Hesaba Geç",
-        signOutAction = "Hesaptan çıkış yap",
-        languageSectionTitle = "Uygulama Dili",
-        appearanceSectionTitle = "Görünüm",
-        themeSystem = "Sistem",
-        themeLight = "Açık",
-        themeDark = "Koyu",
-        privacySectionTitle = "Gizlilik ve Fotoğraf Saklama",
-        autoDelete24hTitle = "Geçici önbelleği 24 saat sonra otomatik sil",
-        autoDelete24hSubtitle = "Geçici işleme verilerini otomatik temizler",
-        aiConsentTitle = "Görsel İşleme Onayı",
-        aiConsentSubtitle = "Yalnızca seçtiğiniz portre ve kıyafet üzerinde çalışır",
-        clearAllDataAction = "Tüm Fotoğrafları ve Geçmişi Sil",
-        dataClearedConfirmation = "Tüm kişisel portreler ve kayıtlı geçmiş temizlendi.",
-        systemStatusSectionTitle = "Güvenlik",
-        aiEngineOnline = "Çevrimiçi",
-        encryptionStatusLabel = "Uçtan Uca Şifreleme Aktif",
-        profileSecurityFooter = "alltryon • Uçtan Uca Şifreli Koruma",
-        plansBadge = "ALLTRYON PRO",
-        plansOutOfCreditsTag = "ÜCRETSİZ PROVA HAKKINIZ BİTTİ",
-        plansUnlimitedTag = "SINIRSIZ SANAL ATÖLYE",
-        plansHeadlineTop = "Sınırsız stilin",
-        plansHeadlineItalic = "kapısını açın.",
-        plansCurrentPrefix = "Mevcut:",
-        plansUnlimitedShort = "Sınırsız ✦",
-        planFreeTitle = "Ücretsiz Plan",
-        planWeeklyTitle = "Haftalık Pro",
-        planWeeklyPeriod = "/ hafta",
-        planWeeklySub = "Sınırsız Sanal Prova • Ultra-HD Kalite",
-        planMonthlyTitle = "Aylık Pro",
-        planMonthlyPeriod = "/ ay",
-        planMonthlyBadge = "EN POPÜLER",
-        planMonthlySub = "Sınırsız Prova • Öncelikli Hız • 3 Kıyafet",
-        planYearlyTitle = "Yıllık Atelier",
-        planYearlyPeriod = "/ yıl",
-        planYearlyBadge = "EN AVANTAJLI",
-        planYearlySub = "Tüm Premium Özellikler • VIP Destek",
-        planBenefit1 = "Sınırsız Sanal Prova oluşturma",
-        planBenefit2 = "Aynı anda 3 kıyafet kombinasyonu",
-        planBenefit3 = "Ultra-HD kalite ve bulut gardırop",
-        planBenefit4 = "Apple Pay, Google Pay ve Banka Kartı ile ödeme",
-        planSubscribeCtaFormat = "%s • %s Öde",
-        planVerifyPaymentCta = "Ödemeyi Doğrula",
-        planPendingHint = "Ödemeyi tamamladıktan sonra aboneliğinizi doğrulamak için dokunun.",
-        planVerifiedSuccess = "Aboneliğiniz başarıyla etkinleştirildi!",
-        planNotPaidYet = "Ödeme henüz onaylanmadı. Lütfen biraz sonra tekrar deneyin.",
-        planSignInRequired = "Ödeme için hesabınıza giriş yapın.",
-        supportTitle = "Canlı Destek",
-        supportSubtitle = "Sorularınız ve talepleriniz için doğrudan destek",
-        supportNewTicket = "Yeni Talep",
-        supportEmptyTitle = "Henüz destek talebiniz yok",
-        supportEmptyBody = "Bir sorunuz mu var? Yeni bir destek talebi oluşturun, ekibimiz canlı yanıtlasın.",
-        supportSubjectLabel = "Konu",
-        supportSubjectPlaceholder = "Örn: Abonelik veya prova sorusu",
-        supportMessageLabel = "Mesajınız",
-        supportMessagePlaceholder = "Size nasıl yardımcı olabiliriz?",
-        supportCreateCta = "Gönder",
-        supportStatusOpen = "AÇIK",
-        supportStatusResolved = "ÇÖZÜLDÜ",
-        supportTeamLabel = "alltryon Destek Ekibi",
-        supportInputPlaceholder = "Mesajınızı yazın...",
-        supportSignInNotice = "Canlı destek için hesabınıza giriş yapın.",
-        notificationsTitle = "Bildirimler",
-        notificationsSubtitle = "alltryon yenilikleri ve duyurular",
-        notificationsMarkAllRead = "Okundu",
-        notificationsEmptyTitle = "Yeni bildirim yok",
-        notificationsEmptyBody = "Yeni koleksiyonlar ve güncellemeler burada görünecek",
-        adminHeaderTitle = "Admin Paneli",
-        adminHeaderSubtitle = "alltryon yönetim merkezi",
-        adminTabUsers = "Kullanıcılar",
-        adminTabTickets = "Destek",
-        adminTabNotify = "Bildirim",
-        adminTabBranding = "Marka",
-        adminUsersSection = "Kullanıcılar ve Planlar",
-        adminPaymentsSection = "Son Ödemeler",
-        adminSaveChanges = "Kaydet",
-        adminFreeCreditsLabel = "Ücretsiz hak",
-        adminReplyPlaceholder = "Admin yanıtı yazın...",
-        adminMarkResolved = "Çözüldü",
-        adminReopenTicket = "Yeniden Aç",
-        adminBroadcastAll = "Herkese gönder",
-        adminSpecificUser = "Belirli kullanıcı",
-        adminNotifTitleLabel = "Başlık",
-        adminNotifBodyLabel = "Mesaj",
-        adminSendNotifCta = "Bildirim Gönder",
-        adminLogoTitle = "Uygulama Logosu",
-        adminAndroidIconTitle = "Android İkonu",
-        adminIosIconTitle = "iOS İkonu",
-        adminUploadImageCta = "Görsel Yükle",
-        adminPricingTitle = "Plan Fiyatları (AZN)",
-        adminWeeklyPriceLabel = "Haftalık (AZN)",
-        adminMonthlyPriceLabel = "Aylık (AZN)",
-        adminYearlyPriceLabel = "Yıllık (AZN)",
-        adminSaveConfigCta = "Yapılandırmayı Kaydet",
+    val Turkish = TryOnStrings(AppLanguage.TR) {
+        brandTitle = "alltryon"
+        brandSubtitle = "Kişisel Sanal Prova Atölyesi"
+        navHome = "Ana Sayfa"
+        navExplore = "Keşfet"
+        navStudio = "Prova"
+        navChat = "Destek"
+        navWardrobe = "Gardırop"
+        navProfile = "Profil"
+        skip = "Geç"
+        nextStep = "İleri"
+        continueAsGuest = "Misafir Olarak Başla"
+        signInWithEmail = "Hesapla Giriş Yap"
+        onboardingStep1Title = "01. Fotoğrafınızı Ekleyin"
+        onboardingStep1Body = "Doğal ışıkta tam boy veya üst beden çerçevesinde net bir portrenizi çekin ya da galeriden seçin."
+        onboardingStep2Title = "02. Kıyafet Seçin"
+        onboardingStep2Body = "Seçkin lüks koleksiyonumuzu inceleyin veya galerinizden herhangi bir kıyafet fotoğrafı yükleyin."
+        onboardingStep3Title = "03. Üzerinizde Görün"
+        onboardingStep3Body = "Karşılaştırma perdesi ve yakınlaştırma ile kumaş dökümünü, silüeti ve oranları incelikle karşılaştırın."
+        authTagline = "DİJİTAL PROVA ODANIZ"
+        authSignInTab = "Giriş Yap"
+        authSignUpTab = "Kayıt Ol"
+        authSignInSubtitle = "Kişisel hesabınıza giriş yapın"
+        authSignUpSubtitle = "Ayrıcalıklı sanal stil üyesi olun"
+        authFullNameLabel = "Ad Soyad"
+        authFullNamePlaceholder = "Örn: Leyla Aliyeva"
+        authEmailLabel = "E-posta adresi"
+        authEmailPlaceholder = "ad@example.com"
+        authPasswordLabel = "Şifre"
+        authPasswordMinLabel = "Şifre (en az 6 karakter)"
+        authConfirmPasswordLabel = "Şifre Tekrarı"
+        authForgotPassword = "Şifrenizi mi unuttunuz?"
+        authSignInCta = "Giriş Yap"
+        authSignUpCta = "Hesap Oluştur"
+        authOrDivider = "veya"
+        authContinueGoogle = "Google ile devam et"
+        authNoAccount = "Hesabınız yok mu? "
+        authRegisterLink = "Kayıt Olun"
+        authHaveAccount = "Zaten hesabınız var mı? "
+        authLoginLink = "Giriş Yapın"
+        authResetTitle = "Şifre Sıfırlama"
+        authResetBody = "Kayıtlı e-posta adresinizi girin. Şifrenizi yenilemeniz için bir bağlantı göndereceğiz."
+        authResetCta = "Sıfırlama Bağlantısı Gönder"
+        authBackToSignIn = "← Giriş ekranına dön"
+        authErrorEmptyFields = "Lütfen tüm alanları doldurun."
+        authErrorPasswordShort = "Şifre en az 6 karakter olmalıdır."
+        authErrorPasswordMismatch = "Şifreler eşleşmiyor."
+        authErrorInvalidEmail = "Geçerli bir e-posta adresi girin."
+        authResetSent = "Sıfırlama talimatları e-posta adresinize gönderildi."
+        studioGreetingMorning = "Kişisel Prova Atölyenize Hoş Geldiniz"
+        studioGreetingEvening = "İyi Akşamlar, Kişisel Prova Odanız"
+        heroHeadline = "Satın almadan önce her parçanın üzerinizdeki duruşunu keşfedin."
+        heroSubheadline = "Fotogerçekçi kumaş dokusu, doğal ışık uyumu ve vücut oranlarının kusursuz korunması."
+        ctaTrySomethingOn = "Bir Kıyafet Dene"
+        continueSessionTitle = "Son Prova Oturumu"
+        continueSessionAction = "Devam Et"
+        quickUploadPhoto = "Portre Seç"
+        quickBrowseGarments = "Kıyafetlere Bak"
+        sectionCuratedInspiration = "Seçkin Atölye Koleksiyonu"
+        sectionRecentlyTried = "Son Denenen Görünümler"
+        viewAll = "Tümü"
+        photoSetupTitle = "Portre ve Çerçeve Hazırlığı"
+        photoSetupSubtitle = "En yüksek doğruluk için doğal duruş ve dengeli aydınlatma önerilir."
+        tabLiveCamera = "Canlı Kamera"
+        tabGalleryUpload = "Galeri"
+        tabSavedPortraits = "Kayıtlı Portreler"
+        framingUpperBody = "Üst Beden"
+        framingFullBody = "Tam Boy"
+        cameraGuideAligned = "Silüet çerçeveyle hizalandı"
+        cameraGuideHint = "Omuzları ve duruşunuzu kılavuz çizgiler içinde tutun"
+        capturePhotoAction = "Portreyi Çek"
+        uploadFromGalleryAction = "Galeriden Fotoğraf Seç"
+        cameraPermissionTitle = "Kamera İzni Gerekiyor"
+        cameraPermissionRationale = "Canlı duruş kılavuzuyla fotoğraf çekmek için kamera izni verin veya galerinizden mevcut bir fotoğraf yükleyin."
+        grantCameraPermission = "Kameraya İzin Ver"
+        photoPrivacyNotice = "Fotoğraflarınız şifreleme ile korunur ve izniniz olmadan paylaşılmaz."
+        postureTipOptimal = "İdeal aydınlatma ve net silüet"
+        postureTipLighting = "Açık omuz ve yaka hattı görünümü"
+        selectPortraitAction = "Bu Portreyi Kullan"
+        exploreTitle = "Kıyafet Koleksiyonu"
+        exploreSubtitle = "Atölye parçalarını filtreleyin veya kendi kıyafet görselinizi yükleyin."
+        searchGarmentsPlaceholder = "Parça, marka veya kumaş ara..."
+        uploadCustomGarment = "Galeriden Kıyafet Yükle"
+        uploadCustomGarmentSub = "Mağaza ekran görüntüsü veya ürün fotoğrafı"
+        filterFavoritesOnly = "Favoriler"
+        selectForTryOn = "Prova İçin Seç"
+        selectedBadge = "Seçildi"
+        catAll = "Tümü"
+        catTops = "Üst Giyim"
+        catShirts = "Gömlekler"
+        catJackets = "Ceketler"
+        catDresses = "Elbiseler"
+        catPants = "Pantolonlar"
+        catSkirts = "Etekler"
+        catOutfits = "Tam Takımlar"
+        studioHeaderTitle = "Sanal Prova"
+        studioBadgeLabel = "SANAL PROVA"
+        studioSubtitle = "Orijinal ve yeni görünümü karşılaştırmak için perdeyi kaydırın"
+        studioStartHint = "Yukarıdan kıyafet seçin ve Sanal Provaya Başlayın ✦"
+        studioTapZoomHint = "Tam ekran büyütmek için dokunun"
+        studioStartCta = "Sanal Provaya Başla ✦"
+        studioRegenerateCta = "Yeniden Oluştur ✦"
+        studioSaveShort = "Kaydet"
+        studioSavedShort = "Kaydedildi ✓"
+        studioGalleryOptionTitle = "Galeriden Fotoğraf Seç"
+        studioGalleryOptionSub = "Cihazınızdaki herhangi bir kıyafet görselini hemen yükleyin"
+        studioWaveHint = "Yüksek çözünürlüklü görünümünüz hazırlanıyor\nBeklerken diğer sekmelere göz atabilirsiniz"
+        studioSavedToast = "Görünüm Gardırobunuza kaydedildi!"
+        studioErrorTitle = "Oluşturma Hatası"
+        labelOriginalPhoto = "ORİJİNAL"
+        labelTryOnResult = "SONUÇ"
+        splitCurtainHint = "Karşılaştırmak için perdeyi sağa sola kaydırın"
+        loupeInspectHint = "Kumaş dokusunu incelemek için basılı tutun"
+        zoomResetAction = "Yakınlaştırmayı Sıfırla"
+        changePhotoAction = "Fotoğrafı Değiştir"
+        changeGarmentAction = "Kıyafeti Değiştir"
+        generateTryOnCta = "Görünümü Oluştur"
+        regenerateAction = "Yeniden Oluştur"
+        saveToWardrobeAction = "Gardıroba Kaydet"
+        savedInWardrobeBadge = "Gardıropta Kayıtlı"
+        shareResultAction = "Paylaş"
+        inspectDetailsAction = "Kumaş Detayları"
+        generatingHeadline = "Görünümünüz Hazırlanıyor"
+        generatingNonBlockingHint = "İşlem sürerken Keşfet veya Gardırop sekmelerinde gezinebilirsiniz — hazır olduğunda bildirim alacaksınız."
+        stagePoseDetection = "Vücut duruşu ve oranları analiz ediliyor..."
+        stageBodySegmentation = "Silüet ve kıyafet sınırları ayrıştırılıyor..."
+        stageGarmentAlignment = "Kumaş dökümü vücut hatlarına uyarlanıyor..."
+        stageHighFidelitySynthesis = "Doğal kıvrımlar ve ışık gölgeleri sentezleniyor..."
+        stageQualityValidation = "Kenar netliği ve renk dengesi doğrulanıyor..."
+        cancelGenerationAction = "İptal Et"
+        bannerReadyTitle = "Yeni prova görünümünüz hazır!"
+        bannerReadyAction = "Gör"
+        resultSheetTitle = "Kıyafet ve Kalıp Bilgileri"
+        fabricCompositionLabel = "Kumaş İçeriği"
+        silhouetteDrapeLabel = "Silüet ve Döküm"
+        aiConfidenceLabel = "Görsel Uyum Oranı"
+        visualPreviewDisclaimer = "Not: Bu görsel yalnızca stil önizlemesidir. Fiziksel beden uyumu ürünün gerçek ölçülerine bağlıdır."
+        tryAnotherGarmentCta = "Başka Kıyafet Dene"
+        wardrobeTitle = "Kişisel Gardırop"
+        wardrobeSubtitle = "Kaydedilen prova görünümleriniz, favori parçalarınız ve portreleriniz."
+        tabSavedTryOns = "Kayıtlı Görünümler"
+        tabFavoriteGarments = "Favori Parçalar"
+        tabMyPortraits = "Portrelerim"
+        emptyWardrobeTitle = "Gardırobunuz Henüz Boş"
+        emptyWardrobeBody = "Oluşturduğunuz görünümleri veya beğendiğiniz parçaları buraya kaydedebilirsiniz."
+        deleteItemAction = "Sil"
+        reopenInStudioAction = "Görünümü Aç"
+        profileTitle = "Profil ve Ayarlar"
+        profileSubtitle = "Dil, gizlilik ve hesap ayarları."
+        profileAccountTagline = "alltryon kişisel hesabı"
+        memberBadge = "ÜYE"
+        guestBadge = "MİSAFİR"
+        adminBadge = "YÖNETİCİ"
+        plansButton = "Planlar"
+        freeCreditsRemainingFormat = "%d / %d ücretsiz prova kaldı"
+        unlimitedActiveLabel = "Sınırsız Sanal Prova aktif ✦"
+        avatarPickerTitle = "Profil Resmi Seçimi"
+        fittingPhotoTitle = "Model ve Prova Fotoğrafı"
+        changeAction = "Değiştir"
+        adminPanelTitle = "Admin Paneli"
+        adminPanelSubtitle = "Kullanıcılar, destek, bildirimler ve marka"
+        openAction = "Aç"
+        accountSectionTitle = "Hesap Durumu"
+        guestModeBadge = "Misafir Oturumu"
+        upgradeAccountAction = "Hesaba Geç"
+        signOutAction = "Hesaptan çıkış yap"
+        languageSectionTitle = "Uygulama Dili"
+        appearanceSectionTitle = "Görünüm"
+        themeSystem = "Sistem"
+        themeLight = "Açık"
+        themeDark = "Koyu"
+        privacySectionTitle = "Gizlilik ve Fotoğraf Saklama"
+        autoDelete24hTitle = "Geçici önbelleği 24 saat sonra otomatik sil"
+        autoDelete24hSubtitle = "Geçici işleme verilerini otomatik temizler"
+        aiConsentTitle = "Görsel İşleme Onayı"
+        aiConsentSubtitle = "Yalnızca seçtiğiniz portre ve kıyafet üzerinde çalışır"
+        clearAllDataAction = "Tüm Fotoğrafları ve Geçmişi Sil"
+        dataClearedConfirmation = "Tüm kişisel portreler ve kayıtlı geçmiş temizlendi."
+        systemStatusSectionTitle = "Güvenlik"
+        aiEngineOnline = "Çevrimiçi"
+        encryptionStatusLabel = "Uçtan Uca Şifreleme Aktif"
+        profileSecurityFooter = "alltryon • Uçtan Uca Şifreli Koruma"
+        plansBadge = "ALLTRYON PRO"
+        plansOutOfCreditsTag = "ÜCRETSİZ PROVA HAKKINIZ BİTTİ"
+        plansUnlimitedTag = "SINIRSIZ SANAL ATÖLYE"
+        plansHeadlineTop = "Sınırsız stilin"
+        plansHeadlineItalic = "kapısını açın."
+        plansCurrentPrefix = "Mevcut:"
+        plansUnlimitedShort = "Sınırsız ✦"
+        planFreeTitle = "Ücretsiz Plan"
+        planWeeklyTitle = "Haftalık Pro"
+        planWeeklyPeriod = "/ hafta"
+        planWeeklySub = "Sınırsız Sanal Prova • Ultra-HD Kalite"
+        planMonthlyTitle = "Aylık Pro"
+        planMonthlyPeriod = "/ ay"
+        planMonthlyBadge = "EN POPÜLER"
+        planMonthlySub = "Sınırsız Prova • Öncelikli Hız • 3 Kıyafet"
+        planYearlyTitle = "Yıllık Atelier"
+        planYearlyPeriod = "/ yıl"
+        planYearlyBadge = "EN AVANTAJLI"
+        planYearlySub = "Tüm Premium Özellikler • VIP Destek"
+        planBenefit1 = "Sınırsız Sanal Prova oluşturma"
+        planBenefit2 = "Aynı anda 3 kıyafet kombinasyonu"
+        planBenefit3 = "Ultra-HD kalite ve bulut gardırop"
+        planBenefit4 = "Apple Pay, Google Pay ve Banka Kartı ile ödeme"
+        planSubscribeCtaFormat = "%s • %s Öde"
+        planVerifyPaymentCta = "Ödemeyi Doğrula"
+        planPendingHint = "Ödemeyi tamamladıktan sonra aboneliğinizi doğrulamak için dokunun."
+        planVerifiedSuccess = "Aboneliğiniz başarıyla etkinleştirildi!"
+        planNotPaidYet = "Ödeme henüz onaylanmadı. Lütfen biraz sonra tekrar deneyin."
+        planSignInRequired = "Ödeme için hesabınıza giriş yapın."
+        supportTitle = "Canlı Destek"
+        supportSubtitle = "Sorularınız ve talepleriniz için doğrudan destek"
+        supportNewTicket = "Yeni Talep"
+        supportEmptyTitle = "Henüz destek talebiniz yok"
+        supportEmptyBody = "Bir sorunuz mu var? Yeni bir destek talebi oluşturun, ekibimiz canlı yanıtlasın."
+        supportSubjectLabel = "Konu"
+        supportSubjectPlaceholder = "Örn: Abonelik veya prova sorusu"
+        supportMessageLabel = "Mesajınız"
+        supportMessagePlaceholder = "Size nasıl yardımcı olabiliriz?"
+        supportCreateCta = "Gönder"
+        supportStatusOpen = "AÇIK"
+        supportStatusResolved = "ÇÖZÜLDÜ"
+        supportTeamLabel = "alltryon Destek Ekibi"
+        supportInputPlaceholder = "Mesajınızı yazın..."
+        supportSignInNotice = "Canlı destek için hesabınıza giriş yapın."
+        notificationsTitle = "Bildirimler"
+        notificationsSubtitle = "alltryon yenilikleri ve duyurular"
+        notificationsMarkAllRead = "Okundu"
+        notificationsEmptyTitle = "Yeni bildirim yok"
+        notificationsEmptyBody = "Yeni koleksiyonlar ve güncellemeler burada görünecek"
+        adminHeaderTitle = "Admin Paneli"
+        adminHeaderSubtitle = "alltryon yönetim merkezi"
+        adminTabUsers = "Kullanıcılar"
+        adminTabTickets = "Destek"
+        adminTabNotify = "Bildirim"
+        adminTabBranding = "Marka"
+        adminUsersSection = "Kullanıcılar ve Planlar"
+        adminPaymentsSection = "Son Ödemeler"
+        adminSaveChanges = "Kaydet"
+        adminFreeCreditsLabel = "Ücretsiz hak"
+        adminReplyPlaceholder = "Admin yanıtı yazın..."
+        adminMarkResolved = "Çözüldü"
+        adminReopenTicket = "Yeniden Aç"
+        adminBroadcastAll = "Herkese gönder"
+        adminSpecificUser = "Belirli kullanıcı"
+        adminNotifTitleLabel = "Başlık"
+        adminNotifBodyLabel = "Mesaj"
+        adminSendNotifCta = "Bildirim Gönder"
+        adminLogoTitle = "Uygulama Logosu"
+        adminAndroidIconTitle = "Android İkonu"
+        adminIosIconTitle = "iOS İkonu"
+        adminUploadImageCta = "Görsel Yükle"
+        adminPricingTitle = "Plan Fiyatları (AZN)"
+        adminWeeklyPriceLabel = "Haftalık (AZN)"
+        adminMonthlyPriceLabel = "Aylık (AZN)"
+        adminYearlyPriceLabel = "Yıllık (AZN)"
+        adminSaveConfigCta = "Yapılandırmayı Kaydet"
         adminSavedToast = "Değişiklikler başarıyla kaydedildi!"
-    )
+    }
 
-    val Russian = TryOnStrings(
-        language = AppLanguage.RU,
-        brandTitle = "alltryon",
-        brandSubtitle = "Персональное виртуальное ателье",
-        navHome = "Главная",
-        navExplore = "Каталог",
-        navStudio = "Примерка",
-        navChat = "Поддержка",
-        navWardrobe = "Гардероб",
-        navProfile = "Профиль",
-        skip = "Пропустить",
-        nextStep = "Далее",
-        continueAsGuest = "Продолжить как гость",
-        signInWithEmail = "Войти в аккаунт",
-        onboardingStep1Title = "01. Добавьте ваше фото",
-        onboardingStep1Body = "Сделайте или загрузите четкий портрет при ровном освещении по пояс или в полный рост.",
-        onboardingStep2Title = "02. Выберите одежду",
-        onboardingStep2Body = "Исследуйте нашу курируемую коллекцию или загрузите фото любой вещи из вашей галереи.",
-        onboardingStep3Title = "03. Оцените образ на себе",
-        onboardingStep3Body = "Используйте шторку сравнения и увеличение для оценки драпировки, силуэта и пропорций.",
-        authTagline = "ВАША ЦИФРОВАЯ ПРИМЕРОЧНАЯ",
-        authSignInTab = "Вход",
-        authSignUpTab = "Регистрация",
-        authSignInSubtitle = "Войдите в свой личный кабинет",
-        authSignUpSubtitle = "Станьте участником виртуального ателье",
-        authFullNameLabel = "Имя и фамилия",
-        authFullNamePlaceholder = "Например: Лейла Алиева",
-        authEmailLabel = "Электронная почта",
-        authEmailPlaceholder = "name@example.com",
-        authPasswordLabel = "Пароль",
-        authPasswordMinLabel = "Пароль (минимум 6 символов)",
-        authConfirmPasswordLabel = "Повторите пароль",
-        authForgotPassword = "Забыли пароль?",
-        authSignInCta = "Войти",
-        authSignUpCta = "Создать аккаунт",
-        authOrDivider = "или",
-        authContinueGoogle = "Продолжить с Google",
-        authNoAccount = "Нет аккаунта? ",
-        authRegisterLink = "Зарегистрироваться",
-        authHaveAccount = "Уже есть аккаунт? ",
-        authLoginLink = "Войти",
-        authResetTitle = "Восстановление пароля",
-        authResetBody = "Введите адрес электронной почты, указанный при регистрации. Мы отправим ссылку для сброса пароля.",
-        authResetCta = "Отправить ссылку",
-        authBackToSignIn = "← Вернуться ко входу",
-        authErrorEmptyFields = "Пожалуйста, заполните все поля.",
-        authErrorPasswordShort = "Пароль должен содержать не менее 6 символов.",
-        authErrorPasswordMismatch = "Пароли не совпадают.",
-        authErrorInvalidEmail = "Введите корректный адрес электронной почты.",
-        authResetSent = "Инструкции по восстановлению отправлены на вашу почту.",
-        studioGreetingMorning = "Добро пожаловать в Персональное Ателье",
-        studioGreetingEvening = "Добрый вечер, Персональная Примерочная",
-        heroHeadline = "Увидьте, как сидит каждая вещь, еще до покупки.",
-        heroSubheadline = "Фотореалистичная текстура ткани, естественный свет и точное сохранение пропорций фигуры.",
-        ctaTrySomethingOn = "Примерить образ",
-        continueSessionTitle = "Последняя сессия примерки",
-        continueSessionAction = "Продолжить",
-        quickUploadPhoto = "Выбрать портрет",
-        quickBrowseGarments = "Каталог вещей",
-        sectionCuratedInspiration = "Курируемая коллекция Ателье",
-        sectionRecentlyTried = "Недавние примерки",
-        viewAll = "Все",
-        photoSetupTitle = "Подготовка портрета и кадра",
-        photoSetupSubtitle = "Для максимальной точности встаньте ровно при хорошем освещении.",
-        tabLiveCamera = "Камера",
-        tabGalleryUpload = "Галерея",
-        tabSavedPortraits = "Мои портреты",
-        framingUpperBody = "По пояс",
-        framingFullBody = "В полный рост",
-        cameraGuideAligned = "Силуэт выровнен по контуру",
-        cameraGuideHint = "Расположите плечи и фигуру внутри направляющих линий",
-        capturePhotoAction = "Сделать снимок",
-        uploadFromGalleryAction = "Выбрать фото из галереи",
-        cameraPermissionTitle = "Требуется доступ к камере",
-        cameraPermissionRationale = "Разрешите доступ к камере для использования контура осанки или выберите готовое фото из галереи.",
-        grantCameraPermission = "Разрешить камеру",
-        photoPrivacyNotice = "Ваши снимки защищены шифрованием и нигде не публикуются.",
-        postureTipOptimal = "Ровный свет и четкий силуэт",
-        postureTipLighting = "Открытая линия плеч и шеи",
-        selectPortraitAction = "Выбрать этот портрет",
-        exploreTitle = "Коллекция одежды",
-        exploreSubtitle = "Фильтруйте модели ателье или загрузите собственное фото одежды.",
-        searchGarmentsPlaceholder = "Поиск модели, бренда или ткани...",
-        uploadCustomGarment = "Загрузить одежду из галереи",
-        uploadCustomGarmentSub = "Любой скриншот магазина или фото вещи",
-        filterFavoritesOnly = "Избранное",
-        selectForTryOn = "Выбрать для примерки",
-        selectedBadge = "Выбрано",
-        catAll = "Все",
-        catTops = "Топы",
-        catShirts = "Рубашки",
-        catJackets = "Жакеты",
-        catDresses = "Платья",
-        catPants = "Брюки",
-        catSkirts = "Юбки",
-        catOutfits = "Образы",
-        studioHeaderTitle = "Виртуальная примерка",
-        studioBadgeLabel = "ВИРТУАЛЬНАЯ ПРИМЕРКА",
-        studioSubtitle = "Двигайте шторку для сравнения Оригинала и нового образа",
-        studioStartHint = "Выберите одежду выше и начните виртуальную примерку ✦",
-        studioTapZoomHint = "Нажмите для просмотра во весь экран",
-        studioStartCta = "Начать примерку ✦",
-        studioRegenerateCta = "Создать заново ✦",
-        studioSaveShort = "Сохранить",
-        studioSavedShort = "Сохранено ✓",
-        studioGalleryOptionTitle = "Выбрать фото из галереи",
-        studioGalleryOptionSub = "Мгновенно загрузите любое фото одежды с устройства",
-        studioWaveHint = "Создаем ваш образ в высоком качестве\nВы можете перейти в другие разделы во время ожидания",
-        studioSavedToast = "Образ сохранен в вашем Гардеробе!",
-        studioErrorTitle = "Ошибка создания",
-        labelOriginalPhoto = "ОРИГИНАЛ",
-        labelTryOnResult = "РЕЗУЛЬТАТ",
-        splitCurtainHint = "Проведите шторку влево-вправо для сравнения",
-        loupeInspectHint = "Удерживайте палец на холсте для осмотра текстуры ткани",
-        zoomResetAction = "Сбросить масштаб",
-        changePhotoAction = "Сменить фото",
-        changeGarmentAction = "Сменить вещь",
-        generateTryOnCta = "Создать образ",
-        regenerateAction = "Обновить",
-        saveToWardrobeAction = "В гардероб",
-        savedInWardrobeBadge = "Сохранено в гардеробе",
-        shareResultAction = "Поделиться",
-        inspectDetailsAction = "О ткани",
-        generatingHeadline = "Создание вашего образа",
-        generatingNonBlockingHint = "Вы можете перейти в Каталог или Гардероб — мы уведомим вас о готовности.",
-        stagePoseDetection = "Анализ осанки и пропорций тела...",
-        stageBodySegmentation = "Выделение контура фигуры и границ...",
-        stageGarmentAlignment = "Адаптация драпировки по вашей фигуре...",
-        stageHighFidelitySynthesis = "Синтез естественных складок и света...",
-        stageQualityValidation = "Проверка четкости краев и цветобаланса...",
-        cancelGenerationAction = "Отмена",
-        bannerReadyTitle = "Ваш новый образ готов!",
-        bannerReadyAction = "Открыть",
-        resultSheetTitle = "Характеристики изделия и посадки",
-        fabricCompositionLabel = "Состав ткани",
-        silhouetteDrapeLabel = "Силуэт и крой",
-        aiConfidenceLabel = "Индекс визуальной точности",
-        visualPreviewDisclaimer = "Примечание: это визуальное превью стиля. Фактическая посадка зависит от точных обмеров изделия.",
-        tryAnotherGarmentCta = "Примерить другую вещь",
-        wardrobeTitle = "Личный гардероб",
-        wardrobeSubtitle = "Сохраненные образы, избранные модели и ваши портреты.",
-        tabSavedTryOns = "Сохраненные образы",
-        tabFavoriteGarments = "Избранные вещи",
-        tabMyPortraits = "Мои портреты",
-        emptyWardrobeTitle = "Ваш гардероб пока пуст",
-        emptyWardrobeBody = "Сохраняйте созданные образы или добавляйте вещи в избранное.",
-        deleteItemAction = "Удалить",
-        reopenInStudioAction = "Открыть образ",
-        profileTitle = "Профиль и настройки",
-        profileSubtitle = "Язык интерфейса, приватность и настройки аккаунта.",
-        profileAccountTagline = "личный аккаунт alltryon",
-        memberBadge = "УЧАСТНИК",
-        guestBadge = "ГОСТЬ",
-        adminBadge = "АДМИН",
-        plansButton = "Планы",
-        freeCreditsRemainingFormat = "Осталось %d / %d бесплатных примерок",
-        unlimitedActiveLabel = "Безлимитная примерка активна ✦",
-        avatarPickerTitle = "Выбор аватара профиля",
-        fittingPhotoTitle = "Фото модели для примерки",
-        changeAction = "Изменить",
-        adminPanelTitle = "Панель администратора",
-        adminPanelSubtitle = "Пользователи, тикеты, уведомления и брендинг",
-        openAction = "Открыть",
-        accountSectionTitle = "Статус аккаунта",
-        guestModeBadge = "Гостевая сессия",
-        upgradeAccountAction = "Подключить аккаунт",
-        signOutAction = "Выйти из аккаунта",
-        languageSectionTitle = "Язык приложения",
-        appearanceSectionTitle = "Оформление",
-        themeSystem = "Системная",
-        themeLight = "Светлая",
-        themeDark = "Темная",
-        privacySectionTitle = "Приватность и хранение фото",
-        autoDelete24hTitle = "Автоудаление временного кэша через 24 ч",
-        autoDelete24hSubtitle = "Автоматически очищает временные файлы генерации",
-        aiConsentTitle = "Согласие на визуальную обработку",
-        aiConsentSubtitle = "Используются только выбранные вами портрет и вещь",
-        clearAllDataAction = "Удалить все фото и историю гардероба",
-        dataClearedConfirmation = "Все портреты и история примерок успешно удалены.",
-        systemStatusSectionTitle = "Безопасность",
-        aiEngineOnline = "Активен",
-        encryptionStatusLabel = "Сквозное шифрование активно",
-        profileSecurityFooter = "alltryon • Сквозное шифрование",
-        plansBadge = "ALLTRYON PRO",
-        plansOutOfCreditsTag = "БЕСПЛАТНЫЕ ПРИМЕРКИ ЗАКОНЧИЛИСЬ",
-        plansUnlimitedTag = "БЕЗЛИМИТНОЕ ВИРТУАЛЬНОЕ АТЕЛЬЕ",
-        plansHeadlineTop = "Откройте безлимит",
-        plansHeadlineItalic = "вашего стиля.",
-        plansCurrentPrefix = "Текущий:",
-        plansUnlimitedShort = "Безлимит ✦",
-        planFreeTitle = "Бесплатный план",
-        planWeeklyTitle = "Недельный Pro",
-        planWeeklyPeriod = "/ неделя",
-        planWeeklySub = "Безлимитная примерка • Ultra-HD качество",
-        planMonthlyTitle = "Месячный Pro",
-        planMonthlyPeriod = "/ месяц",
-        planMonthlyBadge = "ПОПУЛЯРНЫЙ",
-        planMonthlySub = "Безлимитная примерка • Приоритет • 3 вещи",
-        planYearlyTitle = "Годовой Atelier",
-        planYearlyPeriod = "/ год",
-        planYearlyBadge = "ЛУЧШАЯ ЦЕНА",
-        planYearlySub = "Все премиум-функции • VIP поддержка",
-        planBenefit1 = "Безлимитная виртуальная примерка",
-        planBenefit2 = "Комбинация до 3 вещей одновременно",
-        planBenefit3 = "Ultra-HD качество и облачный гардероб",
-        planBenefit4 = "Оплата через Apple Pay, Google Pay и банковскую карту",
-        planSubscribeCtaFormat = "Оплатить %s • %s",
-        planVerifyPaymentCta = "Проверить оплату",
-        planPendingHint = "После завершения оплаты нажмите кнопку ниже для подтверждения подписки.",
-        planVerifiedSuccess = "Ваша подписка успешно активирована!",
-        planNotPaidYet = "Оплата еще не подтверждена. Пожалуйста, попробуйте чуть позже.",
-        planSignInRequired = "Войдите в аккаунт для оформления подписки.",
-        supportTitle = "Поддержка",
-        supportSubtitle = "Прямая связь по любым вопросам и обращениям",
-        supportNewTicket = "Новое обращение",
-        supportEmptyTitle = "Обращений пока нет",
-        supportEmptyBody = "Есть вопрос? Создайте обращение, и наша команда ответит вам в чате.",
-        supportSubjectLabel = "Тема",
-        supportSubjectPlaceholder = "Например: Вопрос по подписке или примерке",
-        supportMessageLabel = "Сообщение",
-        supportMessagePlaceholder = "Опишите ваш вопрос...",
-        supportCreateCta = "Отправить",
-        supportStatusOpen = "ОТКРЫТ",
-        supportStatusResolved = "РЕШЕН",
-        supportTeamLabel = "Команда поддержки alltryon",
-        supportInputPlaceholder = "Напишите сообщение...",
-        supportSignInNotice = "Войдите в аккаунт, чтобы написать в поддержку.",
-        notificationsTitle = "Уведомления",
-        notificationsSubtitle = "Новости и обновления alltryon",
-        notificationsMarkAllRead = "Прочитано",
-        notificationsEmptyTitle = "Новых уведомлений нет",
-        notificationsEmptyBody = "Новые коллекции и обновления появятся здесь",
-        adminHeaderTitle = "Панель администратора",
-        adminHeaderSubtitle = "Центр управления alltryon",
-        adminTabUsers = "Пользователи",
-        adminTabTickets = "Тикеты",
-        adminTabNotify = "Уведомления",
-        adminTabBranding = "Брендинг",
-        adminUsersSection = "Пользователи и планы",
-        adminPaymentsSection = "Последние платежи",
-        adminSaveChanges = "Сохранить",
-        adminFreeCreditsLabel = "Бесплатные кредиты",
-        adminReplyPlaceholder = "Ответ администратора...",
-        adminMarkResolved = "Отметить решенным",
-        adminReopenTicket = "Открыть снова",
-        adminBroadcastAll = "Всем пользователям",
-        adminSpecificUser = "Выбранному пользователю",
-        adminNotifTitleLabel = "Заголовок",
-        adminNotifBodyLabel = "Текст сообщения",
-        adminSendNotifCta = "Отправить уведомление",
-        adminLogoTitle = "Логотип приложения",
-        adminAndroidIconTitle = "Иконка Android",
-        adminIosIconTitle = "Иконка iOS",
-        adminUploadImageCta = "Загрузить фото",
-        adminPricingTitle = "Цены планов (AZN)",
-        adminWeeklyPriceLabel = "Недельный (AZN)",
-        adminMonthlyPriceLabel = "Месячный (AZN)",
-        adminYearlyPriceLabel = "Годовой (AZN)",
-        adminSaveConfigCta = "Сохранить настройки",
+    val Russian = TryOnStrings(AppLanguage.RU) {
+        brandTitle = "alltryon"
+        brandSubtitle = "Персональное виртуальное ателье"
+        navHome = "Главная"
+        navExplore = "Каталог"
+        navStudio = "Примерка"
+        navChat = "Поддержка"
+        navWardrobe = "Гардероб"
+        navProfile = "Профиль"
+        skip = "Пропустить"
+        nextStep = "Далее"
+        continueAsGuest = "Продолжить как гость"
+        signInWithEmail = "Войти в аккаунт"
+        onboardingStep1Title = "01. Добавьте ваше фото"
+        onboardingStep1Body = "Сделайте или загрузите четкий портрет при ровном освещении по пояс или в полный рост."
+        onboardingStep2Title = "02. Выберите одежду"
+        onboardingStep2Body = "Исследуйте нашу курируемую коллекцию или загрузите фото любой вещи из вашей галереи."
+        onboardingStep3Title = "03. Оцените образ на себе"
+        onboardingStep3Body = "Используйте шторку сравнения и увеличение для оценки драпировки, силуэта и пропорций."
+        authTagline = "ВАША ЦИФРОВАЯ ПРИМЕРОЧНАЯ"
+        authSignInTab = "Вход"
+        authSignUpTab = "Регистрация"
+        authSignInSubtitle = "Войдите в свой личный кабинет"
+        authSignUpSubtitle = "Станьте участником виртуального ателье"
+        authFullNameLabel = "Имя и фамилия"
+        authFullNamePlaceholder = "Например: Лейла Алиева"
+        authEmailLabel = "Электронная почта"
+        authEmailPlaceholder = "name@example.com"
+        authPasswordLabel = "Пароль"
+        authPasswordMinLabel = "Пароль (минимум 6 символов)"
+        authConfirmPasswordLabel = "Повторите пароль"
+        authForgotPassword = "Забыли пароль?"
+        authSignInCta = "Войти"
+        authSignUpCta = "Создать аккаунт"
+        authOrDivider = "или"
+        authContinueGoogle = "Продолжить с Google"
+        authNoAccount = "Нет аккаунта? "
+        authRegisterLink = "Зарегистрироваться"
+        authHaveAccount = "Уже есть аккаунт? "
+        authLoginLink = "Войти"
+        authResetTitle = "Восстановление пароля"
+        authResetBody = "Введите адрес электронной почты, указанный при регистрации. Мы отправим ссылку для сброса пароля."
+        authResetCta = "Отправить ссылку"
+        authBackToSignIn = "← Вернуться ко входу"
+        authErrorEmptyFields = "Пожалуйста, заполните все поля."
+        authErrorPasswordShort = "Пароль должен содержать не менее 6 символов."
+        authErrorPasswordMismatch = "Пароли не совпадают."
+        authErrorInvalidEmail = "Введите корректный адрес электронной почты."
+        authResetSent = "Инструкции по восстановлению отправлены на вашу почту."
+        studioGreetingMorning = "Добро пожаловать в Персональное Ателье"
+        studioGreetingEvening = "Добрый вечер, Персональная Примерочная"
+        heroHeadline = "Увидьте, как сидит каждая вещь, еще до покупки."
+        heroSubheadline = "Фотореалистичная текстура ткани, естественный свет и точное сохранение пропорций фигуры."
+        ctaTrySomethingOn = "Примерить образ"
+        continueSessionTitle = "Последняя сессия примерки"
+        continueSessionAction = "Продолжить"
+        quickUploadPhoto = "Выбрать портрет"
+        quickBrowseGarments = "Каталог вещей"
+        sectionCuratedInspiration = "Курируемая коллекция Ателье"
+        sectionRecentlyTried = "Недавние примерки"
+        viewAll = "Все"
+        photoSetupTitle = "Подготовка портрета и кадра"
+        photoSetupSubtitle = "Для максимальной точности встаньте ровно при хорошем освещении."
+        tabLiveCamera = "Камера"
+        tabGalleryUpload = "Галерея"
+        tabSavedPortraits = "Мои портреты"
+        framingUpperBody = "По пояс"
+        framingFullBody = "В полный рост"
+        cameraGuideAligned = "Силуэт выровнен по контуру"
+        cameraGuideHint = "Расположите плечи и фигуру внутри направляющих линий"
+        capturePhotoAction = "Сделать снимок"
+        uploadFromGalleryAction = "Выбрать фото из галереи"
+        cameraPermissionTitle = "Требуется доступ к камере"
+        cameraPermissionRationale = "Разрешите доступ к камере для использования контура осанки или выберите готовое фото из галереи."
+        grantCameraPermission = "Разрешить камеру"
+        photoPrivacyNotice = "Ваши снимки защищены шифрованием и нигде не публикуются."
+        postureTipOptimal = "Ровный свет и четкий силуэт"
+        postureTipLighting = "Открытая линия плеч и шеи"
+        selectPortraitAction = "Выбрать этот портрет"
+        exploreTitle = "Коллекция одежды"
+        exploreSubtitle = "Фильтруйте модели ателье или загрузите собственное фото одежды."
+        searchGarmentsPlaceholder = "Поиск модели, бренда или ткани..."
+        uploadCustomGarment = "Загрузить одежду из галереи"
+        uploadCustomGarmentSub = "Любой скриншот магазина или фото вещи"
+        filterFavoritesOnly = "Избранное"
+        selectForTryOn = "Выбрать для примерки"
+        selectedBadge = "Выбрано"
+        catAll = "Все"
+        catTops = "Топы"
+        catShirts = "Рубашки"
+        catJackets = "Жакеты"
+        catDresses = "Платья"
+        catPants = "Брюки"
+        catSkirts = "Юбки"
+        catOutfits = "Образы"
+        studioHeaderTitle = "Виртуальная примерка"
+        studioBadgeLabel = "ВИРТУАЛЬНАЯ ПРИМЕРКА"
+        studioSubtitle = "Двигайте шторку для сравнения Оригинала и нового образа"
+        studioStartHint = "Выберите одежду выше и начните виртуальную примерку ✦"
+        studioTapZoomHint = "Нажмите для просмотра во весь экран"
+        studioStartCta = "Начать примерку ✦"
+        studioRegenerateCta = "Создать заново ✦"
+        studioSaveShort = "Сохранить"
+        studioSavedShort = "Сохранено ✓"
+        studioGalleryOptionTitle = "Выбрать фото из галереи"
+        studioGalleryOptionSub = "Мгновенно загрузите любое фото одежды с устройства"
+        studioWaveHint = "Создаем ваш образ в высоком качестве\nВы можете перейти в другие разделы во время ожидания"
+        studioSavedToast = "Образ сохранен в вашем Гардеробе!"
+        studioErrorTitle = "Ошибка создания"
+        labelOriginalPhoto = "ОРИГИНАЛ"
+        labelTryOnResult = "РЕЗУЛЬТАТ"
+        splitCurtainHint = "Проведите шторку влево-вправо для сравнения"
+        loupeInspectHint = "Удерживайте палец на холсте для осмотра текстуры ткани"
+        zoomResetAction = "Сбросить масштаб"
+        changePhotoAction = "Сменить фото"
+        changeGarmentAction = "Сменить вещь"
+        generateTryOnCta = "Создать образ"
+        regenerateAction = "Обновить"
+        saveToWardrobeAction = "В гардероб"
+        savedInWardrobeBadge = "Сохранено в гардеробе"
+        shareResultAction = "Поделиться"
+        inspectDetailsAction = "О ткани"
+        generatingHeadline = "Создание вашего образа"
+        generatingNonBlockingHint = "Вы можете перейти в Каталог или Гардероб — мы уведомим вас о готовности."
+        stagePoseDetection = "Анализ осанки и пропорций тела..."
+        stageBodySegmentation = "Выделение контура фигуры и границ..."
+        stageGarmentAlignment = "Адаптация драпировки по вашей фигуре..."
+        stageHighFidelitySynthesis = "Синтез естественных складок и света..."
+        stageQualityValidation = "Проверка четкости краев и цветобаланса..."
+        cancelGenerationAction = "Отмена"
+        bannerReadyTitle = "Ваш новый образ готов!"
+        bannerReadyAction = "Открыть"
+        resultSheetTitle = "Характеристики изделия и посадки"
+        fabricCompositionLabel = "Состав ткани"
+        silhouetteDrapeLabel = "Силуэт и крой"
+        aiConfidenceLabel = "Индекс визуальной точности"
+        visualPreviewDisclaimer = "Примечание: это визуальное превью стиля. Фактическая посадка зависит от точных обмеров изделия."
+        tryAnotherGarmentCta = "Примерить другую вещь"
+        wardrobeTitle = "Личный гардероб"
+        wardrobeSubtitle = "Сохраненные образы, избранные модели и ваши портреты."
+        tabSavedTryOns = "Сохраненные образы"
+        tabFavoriteGarments = "Избранные вещи"
+        tabMyPortraits = "Мои портреты"
+        emptyWardrobeTitle = "Ваш гардероб пока пуст"
+        emptyWardrobeBody = "Сохраняйте созданные образы или добавляйте вещи в избранное."
+        deleteItemAction = "Удалить"
+        reopenInStudioAction = "Открыть образ"
+        profileTitle = "Профиль и настройки"
+        profileSubtitle = "Язык интерфейса, приватность и настройки аккаунта."
+        profileAccountTagline = "личный аккаунт alltryon"
+        memberBadge = "УЧАСТНИК"
+        guestBadge = "ГОСТЬ"
+        adminBadge = "АДМИН"
+        plansButton = "Планы"
+        freeCreditsRemainingFormat = "Осталось %d / %d бесплатных примерок"
+        unlimitedActiveLabel = "Безлимитная примерка активна ✦"
+        avatarPickerTitle = "Выбор аватара профиля"
+        fittingPhotoTitle = "Фото модели для примерки"
+        changeAction = "Изменить"
+        adminPanelTitle = "Панель администратора"
+        adminPanelSubtitle = "Пользователи, тикеты, уведомления и брендинг"
+        openAction = "Открыть"
+        accountSectionTitle = "Статус аккаунта"
+        guestModeBadge = "Гостевая сессия"
+        upgradeAccountAction = "Подключить аккаунт"
+        signOutAction = "Выйти из аккаунта"
+        languageSectionTitle = "Язык приложения"
+        appearanceSectionTitle = "Оформление"
+        themeSystem = "Системная"
+        themeLight = "Светлая"
+        themeDark = "Темная"
+        privacySectionTitle = "Приватность и хранение фото"
+        autoDelete24hTitle = "Автоудаление временного кэша через 24 ч"
+        autoDelete24hSubtitle = "Автоматически очищает временные файлы генерации"
+        aiConsentTitle = "Согласие на визуальную обработку"
+        aiConsentSubtitle = "Используются только выбранные вами портрет и вещь"
+        clearAllDataAction = "Удалить все фото и историю гардероба"
+        dataClearedConfirmation = "Все портреты и история примерок успешно удалены."
+        systemStatusSectionTitle = "Безопасность"
+        aiEngineOnline = "Активен"
+        encryptionStatusLabel = "Сквозное шифрование активно"
+        profileSecurityFooter = "alltryon • Сквозное шифрование"
+        plansBadge = "ALLTRYON PRO"
+        plansOutOfCreditsTag = "БЕСПЛАТНЫЕ ПРИМЕРКИ ЗАКОНЧИЛИСЬ"
+        plansUnlimitedTag = "БЕЗЛИМИТНОЕ ВИРТУАЛЬНОЕ АТЕЛЬЕ"
+        plansHeadlineTop = "Откройте безлимит"
+        plansHeadlineItalic = "вашего стиля."
+        plansCurrentPrefix = "Текущий:"
+        plansUnlimitedShort = "Безлимит ✦"
+        planFreeTitle = "Бесплатный план"
+        planWeeklyTitle = "Недельный Pro"
+        planWeeklyPeriod = "/ неделя"
+        planWeeklySub = "Безлимитная примерка • Ultra-HD качество"
+        planMonthlyTitle = "Месячный Pro"
+        planMonthlyPeriod = "/ месяц"
+        planMonthlyBadge = "ПОПУЛЯРНЫЙ"
+        planMonthlySub = "Безлимитная примерка • Приоритет • 3 вещи"
+        planYearlyTitle = "Годовой Atelier"
+        planYearlyPeriod = "/ год"
+        planYearlyBadge = "ЛУЧШАЯ ЦЕНА"
+        planYearlySub = "Все премиум-функции • VIP поддержка"
+        planBenefit1 = "Безлимитная виртуальная примерка"
+        planBenefit2 = "Комбинация до 3 вещей одновременно"
+        planBenefit3 = "Ultra-HD качество и облачный гардероб"
+        planBenefit4 = "Оплата через Apple Pay, Google Pay и банковскую карту"
+        planSubscribeCtaFormat = "Оплатить %s • %s"
+        planVerifyPaymentCta = "Проверить оплату"
+        planPendingHint = "После завершения оплаты нажмите кнопку ниже для подтверждения подписки."
+        planVerifiedSuccess = "Ваша подписка успешно активирована!"
+        planNotPaidYet = "Оплата еще не подтверждена. Пожалуйста, попробуйте чуть позже."
+        planSignInRequired = "Войдите в аккаунт для оформления подписки."
+        supportTitle = "Поддержка"
+        supportSubtitle = "Прямая связь по любым вопросам и обращениям"
+        supportNewTicket = "Новое обращение"
+        supportEmptyTitle = "Обращений пока нет"
+        supportEmptyBody = "Есть вопрос? Создайте обращение, и наша команда ответит вам в чате."
+        supportSubjectLabel = "Тема"
+        supportSubjectPlaceholder = "Например: Вопрос по подписке или примерке"
+        supportMessageLabel = "Сообщение"
+        supportMessagePlaceholder = "Опишите ваш вопрос..."
+        supportCreateCta = "Отправить"
+        supportStatusOpen = "ОТКРЫТ"
+        supportStatusResolved = "РЕШЕН"
+        supportTeamLabel = "Команда поддержки alltryon"
+        supportInputPlaceholder = "Напишите сообщение..."
+        supportSignInNotice = "Войдите в аккаунт, чтобы написать в поддержку."
+        notificationsTitle = "Уведомления"
+        notificationsSubtitle = "Новости и обновления alltryon"
+        notificationsMarkAllRead = "Прочитано"
+        notificationsEmptyTitle = "Новых уведомлений нет"
+        notificationsEmptyBody = "Новые коллекции и обновления появятся здесь"
+        adminHeaderTitle = "Панель администратора"
+        adminHeaderSubtitle = "Центр управления alltryon"
+        adminTabUsers = "Пользователи"
+        adminTabTickets = "Тикеты"
+        adminTabNotify = "Уведомления"
+        adminTabBranding = "Брендинг"
+        adminUsersSection = "Пользователи и планы"
+        adminPaymentsSection = "Последние платежи"
+        adminSaveChanges = "Сохранить"
+        adminFreeCreditsLabel = "Бесплатные кредиты"
+        adminReplyPlaceholder = "Ответ администратора..."
+        adminMarkResolved = "Отметить решенным"
+        adminReopenTicket = "Открыть снова"
+        adminBroadcastAll = "Всем пользователям"
+        adminSpecificUser = "Выбранному пользователю"
+        adminNotifTitleLabel = "Заголовок"
+        adminNotifBodyLabel = "Текст сообщения"
+        adminSendNotifCta = "Отправить уведомление"
+        adminLogoTitle = "Логотип приложения"
+        adminAndroidIconTitle = "Иконка Android"
+        adminIosIconTitle = "Иконка iOS"
+        adminUploadImageCta = "Загрузить фото"
+        adminPricingTitle = "Цены планов (AZN)"
+        adminWeeklyPriceLabel = "Недельный (AZN)"
+        adminMonthlyPriceLabel = "Месячный (AZN)"
+        adminYearlyPriceLabel = "Годовой (AZN)"
+        adminSaveConfigCta = "Сохранить настройки"
         adminSavedToast = "Изменения успешно сохранены!"
-    )
+    }
 
     fun forLanguage(language: AppLanguage): TryOnStrings = when (language) {
         AppLanguage.AZ -> Azerbaijani
