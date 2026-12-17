@@ -1,6 +1,12 @@
 import SwiftUI
 
-/// Screen: Sign In / Sign Up / Forgot Password — Burgundy Liquid Glass Edition (NO Guest Login)
+/// Screen: Sign In / Sign Up / Forgot Password — 1:1 Parity with Android `AuthScreen.kt`:
+/// - Unified Burgundy -> White Liquid Glass Ambient Backdrop
+/// - Official div-free white logo (`alltryon_logo_white`) + `YOUR DIGITAL FITTING ROOM` eyebrow
+/// - Burgundy Liquid Glass `Daxil ol | Qeydiyyat` tab capsule
+/// - Translucent Burgundy `LiquidGlassSurface` form card (NO flat white box!)
+/// - Dark-burgundy glass inputs with crisp white text, rose placeholders, and password visibility toggle
+/// - Primary Burgundy CTA, `və ya` divider, `Google ilə davam et` button, and ZERO Guest Login
 public struct AuthView: View {
     @Bindable public var viewModel: TryOnViewModel
 
@@ -25,8 +31,8 @@ public struct AuthView: View {
             LiquidGlassAmbientBackdrop()
 
             ScrollView(showsIndicators: false) {
-                VStack(spacing: 22) {
-                    Spacer().frame(height: 24)
+                VStack(spacing: 0) {
+                    Spacer().frame(height: 28)
 
                     // Official Div-Free White Logo
                     Image("alltryon_logo_white")
@@ -34,72 +40,66 @@ public struct AuthView: View {
                         .scaledToFit()
                         .frame(height: 44)
 
-                    Text("Your digital fitting room")
-                        .font(.system(size: 13, weight: .medium))
-                        .foregroundStyle(Color.white.opacity(0.84))
-                        .tracking(0.8)
+                    Text("YOUR DIGITAL FITTING ROOM")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(Color.white.opacity(0.85))
+                        .tracking(2.2)
+                        .padding(.top, 6)
 
-                    // Segmented Liquid Glass Auth Mode Tabs
-                    LiquidGlassSurface(cornerRadius: 24, darkTinted: false, shadowRadius: 8) {
-                        HStack(spacing: 4) {
-                            ForEach([AuthTab.signIn, AuthTab.signUp], id: \.self) { tab in
-                                let selected = activeTab == tab
-                                Button {
-                                    withAnimation(.spring(response: 0.28, dampingFraction: 0.78)) {
-                                        activeTab = tab
-                                        viewModel.authErrorMessage = nil
-                                        viewModel.authInfoMessage = nil
-                                    }
-                                } label: {
-                                    Text(tab.rawValue)
-                                        .font(.system(size: 13.5, weight: selected ? .bold : .medium))
-                                        .foregroundStyle(selected ? .white : LiquidGlassPalette.roseMutedText)
-                                        .frame(maxWidth: .infinity)
-                                        .padding(.vertical, 10)
-                                        .background {
-                                            if selected {
-                                                Capsule()
-                                                    .fill(Color.white.opacity(0.22))
-                                                    .overlay(Capsule().strokeBorder(LiquidGlassPalette.burgundyRimBright.opacity(0.85), lineWidth: 0.8))
-                                            }
-                                        }
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
-                        .padding(4)
+                    Spacer().frame(height: 24)
+
+                    // Segmented Liquid Glass Auth Tabs
+                    if activeTab != .forgot {
+                        authTabSelector
+                            .padding(.bottom, 18)
                     }
 
-                    // Main Frosted Liquid Glass Auth Card
-                    AtelierLiquidGlassCard(cornerRadius: 26) {
-                        VStack(spacing: 16) {
-                            Text(activeTab.rawValue)
-                                .font(.system(size: 20, weight: .bold))
-                                .foregroundStyle(LiquidGlassPalette.obsidianInk)
-                                .frame(maxWidth: .infinity, alignment: .leading)
+                    // Error Banner
+                    if let err = viewModel.authErrorMessage {
+                        errorBanner(err)
+                            .padding(.bottom, 14)
+                    }
+
+                    // Success Banner
+                    if let info = viewModel.authInfoMessage {
+                        successBanner(info)
+                            .padding(.bottom, 14)
+                    }
+
+                    // Main Translucent Burgundy Liquid Glass Form Card (matches Android AuthScreen.kt!)
+                    LiquidGlassSurface(cornerRadius: 28, darkTinted: false, shadowRadius: 14) {
+                        VStack(spacing: 14) {
+                            Text(subtitleForTab)
+                                .font(.system(size: 13))
+                                .foregroundStyle(Color.white.opacity(0.76))
+                                .padding(.bottom, 2)
 
                             if activeTab == .signUp {
-                                liquidGlassInput(title: "Ad və Soyad", text: $fullName, systemIcon: "person", isSecure: false)
+                                darkGlassInput(label: "Ad və Soyad", placeholder: "Adınız Soyadınız", text: $fullName, icon: "person", isPassword: false)
                             }
 
-                            liquidGlassInput(title: "E-poçt ünvanı", text: $email, systemIcon: "envelope", isSecure: false)
+                            darkGlassInput(label: "E-poçt ünvanı", placeholder: "ad@example.com", text: $email, icon: "envelope", isPassword: false)
 
                             if activeTab != .forgot {
-                                liquidGlassInput(title: "Şifrə", text: $password, systemIcon: "lock", isSecure: !showPassword)
+                                darkGlassInput(label: "Şifrə", placeholder: "••••••••", text: $password, icon: "lock", isPassword: true)
                             }
 
-                            if let err = viewModel.authErrorMessage {
-                                Text(err)
-                                    .font(.system(size: 12.5, weight: .medium))
-                                    .foregroundStyle(Color.red)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                            }
-
-                            if let info = viewModel.authInfoMessage {
-                                Text(info)
-                                    .font(.system(size: 12.5, weight: .medium))
-                                    .foregroundStyle(LiquidGlassPalette.burgundyPrimary)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            if activeTab == .signIn {
+                                HStack {
+                                    Spacer()
+                                    Button {
+                                        withAnimation(.easeInOut(duration: 0.2)) {
+                                            activeTab = .forgot
+                                            viewModel.authErrorMessage = nil
+                                            viewModel.authInfoMessage = nil
+                                        }
+                                    } label: {
+                                        Text("Şifrəni unutmusunuz?")
+                                            .font(.system(size: 12.5, weight: .medium))
+                                            .foregroundStyle(Color(red: 0xC7 / 255, green: 0xBA / 255, blue: 0xA7 / 255))
+                                    }
+                                    .buttonStyle(.plain)
+                                }
                             }
 
                             AtelierPrimaryButton(
@@ -115,34 +115,103 @@ public struct AuthView: View {
                                     viewModel.resetPassword(email: email)
                                 }
                             }
+                            .padding(.top, 6)
 
-                            if activeTab == .signIn {
+                            if activeTab != .forgot {
+                                // "və ya" divider
+                                HStack(spacing: 12) {
+                                    Rectangle().fill(Color.white.opacity(0.22)).frame(height: 0.8)
+                                    Text("və ya")
+                                        .font(.system(size: 12))
+                                        .foregroundStyle(Color.white.opacity(0.68))
+                                    Rectangle().fill(Color.white.opacity(0.22)).frame(height: 0.8)
+                                }
+                                .padding(.vertical, 4)
+
+                                // Google Sign-In Button (1:1 parity with Android)
                                 Button {
-                                    withAnimation { activeTab = .forgot }
+                                    viewModel.signInWithGoogle()
                                 } label: {
-                                    Text("Şifrəni unutmusunuz?")
-                                        .font(.system(size: 13, weight: .semibold))
-                                        .foregroundStyle(LiquidGlassPalette.burgundyPrimary)
+                                    LiquidGlassSurface(cornerRadius: 24, darkTinted: true, shadowRadius: 6) {
+                                        HStack(spacing: 10) {
+                                            Text("G")
+                                                .font(.system(size: 17, weight: .bold))
+                                                .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.89))
+                                            Text("Google ilə davam et")
+                                                .font(.system(size: 14.5, weight: .semibold))
+                                                .foregroundStyle(.white)
+                                        }
+                                        .frame(maxWidth: .infinity)
+                                        .frame(height: 50)
+                                    }
                                 }
                                 .buttonStyle(.plain)
-                            } else if activeTab == .forgot {
+                            } else {
                                 Button {
                                     withAnimation { activeTab = .signIn }
                                 } label: {
                                     Text("Giriş səhifəsinə qayıt")
-                                        .font(.system(size: 13, weight: .semibold))
-                                        .foregroundStyle(LiquidGlassPalette.burgundyPrimary)
+                                        .font(.system(size: 13.5, weight: .semibold))
+                                        .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.89))
                                 }
                                 .buttonStyle(.plain)
+                                .padding(.top, 4)
                             }
                         }
-                        .padding(20)
+                        .padding(.horizontal, 18)
+                        .padding(.vertical, 22)
                     }
 
-                    Spacer().frame(height: 24)
+                    Spacer().frame(height: 36)
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, 22)
             }
+        }
+    }
+
+    private var authTabSelector: some View {
+        LiquidGlassSurface(cornerRadius: 26, darkTinted: false, shadowRadius: 8) {
+            HStack(spacing: 4) {
+                ForEach([AuthTab.signIn, AuthTab.signUp], id: \.self) { tab in
+                    let selected = activeTab == tab
+                    Button {
+                        withAnimation(.spring(response: 0.28, dampingFraction: 0.78)) {
+                            activeTab = tab
+                            viewModel.authErrorMessage = nil
+                            viewModel.authInfoMessage = nil
+                        }
+                    } label: {
+                        Text(tab.rawValue)
+                            .font(.system(size: 14, weight: selected ? .semibold : .medium))
+                            .foregroundStyle(selected ? .white : Color.white.opacity(0.78))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 11)
+                            .background {
+                                if selected {
+                                    Capsule()
+                                        .fill(
+                                            LinearGradient(
+                                                colors: [Color(red: 0x8A / 255, green: 0x24 / 255, blue: 0x40 / 255), Color(red: 0x47 / 255, green: 0x08 / 255, blue: 0x18 / 255)],
+                                                startPoint: .top,
+                                                endPoint: .bottom
+                                            )
+                                        )
+                                        .overlay(Capsule().strokeBorder(LiquidGlassPalette.burgundyRimBright.opacity(0.80), lineWidth: 0.9))
+                                }
+                            }
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(4)
+        }
+    }
+
+    private var subtitleForTab: String {
+        switch activeTab {
+        case .signIn: return "Şəxsi kabinetinizə daxil olun"
+        case .signUp: return "Yeni alltryon hesabı yaradın"
+        case .forgot: return "Şifrə bərpa linki üçün e-poçtunuzu yazın"
         }
     }
 
@@ -155,32 +224,97 @@ public struct AuthView: View {
     }
 
     @ViewBuilder
-    private func liquidGlassInput(title: String, text: Binding<String>, systemIcon: String, isSecure: Bool) -> some View {
-        HStack(spacing: 10) {
-            Image(systemName: systemIcon)
-                .font(.system(size: 15, weight: .medium))
-                .foregroundStyle(LiquidGlassPalette.burgundyPrimary)
-                .frame(width: 22)
+    private func darkGlassInput(label: String, placeholder: String, text: Binding<String>, icon: String, isPassword: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(label)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(Color.white.opacity(0.84))
 
-            if isSecure {
-                SecureField(title, text: text)
+            HStack(spacing: 10) {
+                Image(systemName: icon)
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(LiquidGlassPalette.burgundyRimBright)
+                    .frame(width: 22)
+
+                if isPassword && !showPassword {
+                    SecureField(
+                        "",
+                        text: text,
+                        prompt: Text(placeholder).foregroundStyle(Color.white.opacity(0.45))
+                    )
                     .font(.system(size: 14.5))
-                    .foregroundStyle(LiquidGlassPalette.obsidianInk)
-            } else {
-                TextField(title, text: text)
+                    .foregroundStyle(.white)
+                } else {
+                    TextField(
+                        "",
+                        text: text,
+                        prompt: Text(placeholder).foregroundStyle(Color.white.opacity(0.45))
+                    )
                     .font(.system(size: 14.5))
-                    .foregroundStyle(LiquidGlassPalette.obsidianInk)
+                    .foregroundStyle(.white)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
+                }
+
+                if isPassword {
+                    Button {
+                        showPassword.toggle()
+                    } label: {
+                        Image(systemName: showPassword ? "eye.slash" : "eye")
+                            .font(.system(size: 15))
+                            .foregroundStyle(Color.white.opacity(0.72))
+                    }
+                    .buttonStyle(.plain)
+                }
             }
+            .padding(.horizontal, 14)
+            .frame(height: 50)
+            .background(Color(red: 0x26 / 255, green: 0x04 / 255, blue: 0x0E / 255).opacity(0.55))
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(LiquidGlassPalette.burgundyRimBright.opacity(0.45), lineWidth: 1)
+            )
         }
-        .padding(.horizontal, 14)
-        .frame(height: 50)
-        .background(Color.white.opacity(0.68))
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    private func errorBanner(_ message: String) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: "exclamationmark.circle")
+                .foregroundStyle(Color(red: 1.0, green: 0.42, blue: 0.42))
+            Text(message)
+                .font(.system(size: 12.5))
+                .foregroundStyle(Color(red: 1.0, green: 0.83, blue: 0.83))
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button {
+                viewModel.authErrorMessage = nil
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(Color(red: 1.0, green: 0.83, blue: 0.83))
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(12)
+        .background(Color(red: 0x3B / 255, green: 0x12 / 255, blue: 0x15 / 255).opacity(0.92))
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(LiquidGlassPalette.burgundyRimBright.opacity(0.65), lineWidth: 1)
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(Color(red: 0xF4 / 255, green: 0x3F / 255, blue: 0x5E / 255).opacity(0.60), lineWidth: 1)
         )
+    }
+
+    private func successBanner(_ message: String) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: "checkmark.circle")
+                .foregroundStyle(Color.green)
+            Text(message)
+                .font(.system(size: 12.5))
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(12)
+        .background(Color(red: 0x0F / 255, green: 0x3A / 255, blue: 0x26 / 255).opacity(0.90))
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }

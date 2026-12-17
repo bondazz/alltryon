@@ -55,6 +55,8 @@ jobs:
           mkdir -p Payload
           APP_PATH=$(find build/Build/Products/Release-iphoneos -name "*.app" -maxdepth 2 | head -n 1)
           echo "Found app bundle: $APP_PATH"
+          ls -la "$APP_PATH"
+          plutil -p "$APP_PATH/Info.plist" | grep -E "UILaunch|UIRequiresFullScreen|UIStatusBar" || true
           cp -R "$APP_PATH" Payload/
           zip -r -y alltryon-ios-unsigned.ipa Payload
 

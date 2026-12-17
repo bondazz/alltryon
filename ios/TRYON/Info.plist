@@ -35,6 +35,8 @@
     <string>TRYON accesses your photo library so you can select a portrait or garment photo for virtual fitting.</string>
     <key>NSPhotoLibraryAddUsageDescription</key>
     <string>TRYON saves your high-resolution virtual try-on looks directly to your photo library.</string>
+    <key>UILaunchStoryboardName</key>
+    <string>LaunchScreen</string>
     <key>UILaunchScreen</key>
     <dict/>
     <key>UIRequiresFullScreen</key>
