@@ -43,6 +43,11 @@ public struct RootCoordinatorView: View {
                 viewModel.showPhotoSetupSheet = false
             }
         }
+        .fullScreenCover(isPresented: $viewModel.showPaywallSheet) {
+            SubscriptionPlansView(viewModel: viewModel) {
+                viewModel.showPaywallSheet = false
+            }
+        }
     }
 
     private var mainAppShell: some View {

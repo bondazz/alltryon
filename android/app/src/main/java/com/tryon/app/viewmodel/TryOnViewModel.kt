@@ -92,7 +92,10 @@ data class TryOnUiState(
     val authLoading: Boolean = false,
     val authErrorMessage: String? = null,
     val authSuccessMessage: String? = null,
-    val transientToastMessage: String? = null
+    val transientToastMessage: String? = null,
+    val freeTryOnRemaining: Int = 5,
+    val subscriptionPlan: com.tryon.app.ui.screens.SubscriptionPlanTier = com.tryon.app.ui.screens.SubscriptionPlanTier.FREE,
+    val showPaywallSheet: Boolean = false
 ) {
     val filteredGarments: List<GarmentItem>
         get() = garments.filter { item ->
@@ -158,6 +161,8 @@ class TryOnViewModel(
             activeTryOnResult = initialSampleResult,
             chatSessions = defaultChatSessions(),
             isAuthenticated = isStoredAuthenticated,
+            freeTryOnRemaining = tokenStorage?.getFreeTryOnRemaining() ?: 5,
+            subscriptionPlan = com.tryon.app.ui.screens.SubscriptionPlanTier.fromDbKey(tokenStorage?.getSubscriptionPlanKey()),
             userAccount = UserAccount(
                 id = currentUserId,
                 displayName = storedName,
@@ -1050,8 +1055,24 @@ class TryOnViewModel(
         _uiState.update { it.copy(splitCurtainFraction = fraction.coerceIn(0.05f, 0.95f)) }
     }
 
+    fun openPaywall(show: Boolean) {
+        _uiState.update { it.copy(showPaywallSheet = show) }
+    }
+
+    fun activateSubscriptionPlan(plan: com.tryon.app.ui.screens.SubscriptionPlanTier) {
+        tokenStorage?.saveSubscriptionPlanKey(plan.dbKey)
+        _uiState.update { it.copy(subscriptionPlan = plan, showPaywallSheet = false) }
+    }
+
     fun startTryOnGeneration() {
         if (_uiState.value.generationJobState is GenerationJobState.Running) {
+            return
+        }
+        val currentSnapshot = _uiState.value
+        if (currentSnapshot.subscriptionPlan == com.tryon.app.ui.screens.SubscriptionPlanTier.FREE &&
+            currentSnapshot.freeTryOnRemaining <= 0
+        ) {
+            _uiState.update { it.copy(showPaywallSheet = true) }
             return
         }
         generationJob?.cancel()
@@ -1165,12 +1186,20 @@ class TryOnViewModel(
 
             _uiState.update { current ->
                 val isUserAwayFromStudio = current.activeTab != MainTab.STUDIO
+                val nextRemaining = if (current.subscriptionPlan == com.tryon.app.ui.screens.SubscriptionPlanTier.FREE) {
+                    (current.freeTryOnRemaining - 1).coerceAtLeast(0).also {
+                        tokenStorage?.saveFreeTryOnRemaining(it)
+                    }
+                } else {
+                    current.freeTryOnRemaining
+                }
                 current.copy(
                     generationJobState = GenerationJobState.Completed(completedResult),
                     activeTryOnResult = completedResult,
                     savedTryOnResults = listOf(completedResult) + current.savedTryOnResults,
                     splitCurtainFraction = 0.50f,
-                    showBackgroundCompletionBanner = isUserAwayFromStudio
+                    showBackgroundCompletionBanner = isUserAwayFromStudio,
+                    freeTryOnRemaining = nextRemaining
                 )
             }
 

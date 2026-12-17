@@ -213,7 +213,7 @@ fun StudioHomeScreen(
                                 .background(LiquidGlassPalette.BurgundyRimBright.copy(alpha = 0.30f))
                         )
 
-                        // User Avatar: tap opens Profile, LONG-PRESS unfurls slow-motion Liquid Glass Avatar Picker!
+                        // User Avatar: single-tap unfurls slow-motion Liquid Glass 12-Avatar Picker!
                         Box(
                             modifier = Modifier
                                 .size(36.dp)
@@ -223,13 +223,10 @@ fun StudioHomeScreen(
                                     color = LiquidGlassPalette.BurgundyRimBright.copy(alpha = 0.85f),
                                     shape = CircleShape
                                 )
-                                .combinedClickable(
-                                    onClick = { onOpenProfile() },
-                                    onLongClick = {
-                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                        showQuickAvatarMenu = !showQuickAvatarMenu
-                                    }
-                                )
+                                .clickable {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    showQuickAvatarMenu = !showQuickAvatarMenu
+                                }
                         ) {
                             Image(
                                 painter = painterResource(

@@ -50,6 +50,7 @@ public struct LiquidGlassAmbientBackdrop: View {
                 endRadius: 340
             )
         }
+        .drawingGroup()
         .ignoresSafeArea()
     }
 }

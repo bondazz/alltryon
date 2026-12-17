@@ -70,6 +70,7 @@ import com.tryon.app.ui.screens.OnboardingScreen
 import com.tryon.app.ui.screens.PhotoSetupScreen
 import com.tryon.app.ui.screens.ProfileSettingsScreen
 import com.tryon.app.ui.screens.StudioHomeScreen
+import com.tryon.app.ui.screens.SubscriptionPlansScreen
 import com.tryon.app.ui.screens.TryOnStudioScreen
 import com.tryon.app.ui.screens.WardrobeScreen
 import com.tryon.app.ui.theme.LocalTryOnColors
@@ -138,6 +139,15 @@ fun TryOnAppRoot(
                             onGoogleSignIn = viewModel::signInWithGoogle,
                             onContinueAsGuest = viewModel::continueAsGuest,
                             onClearMessages = viewModel::clearAuthMessages
+                        )
+                    }
+
+                    uiState.showPaywallSheet -> {
+                        SubscriptionPlansScreen(
+                            currentPlan = uiState.subscriptionPlan,
+                            freeRemaining = uiState.freeTryOnRemaining,
+                            onSelectPlan = viewModel::activateSubscriptionPlan,
+                            onClose = { viewModel.openPaywall(false) }
                         )
                     }
 
@@ -315,6 +325,7 @@ fun TryOnAppRoot(
                                                     uiState = uiState,
                                                     onBack = { viewModel.handleBackNavigation() },
                                                     onOpenPhotoSetup = { viewModel.openPhotoSetup(true) },
+                                                    onOpenPlans = { viewModel.openPaywall(true) },
                                                     onSelectLanguage = viewModel::setLanguage,
                                                     onSelectTheme = viewModel::setThemePreference,
                                                     onSelectAvatarPreset = viewModel::selectAvatarPreset,

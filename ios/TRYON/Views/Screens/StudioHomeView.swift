@@ -96,10 +96,7 @@ public struct StudioHomeView: View {
                             Circle().strokeBorder(LiquidGlassPalette.burgundyRimBright.opacity(0.85), lineWidth: 1.1)
                         )
                         .onTapGesture {
-                            viewModel.activeTab = .profile
-                        }
-                        .onLongPressGesture(minimumDuration: 0.35) {
-                            withAnimation(.easeInOut(duration: 0.55)) {
+                            withAnimation(.easeInOut(duration: 0.42)) {
                                 showAvatarDropdown.toggle()
                             }
                         }

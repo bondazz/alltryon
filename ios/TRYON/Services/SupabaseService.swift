@@ -1,8 +1,8 @@
 import Foundation
 
 public enum SupabaseConfig {
-    public static let url = "https://mukughxvmylfaogwiygo.supabase.co"
-    public static let anonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im11a3VnaHh2bXlsZmFvZ3dpeWdvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM2ODIxNDQsImV4cCI6MjEwOTI1ODE0NH0.q1qWW4EzceC_gMPrRThK9ZOR1wg2zk1Mtp-IBedinjs"
+    public static let url = "https://vroszfbdcrnxwlehvtbf.supabase.co"
+    public static let anonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZyb3N6ZmJkY3JueHdsZWh2dGJmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNTM0MzIsImV4cCI6MjExMTkyOTQzMn0.AcemJkfFCww9HJmLA7Ctln2PZAQylkDzV9GKwND4IL0"
 }
 
 public struct SupabaseAuthSession: Sendable {
@@ -97,10 +97,12 @@ public final class SupabaseService: Sendable {
         themePreference: String,
         avatarPresetIndex: Int,
         autoDelete24h: Bool,
+        freeTryOnRemaining: Int = 5,
+        subscriptionPlan: String = "free",
         accessToken: String? = nil
     ) async {
         do {
-            var req = try makeRequest(path: "/rest/v1/profiles", method: "POST", accessToken: accessToken)
+            var req = try makeRequest(path: "/rest/v1/alltryon_profiles", method: "POST", accessToken: accessToken)
             req.setValue("resolution=merge-duplicates", forHTTPHeaderField: "Prefer")
             req.httpBody = try JSONSerialization.data(withJSONObject: [
                 "id": userId,
@@ -108,7 +110,9 @@ public final class SupabaseService: Sendable {
                 "preferred_language": languageCode,
                 "theme_preference": themePreference,
                 "avatar_preset_index": avatarPresetIndex,
-                "auto_delete_24h": autoDelete24h
+                "auto_delete_24h": autoDelete24h,
+                "free_tryon_remaining": freeTryOnRemaining,
+                "subscription_plan": subscriptionPlan
             ])
             _ = try? await URLSession.shared.data(for: req)
         } catch {}
@@ -124,7 +128,7 @@ public final class SupabaseService: Sendable {
         accessToken: String? = nil
     ) async {
         do {
-            var req = try makeRequest(path: "/rest/v1/portraits", method: "POST", accessToken: accessToken)
+            var req = try makeRequest(path: "/rest/v1/alltryon_portraits", method: "POST", accessToken: accessToken)
             req.setValue("resolution=merge-duplicates", forHTTPHeaderField: "Prefer")
             req.httpBody = try JSONSerialization.data(withJSONObject: [
                 "id": id,
@@ -138,7 +142,7 @@ public final class SupabaseService: Sendable {
 
     public func deletePortrait(id: String, accessToken: String? = nil) async {
         do {
-            let req = try makeRequest(path: "/rest/v1/portraits?id=eq.\(id)", method: "DELETE", accessToken: accessToken)
+            let req = try makeRequest(path: "/rest/v1/alltryon_portraits?id=eq.\(id)", method: "DELETE", accessToken: accessToken)
             _ = try? await URLSession.shared.data(for: req)
         } catch {}
     }
@@ -154,7 +158,7 @@ public final class SupabaseService: Sendable {
         accessToken: String? = nil
     ) async {
         do {
-            var req = try makeRequest(path: "/rest/v1/garments", method: "POST", accessToken: accessToken)
+            var req = try makeRequest(path: "/rest/v1/alltryon_garments", method: "POST", accessToken: accessToken)
             req.setValue("resolution=merge-duplicates", forHTTPHeaderField: "Prefer")
             req.httpBody = try JSONSerialization.data(withJSONObject: [
                 "id": id,
@@ -169,7 +173,7 @@ public final class SupabaseService: Sendable {
 
     public func deleteGarment(id: String, accessToken: String? = nil) async {
         do {
-            let req = try makeRequest(path: "/rest/v1/garments?id=eq.\(id)", method: "DELETE", accessToken: accessToken)
+            let req = try makeRequest(path: "/rest/v1/alltryon_garments?id=eq.\(id)", method: "DELETE", accessToken: accessToken)
             _ = try? await URLSession.shared.data(for: req)
         } catch {}
     }
@@ -185,7 +189,7 @@ public final class SupabaseService: Sendable {
         accessToken: String? = nil
     ) async {
         do {
-            var req = try makeRequest(path: "/rest/v1/tryon_results", method: "POST", accessToken: accessToken)
+            var req = try makeRequest(path: "/rest/v1/alltryon_results", method: "POST", accessToken: accessToken)
             req.setValue("resolution=merge-duplicates", forHTTPHeaderField: "Prefer")
             req.httpBody = try JSONSerialization.data(withJSONObject: [
                 "id": id,

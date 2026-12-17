@@ -35,6 +35,7 @@ import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PersonOutline
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -75,6 +76,7 @@ fun ProfileSettingsScreen(
     uiState: TryOnUiState,
     onBack: () -> Unit = {},
     onOpenPhotoSetup: () -> Unit = {},
+    onOpenPlans: () -> Unit = {},
     onSelectLanguage: (AppLanguage) -> Unit,
     onSelectTheme: (ThemePreference) -> Unit,
     onSelectAvatarPreset: (Int) -> Unit = {},
@@ -217,6 +219,73 @@ fun ProfileSettingsScreen(
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                         )
                     }
+                }
+            }
+        }
+
+        // 2a. Subscription Plan & Free Try-On Credits Card
+        AtelierHairlineCard(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    LiquidGlassSurface(
+                        modifier = Modifier.size(44.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        cornerRadiusForMeniscus = 14.dp,
+                        elevation = 4.dp,
+                        darkTinted = true
+                    ) {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Outlined.WorkspacePremium,
+                                contentDescription = null,
+                                tint = Color(0xFFFFD5E2),
+                                modifier = Modifier.size(21.dp)
+                            )
+                        }
+                    }
+
+                    Column {
+                        Text(
+                            text = uiState.subscriptionPlan.title,
+                            fontSize = 14.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.primaryText
+                        )
+                        Text(
+                            text = if (uiState.subscriptionPlan == SubscriptionPlanTier.FREE)
+                                "${uiState.freeTryOnRemaining} / 5 pulsuz Try-On qalıb"
+                            else
+                                "Limitsiz AI Virtual Try-On aktivdir ✦",
+                            fontSize = 12.sp,
+                            color = colors.secondaryText
+                        )
+                    }
+                }
+
+                LiquidGlassSurface(
+                    modifier = Modifier.clickable { onOpenPlans() },
+                    shape = CircleShape,
+                    cornerRadiusForMeniscus = 16.dp,
+                    elevation = 4.dp,
+                    darkTinted = true
+                ) {
+                    Text(
+                        text = "Planlar",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.White,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
+                    )
                 }
             }
         }

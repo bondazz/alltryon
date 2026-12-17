@@ -55,6 +55,9 @@ public final class TryOnViewModel {
     public var currentResult: TryOnResultItem? = nil
     public var showPhotoSetupSheet: Bool = false
     public var showGarmentSourceSheet: Bool = false
+    public var showPaywallSheet: Bool = false
+    public var freeTryOnRemaining: Int
+    public var subscriptionPlan: SubscriptionPlanTier
 
     // MARK: - Wardrobe, Notifications & AI Chat
     public var savedLooks: [TryOnResultItem] = []
@@ -79,6 +82,9 @@ public final class TryOnViewModel {
         static let portraitsData = "com.tryon.atelier.savedPortraits"
         static let garmentsData = "com.tryon.atelier.savedGarments"
         static let deletedIds = "com.tryon.atelier.deletedIds"
+        static let freeCredits = "com.tryon.atelier.freeTryOnRemaining"
+        static let freeCreditsInit = "com.tryon.atelier.freeTryOnInitialized"
+        static let subPlan = "com.tryon.atelier.subscriptionPlan"
     }
 
     public init(skipSplashForTesting: Bool = false) {
@@ -102,6 +108,16 @@ public final class TryOnViewModel {
 
         // Default OFF for 24h auto-delete
         self.autoDeletePhotosAfter24h = ud.bool(forKey: Keys.autoDelete24h)
+
+        // 5 Free Try-On Credits on first registration + Subscription Plan
+        if !ud.bool(forKey: Keys.freeCreditsInit) {
+            ud.set(5, forKey: Keys.freeCredits)
+            ud.set(true, forKey: Keys.freeCreditsInit)
+            self.freeTryOnRemaining = 5
+        } else {
+            self.freeTryOnRemaining = max(0, ud.integer(forKey: Keys.freeCredits))
+        }
+        self.subscriptionPlan = SubscriptionPlanTier(rawValue: ud.string(forKey: Keys.subPlan) ?? "free") ?? .free
 
         // Persisted avatar preset (1..12)
         let savedAvatar = ud.integer(forKey: Keys.avatarIndex)
@@ -506,9 +522,33 @@ public final class TryOnViewModel {
 
     // MARK: - OpenAI Try-On Generation (`gpt-image-2.5-sunburst` + `flare` fallback)
 
+    public func activateSubscriptionPlan(_ plan: SubscriptionPlanTier) {
+        subscriptionPlan = plan
+        UserDefaults.standard.set(plan.rawValue, forKey: Keys.subPlan)
+        Task {
+            await SupabaseService.shared.syncUserProfile(
+                userId: userId,
+                fullName: userDisplayName,
+                languageCode: "az",
+                themePreference: appearancePreference.rawValue,
+                avatarPresetIndex: avatarPresetIndex,
+                autoDelete24h: autoDeletePhotosAfter24h,
+                freeTryOnRemaining: freeTryOnRemaining,
+                subscriptionPlan: plan.rawValue,
+                accessToken: accessToken
+            )
+        }
+    }
+
     public func generateTryOn() {
         guard !isGenerating else { return }
         generationErrorMessage = nil
+
+        // Gate: 5 free Try-On credits for free users -> open Weekly/Monthly/Yearly Paywall when 0!
+        if subscriptionPlan == .free && freeTryOnRemaining <= 0 {
+            showPaywallSheet = true
+            return
+        }
 
         guard let primaryGarment = selectedGarment else {
             generationErrorMessage = "Zəhmət olmasa əvvəlcə ən azı 1 geyim seçin."
@@ -566,6 +606,23 @@ public final class TryOnViewModel {
                 )
                 currentResult = result
                 isGenerating = false
+
+                // Decrement 1 free credit if on Free plan
+                if subscriptionPlan == .free {
+                    freeTryOnRemaining = max(0, freeTryOnRemaining - 1)
+                    UserDefaults.standard.set(freeTryOnRemaining, forKey: Keys.freeCredits)
+                    await SupabaseService.shared.syncUserProfile(
+                        userId: userId,
+                        fullName: userDisplayName,
+                        languageCode: "az",
+                        themePreference: appearancePreference.rawValue,
+                        avatarPresetIndex: avatarPresetIndex,
+                        autoDelete24h: autoDeletePhotosAfter24h,
+                        freeTryOnRemaining: freeTryOnRemaining,
+                        subscriptionPlan: subscriptionPlan.rawValue,
+                        accessToken: accessToken
+                    )
+                }
 
                 if let url = uploadedUrl {
                     await SupabaseService.shared.insertTryOnResult(

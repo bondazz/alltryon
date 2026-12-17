@@ -177,6 +177,26 @@ class KeystoreTokenStorage(context: Context) {
         prefs.edit().putStringSet(KEY_DELETED_GARMENT_IDS, current).apply()
     }
 
+    fun getFreeTryOnRemaining(): Int {
+        if (!prefs.contains("free_tryon_remaining_v1")) {
+            prefs.edit().putInt("free_tryon_remaining_v1", 5).apply()
+            return 5
+        }
+        return prefs.getInt("free_tryon_remaining_v1", 5).coerceAtLeast(0)
+    }
+
+    fun saveFreeTryOnRemaining(remaining: Int) {
+        prefs.edit().putInt("free_tryon_remaining_v1", remaining.coerceAtLeast(0)).apply()
+    }
+
+    fun getSubscriptionPlanKey(): String {
+        return prefs.getString("subscription_plan_key_v1", "free") ?: "free"
+    }
+
+    fun saveSubscriptionPlanKey(planKey: String) {
+        prefs.edit().putString("subscription_plan_key_v1", planKey).apply()
+    }
+
     fun isOnboardingCompleted(): Boolean {
         return prefs.getBoolean(KEY_ONBOARDING_DONE, false)
     }

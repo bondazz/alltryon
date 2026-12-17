@@ -19,6 +19,7 @@ public struct ProfileSettingsView: View {
             VStack(alignment: .leading, spacing: 16) {
                 headerSection
                 identityCard
+                subscriptionPlanCard
                 avatarPickerCard
                 modelPhotoCard
                 preferencesCard
@@ -87,6 +88,43 @@ public struct ProfileSettingsView: View {
                 Spacer()
             }
             .padding(16)
+        }
+    }
+
+    private var subscriptionPlanCard: some View {
+        AtelierLiquidGlassCard(cornerRadius: 22) {
+            HStack(spacing: 12) {
+                LiquidGlassSurface(cornerRadius: 14, darkTinted: true, shadowRadius: 4) {
+                    Image(systemName: "crown")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.89))
+                        .frame(width: 44, height: 44)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(viewModel.subscriptionPlan.title)
+                        .font(.system(size: 14.5, weight: .bold))
+                        .foregroundStyle(LiquidGlassPalette.obsidianInk)
+                    Text(viewModel.subscriptionPlan == .free
+                         ? "\(viewModel.freeTryOnRemaining) / 5 pulsuz Try-On qalıb"
+                         : "Limitsiz AI Virtual Try-On aktivdir ✦")
+                        .font(.system(size: 12))
+                        .foregroundStyle(LiquidGlassPalette.mutedSlateInk)
+                }
+                Spacer()
+                Button {
+                    viewModel.showPaywallSheet = true
+                } label: {
+                    LiquidGlassSurface(cornerRadius: 16, darkTinted: true, shadowRadius: 4) {
+                        Text("Planlar")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 7)
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(14)
         }
     }
 

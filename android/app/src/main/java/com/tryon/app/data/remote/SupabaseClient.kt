@@ -42,8 +42,8 @@ data class SupabaseAuthResult(
 )
 
 object SupabaseConfig {
-    var SUPABASE_URL: String = System.getenv("SUPABASE_URL") ?: "https://mukughxvmylfaogwiygo.supabase.co"
-    var SUPABASE_ANON_KEY: String = System.getenv("SUPABASE_ANON_KEY") ?: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im11a3VnaHh2bXlsZmFvZ3dpeWdvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM2ODIxNDQsImV4cCI6MjEwOTI1ODE0NH0.q1qWW4EzceC_gMPrRThK9ZOR1wg2zk1Mtp-IBedinjs"
+    var SUPABASE_URL: String = System.getenv("SUPABASE_URL") ?: "https://vroszfbdcrnxwlehvtbf.supabase.co"
+    var SUPABASE_ANON_KEY: String = System.getenv("SUPABASE_ANON_KEY") ?: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZyb3N6ZmJkY3JueHdsZWh2dGJmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNTM0MzIsImV4cCI6MjExMTkyOTQzMn0.AcemJkfFCww9HJmLA7Ctln2PZAQylkDzV9GKwND4IL0"
     var SUPABASE_SERVICE_KEY: String = System.getenv("SUPABASE_SERVICE_ROLE_KEY") ?: ""
 
     // Storage Buckets
@@ -80,10 +80,14 @@ class SupabaseService(
     }
 
     private fun buildRequest(path: String, useServiceKey: Boolean = true): Request.Builder {
-        val token = if (useServiceKey) SupabaseConfig.SUPABASE_SERVICE_KEY else SupabaseConfig.SUPABASE_ANON_KEY
+        val token = if (useServiceKey && SupabaseConfig.SUPABASE_SERVICE_KEY.isNotBlank()) {
+            SupabaseConfig.SUPABASE_SERVICE_KEY
+        } else {
+            SupabaseConfig.SUPABASE_ANON_KEY
+        }
         return Request.Builder()
             .url("${SupabaseConfig.SUPABASE_URL.trimEnd('/')}$path")
-            .header("apikey", token)
+            .header("apikey", SupabaseConfig.SUPABASE_ANON_KEY)
             .header("Authorization", "Bearer $token")
             .header("Accept", "application/json")
     }
@@ -105,7 +109,7 @@ class SupabaseService(
                 put("theme_preference", theme.name.lowercase())
             }.toString()
 
-            val request = buildRequest("/rest/v1/profiles")
+            val request = buildRequest("/rest/v1/alltryon_profiles", useServiceKey = false)
                 .header("Content-Type", "application/json")
                 .header("Prefer", "resolution=merge-duplicates")
                 .post(jsonBody.toRequestBody("application/json".toMediaType()))
