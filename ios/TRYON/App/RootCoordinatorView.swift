@@ -1,11 +1,12 @@
 import SwiftUI
 
-/// Root Coordinator — 100% Parity with Android (`TryOnAppRoot.kt`):
+/// Root Coordinator — 1:1 Parity with Android (`TryOnAppRoot.kt`):
 /// - Cold-start silent 120fps splash video (plays ONCE per process launch, never on background resume)
-/// - Burgundy Liquid Glass AuthView (NO Guest Login)
+/// - Burgundy Liquid Glass AuthView (Email + Google OAuth deep-link)
 /// - Unified Burgundy -> White Ambient Backdrop behind all 5 pre-warmed tabs for 0ms instant switching
 /// - NotificationCenterView rendered inside main shell so LiquidWaterBottomBar remains visible
-/// - LiquidWaterBottomBar automatically hides when keyboard is open in AI Chat
+/// - LiquidWaterBottomBar automatically hides when keyboard is open in Support Chat
+/// - Admin Panel presented as fullScreenCover when `currentUser.isAdmin == true`
 public struct RootCoordinatorView: View {
     @Bindable public var viewModel: TryOnViewModel
     @State private var isChatKeyboardOpen: Bool = false
@@ -37,7 +38,9 @@ public struct RootCoordinatorView: View {
                 mainAppShell
             }
         }
-        .preferredColorScheme(viewModel.appearancePreference.colorScheme)
+        .onOpenURL { url in
+            viewModel.handleIncomingURL(url)
+        }
         .sheet(isPresented: $viewModel.showPhotoSetupSheet) {
             PhotoSetupView(viewModel: viewModel) {
                 viewModel.showPhotoSetupSheet = false
@@ -46,6 +49,11 @@ public struct RootCoordinatorView: View {
         .fullScreenCover(isPresented: $viewModel.showPaywallSheet) {
             SubscriptionPlansView(viewModel: viewModel) {
                 viewModel.showPaywallSheet = false
+            }
+        }
+        .fullScreenCover(isPresented: $viewModel.showAdminPanel) {
+            AdminPanelView(viewModel: viewModel) {
+                viewModel.showAdminPanel = false
             }
         }
     }
@@ -84,7 +92,7 @@ public struct RootCoordinatorView: View {
                 }
             }
 
-            // Hide Waterline Bottom Navbar when typing in AI Chat; show everywhere else (including Notifications!)
+            // Hide Waterline Bottom Navbar when typing in Support Chat; show everywhere else (including Notifications!)
             let hideBottomBar = !viewModel.showNotificationScreen && viewModel.activeTab == .chat && isChatKeyboardOpen
             if !hideBottomBar {
                 LiquidWaterBottomBar(activeTab: $viewModel.activeTab) { selected in
@@ -92,6 +100,9 @@ public struct RootCoordinatorView: View {
                         viewModel.showNotificationScreen = false
                     }
                     viewModel.activeTab = selected
+                    if selected == .chat {
+                        Task { await viewModel.loadSupportTickets() }
+                    }
                 }
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }

@@ -3,14 +3,15 @@ import SwiftUI
 private struct EditorialOnboardingSlide: Identifiable {
     let id: Int
     let imageName: String
-    let eyebrow: String
-    let titleLine1: String
-    let titleLine2Italic: String
-    let subtitle: String
+    let eyebrowKey: L10nKey
+    let titleLine1Key: L10nKey
+    let titleLine2ItalicKey: L10nKey
+    let subtitleKey: L10nKey
 }
 
-/// Screen 02: Full-Bleed Edge-to-Edge Editorial Onboarding (First Install Only — right after Splash)
+/// Screen 02: Full-Bleed Edge-to-Edge Editorial Onboarding — Fully localized across AZ/EN/TR/RU
 public struct OnboardingView: View {
+    @Environment(LocalizationManager.self) private var l10n
     public let onComplete: () -> Void
 
     @State private var currentPage: Int = 0
@@ -19,26 +20,26 @@ public struct OnboardingView: View {
         EditorialOnboardingSlide(
             id: 0,
             imageName: "onboarding_step_1",
-            eyebrow: "YOUR DIGITAL FITTING ROOM",
-            titleLine1: "Upload your",
-            titleLine2Italic: "photo.",
-            subtitle: "Öz şəklinizi yükləyin və ya canlı kamera ilə saniyələr ərzində çəkin."
+            eyebrowKey: .homeEyebrow,
+            titleLine1Key: .onboardingSlide1Line1,
+            titleLine2ItalicKey: .onboardingSlide1Line2,
+            subtitleKey: .onboardingStep1Body
         ),
         EditorialOnboardingSlide(
             id: 1,
             imageName: "onboarding_step_2",
-            eyebrow: "CAPTURE ANY GARMENT",
-            titleLine1: "Choose any",
-            titleLine2Italic: "outfit.",
-            subtitle: "Mağazadan, qalereyadan və ya brend kolleksiyalarından istənilən geyimi seçin."
+            eyebrowKey: .onboardingSlide2Eyebrow,
+            titleLine1Key: .onboardingSlide2Line1,
+            titleLine2ItalicKey: .onboardingSlide2Line2,
+            subtitleKey: .onboardingStep2Body
         ),
         EditorialOnboardingSlide(
             id: 2,
             imageName: "onboarding_step_3",
-            eyebrow: "AI ATELIER SYNTHESIS",
-            titleLine1: "Looks better",
-            titleLine2Italic: "on you.",
-            subtitle: "Süni intellekt geyimi üzünüzü və duruşunuzu dəyişmədən üzərinizdə canlandırır."
+            eyebrowKey: .onboardingSlide3Eyebrow,
+            titleLine1Key: .homeHeroLine1,
+            titleLine2ItalicKey: .homeHeroLine2,
+            subtitleKey: .onboardingStep3Body
         )
     ]
 
@@ -51,7 +52,6 @@ public struct OnboardingView: View {
             Color(red: 0x34 / 255, green: 0x03 / 255, blue: 0x10 / 255)
                 .ignoresSafeArea()
 
-            // Edge-to-edge full-screen swipeable editorial slides
             GeometryReader { geo in
                 TabView(selection: $currentPage) {
                     ForEach(slides) { slide in
@@ -82,7 +82,6 @@ public struct OnboardingView: View {
             }
             .ignoresSafeArea()
 
-            // Safe-area-aware Overlay UI
             VStack {
                 topBar
                 Spacer()
@@ -101,8 +100,8 @@ public struct OnboardingView: View {
             Spacer()
 
             Button(action: onComplete) {
-                LiquidGlassSurface(cornerRadius: 18, darkTinted: false, shadowRadius: 6) {
-                    Text("Keç")
+                LiquidGlassSurface(cornerRadius: 18, darkTinted: false, shadowRadius: 0) {
+                    Text(l10n.t(.onboardingSkip))
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 16)
@@ -120,23 +119,23 @@ public struct OnboardingView: View {
         let isLastPage = currentPage == slides.count - 1
 
         return VStack(alignment: .leading, spacing: 14) {
-            Text(activeSlide.eyebrow)
+            Text(l10n.t(activeSlide.eyebrowKey))
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(Color.white.opacity(0.86))
                 .tracking(1.8)
 
             VStack(alignment: .leading, spacing: -5) {
-                Text(activeSlide.titleLine1)
+                Text(l10n.t(activeSlide.titleLine1Key))
                     .font(.system(size: 36, weight: .bold))
                     .foregroundStyle(.white)
                     .tracking(-1.0)
-                Text(activeSlide.titleLine2Italic)
+                Text(l10n.t(activeSlide.titleLine2ItalicKey))
                     .font(.system(size: 38, weight: .light, design: .serif))
                     .italic()
                     .foregroundStyle(.white)
             }
 
-            Text(activeSlide.subtitle)
+            Text(l10n.t(activeSlide.subtitleKey))
                 .font(.system(size: 14.5))
                 .foregroundStyle(Color.white.opacity(0.84))
                 .lineSpacing(3)
@@ -173,9 +172,9 @@ public struct OnboardingView: View {
                         }
                     }
                 } label: {
-                    LiquidGlassSurface(cornerRadius: 28, darkTinted: isLastPage, shadowRadius: 10) {
+                    LiquidGlassSurface(cornerRadius: 28, darkTinted: isLastPage, shadowRadius: 0) {
                         HStack(spacing: 8) {
-                            Text(isLastPage ? "Başla" : "Növbəti")
+                            Text(isLastPage ? l10n.t(.homeStartCTA) : l10n.t(.onboardingContinue))
                                 .font(.system(size: 15, weight: .semibold))
                                 .foregroundStyle(.white)
                             Image(systemName: isLastPage ? "sparkles" : "arrow.right")

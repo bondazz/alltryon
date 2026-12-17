@@ -4,15 +4,13 @@ import PhotosUI
 import UIKit
 #endif
 
-/// Screen 06: Virtual Try-On Studio — 100% Parity with Android:
-/// - Top horizontal slots: Model + Garment 1 + Garment 2 + Garment 3 (+ Əlavə et)
-/// - Large Liquid Glass Canvas:
-///   - Shows pure WebGL1 "Mesh Drift" Shader (`MeshDriftShaderView`) with ZERO text overlay during AI generation
-///   - Shows generated result with "✦ ALLTRYON NƏTİCƏ" Liquid Glass pill, Zoom, and "Yadda Saxla (R2)"
-/// - Primary "Virtual Sınağa Başla ✦" button + Save & Share Liquid Glass buttons
-/// - Garment Source Bottom Sheet (Explore, Gallery)
+/// Screen 06: Virtual Try-On Studio — 1:1 Parity with Android:
+/// - Top horizontal slots: Model + Garment 1 + Garment 2 + Garment 3 (+ Add)
+/// - Large Liquid Glass Canvas with pure WebGL1 Mesh Drift Shader during generation
+/// - Fully localized across AZ/EN/TR/RU with zero technical terms
 public struct TryOnStudioView: View {
     @Bindable public var viewModel: TryOnViewModel
+    @Environment(LocalizationManager.self) private var l10n
 
     @State private var pickedGarmentItem: PhotosPickerItem? = nil
     @State private var showFullscreenResult: Bool = false
@@ -31,18 +29,17 @@ public struct TryOnStudioView: View {
             VStack(alignment: .leading, spacing: 14) {
                 // Header
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Try On Studio")
+                    Text(l10n.t(.studioHeaderTitle))
                         .font(.system(size: 22, weight: .bold))
                         .foregroundStyle(.white)
-                    Text("Modelinizi və geyimləri seçin, AI sınağını yaradın")
+                    Text(l10n.t(.studioHeaderSubtitle))
                         .font(.system(size: 13))
                         .foregroundStyle(Color.white.opacity(0.82))
                 }
 
-                // Top Row: Model + Geyim 1 + Geyim 2 + Geyim 3 (+ Əlavə et)
+                // Top Row: Model + Garment 1 + Garment 2 + Garment 3
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 10) {
-                        // Model Slot
                         Button {
                             viewModel.showPhotoSetupSheet = true
                         } label: {
@@ -51,22 +48,18 @@ public struct TryOnStudioView: View {
                                     PortraitImageView(portrait: viewModel.selectedPortrait)
                                         .frame(width: 76, height: 76)
                                         .clipped()
-                                    slotBottomLabel("Model")
+                                    slotBottomLabel(l10n.t(.studioSlotModel))
                                 }
                                 .frame(width: 76, height: 76)
                             }
                         }
                         .buttonStyle(.plain)
 
-                        // Garment 1
-                        garmentSlot(slot: 1, title: "Geyim 1", garment: viewModel.selectedGarment, removable: false)
+                        garmentSlot(slot: 1, title: "\(l10n.t(.studioSlotGarment)) 1", garment: viewModel.selectedGarment, removable: false)
+                        garmentSlot(slot: 2, title: "\(l10n.t(.studioSlotGarment)) 2", garment: viewModel.secondaryGarment, removable: true)
 
-                        // Garment 2
-                        garmentSlot(slot: 2, title: "Geyim 2", garment: viewModel.secondaryGarment, removable: true)
-
-                        // Garment 3 or "+ Əlavə et"
                         if let g3 = viewModel.tertiaryGarment {
-                            garmentSlot(slot: 3, title: "Geyim 3", garment: g3, removable: true)
+                            garmentSlot(slot: 3, title: "\(l10n.t(.studioSlotGarment)) 3", garment: g3, removable: true)
                         } else {
                             Button {
                                 viewModel.activeGarmentSlotIndex = 3
@@ -77,7 +70,7 @@ public struct TryOnStudioView: View {
                                         Image(systemName: "plus")
                                             .font(.system(size: 18, weight: .semibold))
                                             .foregroundStyle(.white)
-                                        Text("+ Əlavə et")
+                                        Text(l10n.t(.studioSlotAdd))
                                             .font(.system(size: 10, weight: .semibold))
                                             .foregroundStyle(Color.white.opacity(0.90))
                                     }
@@ -93,18 +86,16 @@ public struct TryOnStudioView: View {
                 LiquidGlassSurface(cornerRadius: 26, darkTinted: hasResult && !viewModel.isGenerating, shadowRadius: 12) {
                     ZStack {
                         if viewModel.isGenerating {
-                            // Pure animated WebGL1 "Mesh Drift" Blobs Shader (ZERO text overlay!)
                             MeshDriftShaderView()
                         } else if hasResult, let res = viewModel.currentResult {
                             resultImage(res)
                                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                                 .clipped()
 
-                            // Top Badges
                             VStack {
                                 HStack {
-                                    LiquidGlassSurface(cornerRadius: 16, darkTinted: true, shadowRadius: 6) {
-                                        Text("✦ ALLTRYON NƏTİCƏ")
+                                    LiquidGlassSurface(cornerRadius: 16, darkTinted: true, shadowRadius: 0) {
+                                        Text(l10n.t(.studioResultBadge))
                                             .font(.system(size: 11, weight: .bold))
                                             .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.89))
                                             .padding(.horizontal, 12)
@@ -114,7 +105,7 @@ public struct TryOnStudioView: View {
                                     Button {
                                         showFullscreenResult = true
                                     } label: {
-                                        LiquidGlassSurface(cornerRadius: 19, darkTinted: true, shadowRadius: 6) {
+                                        LiquidGlassSurface(cornerRadius: 19, darkTinted: true, shadowRadius: 0) {
                                             Image(systemName: "arrow.up.left.and.arrow.down.right")
                                                 .font(.system(size: 15, weight: .semibold))
                                                 .foregroundStyle(.white)
@@ -127,17 +118,16 @@ public struct TryOnStudioView: View {
 
                                 Spacer()
 
-                                // Bottom bar
                                 HStack {
-                                    Text("Tam ekranda böyütmək üçün toxunun")
+                                    Text(l10n.t(.studioTapToZoom))
                                         .font(.system(size: 12, weight: .medium))
                                         .foregroundStyle(.white.opacity(0.95))
                                     Spacer()
                                     Button {
                                         viewModel.saveCurrentResultToWardrobe()
                                     } label: {
-                                        LiquidGlassSurface(cornerRadius: 14, darkTinted: res.isSavedToWardrobe, shadowRadius: 4) {
-                                            Text(res.isSavedToWardrobe ? "Saxlanıldı ✓" : "Yadda Saxla (R2)")
+                                        LiquidGlassSurface(cornerRadius: 14, darkTinted: res.isSavedToWardrobe, shadowRadius: 0) {
+                                            Text(res.isSavedToWardrobe ? l10n.t(.studioSavedShort) : l10n.t(.studioSaveShort))
                                                 .font(.system(size: 11, weight: .semibold))
                                                 .foregroundStyle(.white)
                                                 .padding(.horizontal, 12)
@@ -159,8 +149,8 @@ public struct TryOnStudioView: View {
 
                             VStack {
                                 HStack {
-                                    LiquidGlassSurface(cornerRadius: 16, darkTinted: true, shadowRadius: 6) {
-                                        Text("SINAQ STUDİYASI")
+                                    LiquidGlassSurface(cornerRadius: 16, darkTinted: true, shadowRadius: 0) {
+                                        Text(l10n.t(.studioPreviewBadge))
                                             .font(.system(size: 11, weight: .semibold))
                                             .foregroundStyle(.white)
                                             .padding(.horizontal, 12)
@@ -172,7 +162,7 @@ public struct TryOnStudioView: View {
 
                                 Spacer()
 
-                                Text("Geyimləri yuxarıdan seçin və Virtual Sınağa Başlayın ✦")
+                                Text(l10n.t(.studioSelectPromptHint))
                                     .font(.system(size: 12, weight: .medium))
                                     .foregroundStyle(.white.opacity(0.95))
                                     .frame(maxWidth: .infinity)
@@ -191,7 +181,6 @@ public struct TryOnStudioView: View {
                     }
                 }
 
-                // Error card if any
                 if let err = viewModel.generationErrorMessage {
                     AtelierLiquidGlassCard(cornerRadius: 18) {
                         HStack(spacing: 10) {
@@ -215,30 +204,33 @@ public struct TryOnStudioView: View {
 
                 // Primary CTA
                 AtelierPrimaryButton(
-                    hasResult ? "Yenidən Yarat ✦" : "Virtual Sınağa Başla ✦",
+                    hasResult ? l10n.t(.studioRegenerateCTA) : l10n.t(.studioStartTryOnCTA),
                     systemIcon: "sparkles",
                     isEnabled: !viewModel.isGenerating
                 ) {
                     viewModel.generateTryOn()
                 }
 
-                // Secondary Row: Save (R2) + Share
+                // Secondary Row: Save + Share
                 HStack(spacing: 10) {
                     AtelierSecondaryButton(
-                        viewModel.currentResult?.isSavedToWardrobe == true ? "Qarderobda Saxlanıldı" : "Qarderobda Saxla (R2)",
+                        viewModel.currentResult?.isSavedToWardrobe == true
+                            ? l10n.t(.resultSavedConfirmation)
+                            : l10n.t(.resultSaveToWardrobe),
                         systemIcon: "bookmark"
                     ) {
                         viewModel.saveCurrentResultToWardrobe()
                     }
+                    #if canImport(UIKit)
                     if let data = viewModel.currentResult?.resultImageData,
                        let uiImg = UIImage(data: data) {
-                        ShareLink(item: Image(uiImage: uiImg), preview: SharePreview("alltryon AI Look", image: Image(uiImage: uiImg))) {
+                        ShareLink(item: Image(uiImage: uiImg), preview: SharePreview("alltryon", image: Image(uiImage: uiImg))) {
                             LiquidGlassSurface(cornerRadius: 24, darkTinted: false, shadowRadius: 6) {
                                 HStack(spacing: 6) {
                                     Image(systemName: "square.and.arrow.up")
                                         .font(.system(size: 14, weight: .semibold))
                                         .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.89))
-                                    Text("Paylaş")
+                                    Text(l10n.t(.resultShareLook))
                                         .font(.system(size: 13.5, weight: .semibold))
                                         .foregroundStyle(.white)
                                 }
@@ -247,6 +239,7 @@ public struct TryOnStudioView: View {
                             }
                         }
                     }
+                    #endif
                 }
             }
             .padding(.horizontal, 16)
@@ -275,7 +268,7 @@ public struct TryOnStudioView: View {
                     Button {
                         showFullscreenResult = false
                     } label: {
-                        LiquidGlassSurface(cornerRadius: 22, darkTinted: true, shadowRadius: 8) {
+                        LiquidGlassSurface(cornerRadius: 22, darkTinted: true, shadowRadius: 0) {
                             Image(systemName: "xmark")
                                 .font(.system(size: 17, weight: .semibold))
                                 .foregroundStyle(.white)
@@ -309,7 +302,7 @@ public struct TryOnStudioView: View {
                                     Button {
                                         viewModel.removeGarmentFromSlot(slot)
                                     } label: {
-                                        LiquidGlassSurface(cornerRadius: 10, darkTinted: true, shadowRadius: 2) {
+                                        LiquidGlassSurface(cornerRadius: 10, darkTinted: true, shadowRadius: 0) {
                                             Image(systemName: "xmark")
                                                 .font(.system(size: 9, weight: .bold))
                                                 .foregroundStyle(.white)
@@ -325,7 +318,7 @@ public struct TryOnStudioView: View {
                         }
                     } else {
                         VStack(spacing: 4) {
-                            LiquidGlassSurface(cornerRadius: 15, darkTinted: true, shadowRadius: 2) {
+                            LiquidGlassSurface(cornerRadius: 15, darkTinted: true, shadowRadius: 0) {
                                 Image(systemName: "plus")
                                     .font(.system(size: 14, weight: .semibold))
                                     .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.89))
@@ -373,31 +366,30 @@ public struct TryOnStudioView: View {
         ZStack {
             Color(red: 0x3A / 255, green: 0x07 / 255, blue: 0x15 / 255).ignoresSafeArea()
             VStack(alignment: .leading, spacing: 14) {
-                Text("Geyim \(viewModel.activeGarmentSlotIndex) Mənbəyi Seçin")
+                Text("\(l10n.t(.studioSlotGarment)) \(viewModel.activeGarmentSlotIndex)")
                     .font(.system(size: 20, weight: .bold))
                     .foregroundStyle(.white)
-                Text("Sınaq üçün geyimi kataloqdan və ya qalereyanızdan seçin:")
+                Text(l10n.t(.studioSourceSubtitle))
                     .font(.system(size: 13))
                     .foregroundStyle(LiquidGlassPalette.roseMutedText)
 
-                // Explore Catalog Option
                 Button {
                     viewModel.showGarmentSourceSheet = false
                     viewModel.activeTab = .explore
                 } label: {
                     AtelierLiquidGlassCard(cornerRadius: 20) {
                         HStack(spacing: 14) {
-                            LiquidGlassSurface(cornerRadius: 22, darkTinted: false, shadowRadius: 4) {
+                            LiquidGlassSurface(cornerRadius: 22, darkTinted: false, shadowRadius: 0) {
                                 Image(systemName: "hanger")
                                     .font(.system(size: 18, weight: .semibold))
                                     .foregroundStyle(.white)
                                     .frame(width: 44, height: 44)
                             }
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("Kataloqdan Geyim Seç")
+                                Text(l10n.t(.studioSourceCatalogTitle))
                                     .font(.system(size: 15, weight: .semibold))
                                     .foregroundStyle(LiquidGlassPalette.obsidianInk)
-                                Text("Explore bölməsindən geyim seçin")
+                                Text(l10n.t(.studioSourceCatalogDesc))
                                     .font(.system(size: 12))
                                     .foregroundStyle(LiquidGlassPalette.mutedSlateInk)
                             }
@@ -408,7 +400,6 @@ public struct TryOnStudioView: View {
                 }
                 .buttonStyle(.plain)
 
-                // Live Camera Capture Option
                 Button {
                     viewModel.showGarmentSourceSheet = false
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
@@ -417,17 +408,17 @@ public struct TryOnStudioView: View {
                 } label: {
                     AtelierLiquidGlassCard(cornerRadius: 20) {
                         HStack(spacing: 14) {
-                            LiquidGlassSurface(cornerRadius: 22, darkTinted: false, shadowRadius: 4) {
+                            LiquidGlassSurface(cornerRadius: 22, darkTinted: false, shadowRadius: 0) {
                                 Image(systemName: "camera")
                                     .font(.system(size: 18, weight: .semibold))
                                     .foregroundStyle(.white)
                                     .frame(width: 44, height: 44)
                             }
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("Kamera ilə Geyim Çək")
+                                Text(l10n.t(.studioSourceCameraTitle))
                                     .font(.system(size: 15, weight: .semibold))
                                     .foregroundStyle(LiquidGlassPalette.obsidianInk)
-                                Text("Mağazada vitrindəki və ya qarderobunuzdakı geyimi anında çəkin")
+                                Text(l10n.t(.studioSourceCameraDesc))
                                     .font(.system(size: 12))
                                     .foregroundStyle(LiquidGlassPalette.mutedSlateInk)
                             }
@@ -438,21 +429,20 @@ public struct TryOnStudioView: View {
                 }
                 .buttonStyle(.plain)
 
-                // Gallery Upload Option
                 PhotosPicker(selection: $pickedGarmentItem, matching: .images) {
                     AtelierLiquidGlassCard(cornerRadius: 20) {
                         HStack(spacing: 14) {
-                            LiquidGlassSurface(cornerRadius: 22, darkTinted: false, shadowRadius: 4) {
+                            LiquidGlassSurface(cornerRadius: 22, darkTinted: false, shadowRadius: 0) {
                                 Image(systemName: "photo.on.rectangle")
                                     .font(.system(size: 18, weight: .semibold))
                                     .foregroundStyle(.white)
                                     .frame(width: 44, height: 44)
                             }
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("Qalereyadan Şəkil Seç")
+                                Text(l10n.t(.studioSourceGalleryTitle))
                                     .font(.system(size: 15, weight: .semibold))
                                     .foregroundStyle(LiquidGlassPalette.obsidianInk)
-                                Text("Telefon yaddaşındakı istənilən geyimi dərhal yükləyin")
+                                Text(l10n.t(.studioSourceGalleryDesc))
                                     .font(.system(size: 12))
                                     .foregroundStyle(LiquidGlassPalette.mutedSlateInk)
                             }

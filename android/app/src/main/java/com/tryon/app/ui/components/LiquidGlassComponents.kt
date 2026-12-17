@@ -193,11 +193,17 @@ fun LiquidGlassSurface(
 
     Box(
         modifier = modifier
-            .shadow(
-                elevation = elevation,
-                shape = shape,
-                ambientColor = shadowAmbient,
-                spotColor = shadowSpot
+            .then(
+                if (elevation > 0.dp) {
+                    Modifier.shadow(
+                        elevation = elevation,
+                        shape = shape,
+                        ambientColor = shadowAmbient,
+                        spotColor = shadowSpot
+                    )
+                } else {
+                    Modifier
+                }
             )
             .clip(shape)
             .background(fillBrush)

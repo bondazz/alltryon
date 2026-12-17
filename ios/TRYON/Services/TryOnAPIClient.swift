@@ -96,7 +96,7 @@ public actor TryOnAPIClient {
         } catch {
             // Offline or standalone native device mode
         }
-        return (false, "On-Device Hybrid Atelier Engine (Offline Ready)")
+        return (false, "Offline Ready")
     }
 
     /// Executes the 5-stage virtual try-on synthesis pipeline with real-time stage progression callbacks

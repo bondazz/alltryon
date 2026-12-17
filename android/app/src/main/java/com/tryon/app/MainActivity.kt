@@ -18,6 +18,7 @@ import com.tryon.app.viewmodel.TryOnViewModel
 class MainActivity : ComponentActivity() {
 
     private var activeViewModel: TryOnViewModel? = null
+    private var lastHandledDeepLink: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -68,6 +69,34 @@ class MainActivity : ComponentActivity() {
     private fun handleIntent(intent: Intent?, viewModel: TryOnViewModel) {
         if (intent == null) return
 
+        // Deep link callbacks: alltryon://auth-callback and alltryon://payment-result
+        val dataUri = intent.data
+        if (dataUri != null && dataUri.scheme == "alltryon") {
+            val rawUri = dataUri.toString()
+            if (rawUri != lastHandledDeepLink) {
+                lastHandledDeepLink = rawUri
+                when (dataUri.host) {
+                    "auth-callback" -> {
+                        val params = parseFragmentAndQuery(dataUri)
+                        val accessToken = params["access_token"].orEmpty()
+                        val refreshToken = params["refresh_token"]
+                        if (accessToken.isNotBlank()) {
+                            viewModel.handleOAuthCallback(accessToken, refreshToken)
+                        }
+                        intent.data = null
+                        return
+                    }
+                    "payment-result" -> {
+                        val params = parseFragmentAndQuery(dataUri)
+                        val orderId = params["order_id"]
+                        viewModel.verifyEpointPayment(orderId)
+                        intent.data = null
+                        return
+                    }
+                }
+            }
+        }
+
         // 0. Check if a custom garment image was grabbed by Floating Widget (from Trendyol / screenshot)
         val customGarmentUri = intent.getStringExtra("EXTRA_CUSTOM_GARMENT_URI")
         if (!customGarmentUri.isNullOrBlank()) {
@@ -100,5 +129,24 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    private fun parseFragmentAndQuery(uri: Uri): Map<String, String> {
+        val result = mutableMapOf<String, String>()
+        uri.queryParameterNames.forEach { name ->
+            uri.getQueryParameter(name)?.let { result[name] = it }
+        }
+        val fragment = uri.fragment.orEmpty()
+        if (fragment.isNotBlank()) {
+            fragment.split("&").forEach { pair ->
+                val idx = pair.indexOf('=')
+                if (idx > 0) {
+                    val key = Uri.decode(pair.substring(0, idx))
+                    val value = Uri.decode(pair.substring(idx + 1))
+                    result[key] = value
+                }
+            }
+        }
+        return result
     }
 }

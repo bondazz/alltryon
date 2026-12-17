@@ -1,5 +1,7 @@
 package com.tryon.app.ui.screens
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,10 +25,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Verified
 import androidx.compose.material.icons.outlined.WorkspacePremium
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,56 +39,64 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tryon.app.domain.model.AppConfig
+import com.tryon.app.localization.LocalTryOnStrings
+import com.tryon.app.localization.TryOnStrings
 import com.tryon.app.ui.components.AtelierPrimaryButton
+import com.tryon.app.ui.components.AtelierSecondaryButton
 import com.tryon.app.ui.components.LiquidGlassAmbientBackdrop
 import com.tryon.app.ui.components.LiquidGlassPalette
 import com.tryon.app.ui.components.LiquidGlassSurface
+import java.util.Locale
 
-enum class SubscriptionPlanTier(
-    val dbKey: String,
-    val title: String,
-    val price: String,
-    val period: String,
-    val badge: String?,
-    val subtitle: String
-) {
-    FREE(
-        dbKey = "free",
-        title = "Pulsuz Plan",
-        price = "\$0",
-        period = "5 Try-On",
-        badge = null,
-        subtitle = "İlk qeydiyyatda 5 pulsuz AI Virtual Sınaq"
-    ),
-    WEEKLY(
-        dbKey = "weekly",
-        title = "Həftəlik Pro",
-        price = "\$4.99",
-        period = "/ həftə",
-        badge = null,
-        subtitle = "Limitsiz AI Try-On • Ultra-HD Render"
-    ),
-    MONTHLY(
-        dbKey = "monthly",
-        title = "Aylıq Pro",
-        price = "\$12.99",
-        period = "/ ay",
-        badge = "ƏN POPULYAR",
-        subtitle = "Limitsiz AI Try-On • Prioritet Sürət • 3 Geyim"
-    ),
-    YEARLY(
-        dbKey = "yearly",
-        title = "İllik Atelier",
-        price = "\$79.99",
-        period = "/ il",
-        badge = "48% QƏNAƏT",
-        subtitle = "Bütün Premium Özəlliklər • VIP AI Stilist"
-    );
+enum class SubscriptionPlanTier(val dbKey: String) {
+    FREE("free"),
+    WEEKLY("weekly"),
+    MONTHLY("monthly"),
+    YEARLY("yearly");
+
+    fun localizedTitle(strings: TryOnStrings): String = when (this) {
+        FREE -> strings.planFreeTitle
+        WEEKLY -> strings.planWeeklyTitle
+        MONTHLY -> strings.planMonthlyTitle
+        YEARLY -> strings.planYearlyTitle
+    }
+
+    fun localizedPeriod(strings: TryOnStrings): String = when (this) {
+        FREE -> ""
+        WEEKLY -> strings.planWeeklyPeriod
+        MONTHLY -> strings.planMonthlyPeriod
+        YEARLY -> strings.planYearlyPeriod
+    }
+
+    fun localizedSubtitle(strings: TryOnStrings): String = when (this) {
+        FREE -> ""
+        WEEKLY -> strings.planWeeklySub
+        MONTHLY -> strings.planMonthlySub
+        YEARLY -> strings.planYearlySub
+    }
+
+    fun localizedBadge(strings: TryOnStrings): String? = when (this) {
+        MONTHLY -> strings.planMonthlyBadge
+        YEARLY -> strings.planYearlyBadge
+        else -> null
+    }
+
+    fun formattedPrice(config: AppConfig): String {
+        val amount = when (this) {
+            FREE -> 0.0
+            WEEKLY -> config.weeklyPriceAzn
+            MONTHLY -> config.monthlyPriceAzn
+            YEARLY -> config.yearlyPriceAzn
+        }
+        return String.format(Locale.US, "%.2f AZN", amount)
+    }
 
     companion object {
         fun fromDbKey(key: String?): SubscriptionPlanTier =
@@ -95,11 +108,32 @@ enum class SubscriptionPlanTier(
 fun SubscriptionPlansScreen(
     currentPlan: SubscriptionPlanTier,
     freeRemaining: Int,
-    onSelectPlan: (SubscriptionPlanTier) -> Unit,
+    appConfig: AppConfig,
+    pendingPaymentOrderId: String?,
+    paymentLoading: Boolean,
+    paymentStatusMessage: String?,
+    pendingRedirectUrl: String?,
+    onStartEpointPayment: (SubscriptionPlanTier) -> Unit,
+    onConsumeRedirectUrl: () -> Unit,
+    onVerifyPayment: () -> Unit,
     onClose: () -> Unit
 ) {
+    val strings = LocalTryOnStrings.current
+    val context = LocalContext.current
+
     var selectedPlan by remember {
         mutableStateOf(if (currentPlan == SubscriptionPlanTier.FREE) SubscriptionPlanTier.MONTHLY else currentPlan)
+    }
+
+    // Launch Epoint.az checkout in external browser when redirect_url is ready
+    LaunchedEffect(pendingRedirectUrl) {
+        if (!pendingRedirectUrl.isNullOrBlank()) {
+            try {
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(pendingRedirectUrl))
+                context.startActivity(intent)
+            } catch (_: Exception) {}
+            onConsumeRedirectUrl()
+        }
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -114,7 +148,7 @@ fun SubscriptionPlansScreen(
                 .padding(horizontal = 20.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Top Bar
+            // Top Bar (shadow-free refined Liquid Glass)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -123,7 +157,7 @@ fun SubscriptionPlansScreen(
                 LiquidGlassSurface(
                     shape = CircleShape,
                     cornerRadiusForMeniscus = 16.dp,
-                    elevation = 4.dp,
+                    elevation = 0.dp,
                     darkTinted = true
                 ) {
                     Row(
@@ -138,7 +172,7 @@ fun SubscriptionPlansScreen(
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = "ALLTRYON PRO",
+                            text = strings.plansBadge,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 1.2.sp,
@@ -153,12 +187,12 @@ fun SubscriptionPlansScreen(
                         .clickable { onClose() },
                     shape = CircleShape,
                     cornerRadiusForMeniscus = 20.dp,
-                    elevation = 6.dp
+                    elevation = 0.dp
                 ) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Outlined.Close,
-                            contentDescription = "Bağla",
+                            contentDescription = null,
                             tint = Color.White,
                             modifier = Modifier.size(19.dp)
                         )
@@ -166,20 +200,20 @@ fun SubscriptionPlansScreen(
                 }
             }
 
-            // Editorial Headline (Home typography)
+            // Editorial Headline
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = if (currentPlan == SubscriptionPlanTier.FREE && freeRemaining <= 0)
-                        "5 PULSUZ SINAQ HAQQINIZ BİTDİ"
+                        strings.plansOutOfCreditsTag
                     else
-                        "LİMİTSİZ VİRTUAL ATELYE",
+                        strings.plansUnlimitedTag,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = 1.6.sp,
                     color = Color(0xFFFFD5E2)
                 )
                 Text(
-                    text = "Unlock unlimited",
+                    text = strings.plansHeadlineTop,
                     fontSize = 32.sp,
                     fontWeight = FontWeight.ExtraBold,
                     letterSpacing = (-0.8).sp,
@@ -187,7 +221,7 @@ fun SubscriptionPlansScreen(
                     fontFamily = FontFamily.SansSerif
                 )
                 Text(
-                    text = "atelier style.",
+                    text = strings.plansHeadlineItalic,
                     fontSize = 36.sp,
                     fontStyle = FontStyle.Italic,
                     fontWeight = FontWeight.Light,
@@ -196,12 +230,12 @@ fun SubscriptionPlansScreen(
                 )
             }
 
-            // Free Credits Status Pill
+            // Current Status Pill (shadow-free)
             LiquidGlassSurface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(18.dp),
                 cornerRadiusForMeniscus = 18.dp,
-                elevation = 4.dp
+                elevation = 0.dp
             ) {
                 Row(
                     modifier = Modifier
@@ -211,19 +245,16 @@ fun SubscriptionPlansScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = if (currentPlan == SubscriptionPlanTier.FREE)
-                            "Cari: Pulsuz Plan"
-                        else
-                            "Cari: ${currentPlan.title}",
+                        text = "${strings.plansCurrentPrefix} ${currentPlan.localizedTitle(strings)}",
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color.White
                     )
                     Text(
                         text = if (currentPlan == SubscriptionPlanTier.FREE)
-                            "$freeRemaining / 5 Try-On qalıb"
+                            strings.freeCreditsRemainingFormat.format(freeRemaining, appConfig.freeCreditsDefault)
                         else
-                            "Limitsiz ✦",
+                            strings.plansUnlimitedShort,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFFFFD5E2)
@@ -231,7 +262,7 @@ fun SubscriptionPlansScreen(
                 }
             }
 
-            // 3 Paid Plans: Weekly, Monthly, Yearly
+            // 3 Paid Plans: Weekly, Monthly, Yearly (shadow-free crisp Liquid Glass cards)
             val paidPlans = listOf(
                 SubscriptionPlanTier.WEEKLY,
                 SubscriptionPlanTier.MONTHLY,
@@ -240,12 +271,13 @@ fun SubscriptionPlansScreen(
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 paidPlans.forEach { plan ->
                     val isSelected = selectedPlan == plan
+                    val badgeText = plan.localizedBadge(strings)
                     LiquidGlassSurface(
                         modifier = Modifier
                             .fillMaxWidth()
                             .then(
                                 if (isSelected) Modifier.border(
-                                    width = 1.8.dp,
+                                    width = 1.5.dp,
                                     color = Color(0xFFFFD5E2),
                                     shape = RoundedCornerShape(22.dp)
                                 ) else Modifier
@@ -253,7 +285,7 @@ fun SubscriptionPlansScreen(
                             .clickable { selectedPlan = plan },
                         shape = RoundedCornerShape(22.dp),
                         cornerRadiusForMeniscus = 22.dp,
-                        elevation = if (isSelected) 10.dp else 6.dp,
+                        elevation = 0.dp,
                         darkTinted = isSelected
                     ) {
                         Row(
@@ -272,12 +304,12 @@ fun SubscriptionPlansScreen(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     Text(
-                                        text = plan.title,
+                                        text = plan.localizedTitle(strings),
                                         fontSize = 16.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = Color.White
                                     )
-                                    if (plan.badge != null) {
+                                    if (badgeText != null) {
                                         Box(
                                             modifier = Modifier
                                                 .background(Color(0xFFFFD5E2).copy(alpha = 0.22f), CircleShape)
@@ -285,7 +317,7 @@ fun SubscriptionPlansScreen(
                                                 .padding(horizontal = 8.dp, vertical = 2.dp)
                                         ) {
                                             Text(
-                                                text = plan.badge,
+                                                text = badgeText,
                                                 fontSize = 9.5.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 color = Color(0xFFFFD5E2)
@@ -294,7 +326,7 @@ fun SubscriptionPlansScreen(
                                     }
                                 }
                                 Text(
-                                    text = plan.subtitle,
+                                    text = plan.localizedSubtitle(strings),
                                     fontSize = 12.sp,
                                     color = LiquidGlassPalette.RoseMutedText
                                 )
@@ -302,13 +334,13 @@ fun SubscriptionPlansScreen(
 
                             Column(horizontalAlignment = Alignment.End) {
                                 Text(
-                                    text = plan.price,
-                                    fontSize = 20.sp,
+                                    text = plan.formattedPrice(appConfig),
+                                    fontSize = 18.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = Color.White
                                 )
                                 Text(
-                                    text = plan.period,
+                                    text = plan.localizedPeriod(strings),
                                     fontSize = 11.sp,
                                     color = LiquidGlassPalette.RoseMutedText
                                 )
@@ -318,22 +350,22 @@ fun SubscriptionPlansScreen(
                 }
             }
 
-            // Benefits List
+            // Clean Benefits List (zero technical terms)
             LiquidGlassSurface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(22.dp),
                 cornerRadiusForMeniscus = 22.dp,
-                elevation = 4.dp
+                elevation = 0.dp
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     listOf(
-                        "Limitsiz AI Virtual Try-On (GPT-image-2.5)",
-                        "Eyni anda 3 geyim kombinasiyası",
-                        "Ultra-HD keyfiyyət & bulud qarderob (R2)",
-                        "İstənilən vaxt ləğv etmə imkanı"
+                        strings.planBenefit1,
+                        strings.planBenefit2,
+                        strings.planBenefit3,
+                        strings.planBenefit4
                     ).forEach { feature ->
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -355,17 +387,59 @@ fun SubscriptionPlansScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(4.dp))
+            // Payment Status Message
+            if (!paymentStatusMessage.isNullOrBlank()) {
+                LiquidGlassSurface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    cornerRadiusForMeniscus = 16.dp,
+                    elevation = 0.dp,
+                    darkTinted = true
+                ) {
+                    Text(
+                        text = paymentStatusMessage,
+                        fontSize = 12.5.sp,
+                        color = Color(0xFFFFD5E2),
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+                    )
+                }
+            }
 
-            AtelierPrimaryButton(
-                text = "${selectedPlan.title} Aktivləşdir (${selectedPlan.price}) ✦",
-                leadingIcon = Icons.Outlined.AutoAwesome,
-                onClick = {
-                    onSelectPlan(selectedPlan)
-                    onClose()
-                },
-                modifier = Modifier.fillMaxWidth()
-            )
+            if (paymentLoading) {
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(
+                        color = Color(0xFFFFD5E2),
+                        modifier = Modifier.size(28.dp),
+                        strokeWidth = 2.5.dp
+                    )
+                }
+            } else {
+                // Primary Epoint.az Checkout CTA
+                AtelierPrimaryButton(
+                    text = strings.planSubscribeCtaFormat.format(
+                        selectedPlan.localizedTitle(strings),
+                        selectedPlan.formattedPrice(appConfig)
+                    ),
+                    leadingIcon = Icons.Outlined.AutoAwesome,
+                    onClick = { onStartEpointPayment(selectedPlan) },
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                // Verify Payment Button when pending order exists
+                if (!pendingPaymentOrderId.isNullOrBlank()) {
+                    AtelierSecondaryButton(
+                        text = strings.planVerifyPaymentCta,
+                        leadingIcon = Icons.Outlined.Verified,
+                        onClick = onVerifyPayment,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
         }
     }
 }

@@ -173,7 +173,46 @@ data class UserAccount(
     val authMode: AuthMode,
     val autoDeletePhotosAfter24h: Boolean = false,
     val aiProcessingConsentGranted: Boolean = true,
-    val avatarPresetIndex: Int = 1
+    val avatarPresetIndex: Int = 1,
+    val isAdmin: Boolean = false,
+    val subscriptionExpiresAt: String? = null
+)
+
+@Serializable
+data class AppConfig(
+    val logoUrl: String? = null,
+    val androidIconUrl: String? = null,
+    val iosIconUrl: String? = null,
+    val weeklyPriceAzn: Double = 1.0,
+    val monthlyPriceAzn: Double = 1.0,
+    val yearlyPriceAzn: Double = 1.0,
+    val freeCreditsDefault: Int = 5
+)
+
+@Serializable
+data class AdminUserProfile(
+    val id: String,
+    val email: String?,
+    val fullName: String,
+    val subscriptionPlan: String = "free",
+    val freeTryonRemaining: Int = 5,
+    val subscriptionExpiresAt: String? = null,
+    val isAdmin: Boolean = false,
+    val createdAt: String? = null
+)
+
+@Serializable
+data class AdminPaymentRecord(
+    val id: String,
+    val userId: String,
+    val orderId: String,
+    val transactionId: String? = null,
+    val planTier: String,
+    val amountAzn: Double,
+    val currency: String = "AZN",
+    val status: String,
+    val createdAt: String? = null,
+    val verifiedAt: String? = null
 )
 
 @Serializable

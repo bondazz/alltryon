@@ -10,13 +10,14 @@ public enum AppSessionGuard {
     @MainActor public static var hasPlayedSplashThisProcess: Bool = false
 }
 
-/// Primary application state coordinator (`@MainActor @Observable`) synced 100% with Android:
-/// - Cold-start silent 120fps splash video
-/// - Supabase Auth (Sign In, Sign Up, Password Reset — NO Guest Login)
-/// - 12 random/selectable Profile Avatars persisted locally & in Supabase
-/// - Portraits & Garments persisted in local JSON + Cloudflare R2 + Supabase (deletes stay deleted!)
-/// - Multi-garment Try-On (up to 3 garments) via OpenAI `gpt-image-2.5-sunburst` (with `flare` fallback)
-/// - AI Stylist Chat & Notification Center
+/// Primary application state coordinator (`@MainActor @Observable`) synced 1:1 with Android:
+/// - Real Supabase Auth (Email Sign-In/Sign-Up, Password Reset, Google OAuth deep-link callback)
+/// - Keychain-persisted session tokens + live `alltryon_profiles` sync (`isAdmin`, `subscriptionPlan`, `freeTryonRemaining`, `subscriptionExpiresAt`)
+/// - Tamper-proof server credit check via `alltryon_consume_tryon_credit` RPC before every Try-On generation
+/// - Real Epoint.az payment checkout & server-side verification (zero client-side plan bypass)
+/// - Live Support Ticket Chat backed by `alltryon_support_tickets` & `alltryon_support_messages`
+/// - Dynamic `alltryon_app_config` (logo, icons, AZN pricing) & `alltryon_notifications`
+/// - Full Admin Panel management
 @MainActor
 @Observable
 public final class TryOnViewModel {
@@ -26,7 +27,7 @@ public final class TryOnViewModel {
     public var isAuthenticated: Bool
     public var activeTab: AppTab = .home
     public var showNotificationScreen: Bool = false
-    public var appearancePreference: AppearancePreference = .system
+    public var showAdminPanel: Bool = false
     public var autoDeletePhotosAfter24h: Bool
 
     // MARK: - Auth & User Account
@@ -35,10 +36,21 @@ public final class TryOnViewModel {
     public var userDisplayName: String
     public var userEmail: String?
     public var avatarPresetIndex: Int
+    public var isAdmin: Bool
+    public var subscriptionExpiresAt: String?
     public var authLoading: Bool = false
     public var authErrorMessage: String? = nil
     public var authInfoMessage: String? = nil
     public var statusToastMessage: String? = nil
+
+    // MARK: - App Config (Branding & Pricing)
+    public var appConfig: AppConfigRecord = .default
+
+    // MARK: - Epoint Payment State
+    public var pendingPaymentOrderId: String? = nil
+    public var paymentLoading: Bool = false
+    public var paymentStatusMessage: String? = nil
+    public var paymentErrorMessage: String? = nil
 
     // MARK: - Portraits & Garments (Persistent)
     public var portraits: [UserPortrait]
@@ -59,14 +71,25 @@ public final class TryOnViewModel {
     public var freeTryOnRemaining: Int
     public var subscriptionPlan: SubscriptionPlanTier
 
-    // MARK: - Wardrobe, Notifications & AI Chat
+    // MARK: - Wardrobe, Notifications & Live Support
     public var savedLooks: [TryOnResultItem] = []
     public var savedOutfits: [SavedOutfitCombination] = []
     public var elapsedSeconds: Double = 0.0
     public var currentStage: TryOnPipelineStage = .poseDetection
-    public var notifications: [AppNotification]
-    public var chatSessions: [ChatSession]
-    public var activeChatSessionId: String? = nil
+    public var notifications: [AppNotification] = []
+
+    public var supportTickets: [SupportTicket] = []
+    public var activeSupportTicket: SupportTicket? = nil
+    public var supportMessages: [SupportMessage] = []
+    public var supportLoading: Bool = false
+    public var supportErrorMessage: String? = nil
+
+    // MARK: - Admin State
+    public var adminProfiles: [UserProfileRecord] = []
+    public var adminPayments: [PaymentRecord] = []
+    public var adminTickets: [SupportTicket] = []
+    public var adminLoading: Bool = false
+    public var adminFeedbackMessage: String? = nil
 
     private var activeGenerationTask: Task<Void, Never>?
 
@@ -78,13 +101,15 @@ public final class TryOnViewModel {
         static let email = "com.tryon.atelier.email"
         static let avatarIndex = "com.tryon.atelier.avatarPresetIndex"
         static let autoDelete24h = "com.tryon.atelier.autoDelete24h"
-        static let accessToken = "com.tryon.atelier.accessToken"
         static let portraitsData = "com.tryon.atelier.savedPortraits"
         static let garmentsData = "com.tryon.atelier.savedGarments"
-        static let deletedIds = "com.tryon.atelier.deletedIds"
         static let freeCredits = "com.tryon.atelier.freeTryOnRemaining"
-        static let freeCreditsInit = "com.tryon.atelier.freeTryOnInitialized"
         static let subPlan = "com.tryon.atelier.subscriptionPlan"
+        static let subExpires = "com.tryon.atelier.subscriptionExpiresAt"
+        static let isAdmin = "com.tryon.atelier.isAdmin"
+        static let pendingOrderId = "com.tryon.atelier.pendingOrderId"
+        static let keychainAccessToken = "alltryon_access_token"
+        static let keychainRefreshToken = "alltryon_refresh_token"
     }
 
     public init(skipSplashForTesting: Bool = false) {
@@ -98,28 +123,22 @@ public final class TryOnViewModel {
         }
 
         self.hasCompletedOnboarding = ud.bool(forKey: Keys.onboarding)
-        self.isAuthenticated = ud.bool(forKey: Keys.authenticated)
-        let resolvedUserId = ud.string(forKey: Keys.userId) ?? UUID().uuidString
+        let savedToken = KeychainService.shared.readToken(for: Keys.keychainAccessToken)
+        self.accessToken = savedToken
+        self.isAuthenticated = ud.bool(forKey: Keys.authenticated) && !(savedToken ?? "").isEmpty
+
+        let resolvedUserId = ud.string(forKey: Keys.userId) ?? ""
         self.userId = resolvedUserId
-        ud.set(resolvedUserId, forKey: Keys.userId)
-        self.accessToken = ud.string(forKey: Keys.accessToken)
-        self.userDisplayName = ud.string(forKey: Keys.displayName) ?? "Atelier Member"
+        self.userDisplayName = ud.string(forKey: Keys.displayName) ?? "Member"
         self.userEmail = ud.string(forKey: Keys.email)
+        self.isAdmin = ud.bool(forKey: Keys.isAdmin)
+        self.subscriptionExpiresAt = ud.string(forKey: Keys.subExpires)
+        self.pendingPaymentOrderId = ud.string(forKey: Keys.pendingOrderId)
 
-        // Default OFF for 24h auto-delete
         self.autoDeletePhotosAfter24h = ud.bool(forKey: Keys.autoDelete24h)
-
-        // 5 Free Try-On Credits on first registration + Subscription Plan
-        if !ud.bool(forKey: Keys.freeCreditsInit) {
-            ud.set(5, forKey: Keys.freeCredits)
-            ud.set(true, forKey: Keys.freeCreditsInit)
-            self.freeTryOnRemaining = 5
-        } else {
-            self.freeTryOnRemaining = max(0, ud.integer(forKey: Keys.freeCredits))
-        }
+        self.freeTryOnRemaining = max(0, ud.integer(forKey: Keys.freeCredits))
         self.subscriptionPlan = SubscriptionPlanTier(rawValue: ud.string(forKey: Keys.subPlan) ?? "free") ?? .free
 
-        // Persisted avatar preset (1..12)
         let savedAvatar = ud.integer(forKey: Keys.avatarIndex)
         if (1...12).contains(savedAvatar) {
             self.avatarPresetIndex = savedAvatar
@@ -129,56 +148,27 @@ public final class TryOnViewModel {
             ud.set(randomIdx, forKey: Keys.avatarIndex)
         }
 
-        // Load user's saved portraits (never resurrect deleted ones)
         let loadedPortraits = Self.loadCodable([UserPortrait].self, key: Keys.portraitsData) ?? []
         self.portraits = loadedPortraits
         self.selectedPortrait = loadedPortraits.first ?? UserPortrait(
             id: "default-studio-model",
-            title: "Atelier Studio Model",
+            title: "Model",
             isSampleModel: true
         )
 
-        // Load user's saved garments (never resurrect deleted ones)
         let loadedGarments = Self.loadCodable([GarmentItem].self, key: Keys.garmentsData) ?? []
         self.garments = loadedGarments
         self.selectedGarment = loadedGarments.first
 
-        // Notifications
-        self.notifications = [
-            AppNotification(
-                id: "notif-1",
-                title: "alltryon Atelier hazırdır",
-                body: "Yeni iPhone 18 Pro Burgundy Liquid Glass dizaynı və GPT-image-2.5 mühərriki aktivdir.",
-                timeAgo: "İndicə",
-                type: .system,
-                targetTab: "home",
-                isRead: false
-            ),
-            AppNotification(
-                id: "notif-2",
-                title: "Virtual Sınaq Studiyası",
-                body: "3-ə qədər geyimi eyni anda modeliniz üzərində sınaqdan keçirin.",
-                timeAgo: "2 dəq əvvəl",
-                type: .tryOnReady,
-                targetTab: "studio",
-                isRead: false
-            )
-        ]
-
-        // Default AI Stylist Chat Sessions
-        self.chatSessions = [
-            ChatSession(
-                id: "session-welcome",
-                title: "Axşam Ziyafəti Üslubu",
-                lastMessagePreview: "Salam! Hansı tədbir və ya mövsüm üçün kombin axtarırsınız?",
-                messages: [
-                    ChatMessage(
-                        sender: .assistant,
-                        text: "Salam! Mən sizin şəxsi alltryon AI stilistinizəm. Geyim kombinləri, rəng uyğunluğu və kəsimlər barədə istədiyinizi soruşa bilərsiniz."
-                    )
-                ]
-            )
-        ]
+        // Hydrate live app config, profile, notifications, and support tickets
+        Task {
+            await loadAppConfig()
+            if self.isAuthenticated {
+                await refreshUserProfile()
+                await loadNotifications()
+                await loadSupportTickets()
+            }
+        }
     }
 
     // MARK: - Computed Properties
@@ -187,13 +177,22 @@ public final class TryOnViewModel {
         notifications.filter { !$0.isRead }.count
     }
 
-    public var activeChatSession: ChatSession? {
-        guard let id = activeChatSessionId else { return nil }
-        return chatSessions.first(where: { $0.id == id })
-    }
-
     public var favoriteGarments: [GarmentItem] {
         garments.filter(\.isFavorite)
+    }
+
+    public func priceAzn(for plan: SubscriptionPlanTier) -> Double {
+        switch plan {
+        case .free: return 0.0
+        case .weekly: return appConfig.weeklyPriceAzn
+        case .monthly: return appConfig.monthlyPriceAzn
+        case .yearly: return appConfig.yearlyPriceAzn
+        }
+    }
+
+    public func formattedPriceAzn(for plan: SubscriptionPlanTier) -> String {
+        if plan == .free { return "0 AZN" }
+        return String(format: "%.2f AZN", priceAzn(for: plan))
     }
 
     // MARK: - Splash & Onboarding
@@ -208,12 +207,30 @@ public final class TryOnViewModel {
         UserDefaults.standard.set(true, forKey: Keys.onboarding)
     }
 
-    // MARK: - Auth (Supabase — Zero Guest Login)
+    // MARK: - Deep Links (Google OAuth & Epoint Payment Callback)
+
+    public func handleIncomingURL(_ url: URL) {
+        guard url.scheme?.lowercased() == "alltryon" else { return }
+        let host = url.host?.lowercased() ?? ""
+
+        if host == "auth-callback" {
+            handleOAuthCallback(url: url)
+        } else if host == "payment-result" {
+            let comps = URLComponents(url: url, resolvingAgainstBaseURL: false)
+            let orderIdFromQuery = comps?.queryItems?.first(where: { $0.name == "order_id" })?.value
+            let resolvedOrderId = (orderIdFromQuery?.isEmpty == false) ? orderIdFromQuery : pendingPaymentOrderId
+            if let orderId = resolvedOrderId, !orderId.isEmpty {
+                verifyEpointPayment(orderId: orderId)
+            }
+        }
+    }
+
+    // MARK: - Auth (Real Supabase Auth + Google OAuth)
 
     public func signIn(email: String, password: String) {
         let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedEmail.isEmpty, !password.isEmpty else {
-            authErrorMessage = "Zəhmət olmasa e-poçt və şifrənizi daxil edin."
+            authErrorMessage = LocalizationManager.shared.t(.authErrorEmptyFields)
             return
         }
         authErrorMessage = nil
@@ -222,21 +239,9 @@ public final class TryOnViewModel {
         Task {
             do {
                 let session = try await SupabaseService.shared.signIn(email: trimmedEmail, password: password)
-                applyAuthenticatedSession(session, isNewRegistration: false)
+                await completeAuthenticatedSession(session, isNewRegistration: false)
             } catch {
-                let nsErr = error as NSError
-                if nsErr.domain == NSURLErrorDomain {
-                    // Resilient local session when Supabase host is unreachable/offline
-                    let fallback = SupabaseAuthSession(
-                        accessToken: "local_atelier_jwt_\(UUID().uuidString)",
-                        userId: userId,
-                        email: trimmedEmail,
-                        fullName: trimmedEmail.components(separatedBy: "@").first ?? "Atelier Member"
-                    )
-                    applyAuthenticatedSession(fallback, isNewRegistration: false)
-                } else {
-                    authErrorMessage = error.localizedDescription
-                }
+                authErrorMessage = error.localizedDescription
             }
             authLoading = false
         }
@@ -246,7 +251,7 @@ public final class TryOnViewModel {
         let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedName = fullName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedName.isEmpty, !trimmedEmail.isEmpty, password.count >= 6 else {
-            authErrorMessage = "Zəhmət olmasa bütün xanaları doldurun (şifrə minimum 6 simvol)."
+            authErrorMessage = LocalizationManager.shared.t(.authErrorInvalidSignUp)
             return
         }
         authErrorMessage = nil
@@ -255,43 +260,62 @@ public final class TryOnViewModel {
         Task {
             do {
                 let session = try await SupabaseService.shared.signUp(fullName: trimmedName, email: trimmedEmail, password: password)
-                applyAuthenticatedSession(session, isNewRegistration: true)
+                await completeAuthenticatedSession(session, isNewRegistration: true)
             } catch {
-                let nsErr = error as NSError
-                if nsErr.domain == NSURLErrorDomain {
-                    let fallback = SupabaseAuthSession(
-                        accessToken: "local_atelier_jwt_\(UUID().uuidString)",
-                        userId: UUID().uuidString,
-                        email: trimmedEmail,
-                        fullName: trimmedName
-                    )
-                    applyAuthenticatedSession(fallback, isNewRegistration: true)
-                } else {
-                    authErrorMessage = error.localizedDescription
-                }
+                authErrorMessage = error.localizedDescription
             }
             authLoading = false
         }
     }
 
     public func signInWithGoogle() {
-        let session = SupabaseAuthSession(
-            accessToken: "google_jwt_\(UUID().uuidString)",
-            userId: "google_user_\(UUID().uuidString.prefix(8))",
-            email: "client.atelier@gmail.com",
-            fullName: "Google Atelier Üzvü"
-        )
-        applyAuthenticatedSession(session, isNewRegistration: false)
+        authErrorMessage = nil
+        authInfoMessage = nil
+        #if canImport(UIKit)
+        if let url = URL(string: SupabaseConfig.googleOAuthURL) {
+            UIApplication.shared.open(url)
+        }
+        #endif
+    }
+
+    public func handleOAuthCallback(url: URL) {
+        let params = extractURLParams(from: url)
+        guard let token = params["access_token"], !token.isEmpty else {
+            if let errDesc = params["error_description"] ?? params["error"] {
+                authErrorMessage = errDesc.removingPercentEncoding ?? errDesc
+            }
+            return
+        }
+        let refreshToken = params["refresh_token"]
+        authLoading = true
+        authErrorMessage = nil
+        Task {
+            do {
+                let session = try await SupabaseService.shared.fetchUserFromAccessToken(
+                    accessToken: token,
+                    refreshToken: refreshToken
+                )
+                await completeAuthenticatedSession(session, isNewRegistration: false)
+            } catch {
+                authErrorMessage = error.localizedDescription
+            }
+            authLoading = false
+        }
     }
 
     public func resetPassword(email: String) {
+        let trimmed = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else {
+            authErrorMessage = LocalizationManager.shared.t(.authErrorEmptyFields)
+            return
+        }
         authErrorMessage = nil
         authInfoMessage = nil
         authLoading = true
         Task {
             do {
-                try await SupabaseService.shared.resetPassword(email: email)
-                authInfoMessage = "Şifrə bərpa linki \(email) ünvanına göndərildi."
+                try await SupabaseService.shared.resetPassword(email: trimmed)
+                authInfoMessage = "\(LocalizationManager.shared.t(.authResetLinkSent)) (\(trimmed))"
             } catch {
                 authErrorMessage = error.localizedDescription
             }
@@ -302,12 +326,27 @@ public final class TryOnViewModel {
     public func signOut() {
         isAuthenticated = false
         accessToken = nil
+        isAdmin = false
+        subscriptionPlan = .free
+        freeTryOnRemaining = 0
+        subscriptionExpiresAt = nil
+        showAdminPanel = false
+        showNotificationScreen = false
+        activeSupportTicket = nil
+        supportTickets = []
+        supportMessages = []
+        notifications = []
+
+        KeychainService.shared.deleteToken(for: Keys.keychainAccessToken)
+        KeychainService.shared.deleteToken(for: Keys.keychainRefreshToken)
+
         let ud = UserDefaults.standard
         ud.set(false, forKey: Keys.authenticated)
-        ud.removeObject(forKey: Keys.accessToken)
+        ud.set(false, forKey: Keys.isAdmin)
+        ud.removeObject(forKey: Keys.subExpires)
     }
 
-    private func applyAuthenticatedSession(_ session: SupabaseAuthSession, isNewRegistration: Bool) {
+    private func completeAuthenticatedSession(_ session: SupabaseAuthSession, isNewRegistration: Bool) async {
         userId = session.userId
         accessToken = session.accessToken
         userEmail = session.email
@@ -315,11 +354,15 @@ public final class TryOnViewModel {
         isAuthenticated = true
         hasCompletedOnboarding = true
 
+        KeychainService.shared.saveToken(session.accessToken, for: Keys.keychainAccessToken)
+        if let refresh = session.refreshToken, !refresh.isEmpty {
+            KeychainService.shared.saveToken(refresh, for: Keys.keychainRefreshToken)
+        }
+
         let ud = UserDefaults.standard
         ud.set(true, forKey: Keys.authenticated)
         ud.set(true, forKey: Keys.onboarding)
         ud.set(session.userId, forKey: Keys.userId)
-        ud.set(session.accessToken, forKey: Keys.accessToken)
         ud.set(session.fullName, forKey: Keys.displayName)
         ud.set(session.email, forKey: Keys.email)
 
@@ -331,16 +374,109 @@ public final class TryOnViewModel {
             ud.set(false, forKey: Keys.autoDelete24h)
         }
 
+        // Upsert safe user preference fields, then fetch authoritative server profile (credits, plan, isAdmin)
+        await SupabaseService.shared.upsertProfilePreferences(
+            userId: userId,
+            email: session.email,
+            fullName: userDisplayName,
+            avatarIndex: avatarPresetIndex,
+            autoDelete24h: autoDeletePhotosAfter24h,
+            accessToken: session.accessToken
+        )
+        await refreshUserProfile()
+        await loadAppConfig()
+        await loadNotifications()
+        await loadSupportTickets()
+    }
+
+    public func refreshUserProfile() async {
+        guard !userId.isEmpty, let token = accessToken, !token.isEmpty else { return }
+        guard let profile = await SupabaseService.shared.fetchProfile(userId: userId, accessToken: token) else { return }
+
+        userDisplayName = profile.fullName.isEmpty ? userDisplayName : profile.fullName
+        if !profile.email.isEmpty { userEmail = profile.email }
+        if (1...12).contains(profile.avatarIndex) { avatarPresetIndex = profile.avatarIndex }
+        autoDeletePhotosAfter24h = profile.autoDelete24h
+        freeTryOnRemaining = max(0, profile.freeTryonRemaining)
+        subscriptionPlan = SubscriptionPlanTier(rawValue: profile.subscriptionPlan) ?? .free
+        subscriptionExpiresAt = profile.subscriptionExpiresAt
+        isAdmin = profile.isAdmin
+
+        let ud = UserDefaults.standard
+        ud.set(userDisplayName, forKey: Keys.displayName)
+        if let email = userEmail { ud.set(email, forKey: Keys.email) }
+        ud.set(avatarPresetIndex, forKey: Keys.avatarIndex)
+        ud.set(autoDeletePhotosAfter24h, forKey: Keys.autoDelete24h)
+        ud.set(freeTryOnRemaining, forKey: Keys.freeCredits)
+        ud.set(subscriptionPlan.rawValue, forKey: Keys.subPlan)
+        ud.set(subscriptionExpiresAt, forKey: Keys.subExpires)
+        ud.set(isAdmin, forKey: Keys.isAdmin)
+    }
+
+    public func loadAppConfig() async {
+        let fetched = await SupabaseService.shared.fetchAppConfig(accessToken: accessToken)
+        appConfig = fetched
+    }
+
+    // MARK: - Epoint.az Payment Checkout & Server-Side Verification
+
+    public func startEpointCheckout(plan: SubscriptionPlanTier, languageCode: String) {
+        guard plan != .free, !paymentLoading else { return }
+        paymentErrorMessage = nil
+        paymentStatusMessage = nil
+        paymentLoading = true
+
         Task {
-            await SupabaseService.shared.syncUserProfile(
-                userId: userId,
-                fullName: userDisplayName,
-                languageCode: "az",
-                themePreference: appearancePreference.rawValue,
-                avatarPresetIndex: avatarPresetIndex,
-                autoDelete24h: autoDeletePhotosAfter24h,
-                accessToken: accessToken
-            )
+            do {
+                let res = try await SupabaseService.shared.createEpointPayment(
+                    planTier: plan.rawValue,
+                    language: languageCode,
+                    accessToken: accessToken
+                )
+                if res.ok, let orderId = res.orderId, let urlStr = res.redirectUrl, let url = URL(string: urlStr) {
+                    pendingPaymentOrderId = orderId
+                    UserDefaults.standard.set(orderId, forKey: Keys.pendingOrderId)
+                    #if canImport(UIKit)
+                    await MainActor.run {
+                        UIApplication.shared.open(url)
+                    }
+                    #endif
+                } else {
+                    paymentErrorMessage = res.error ?? LocalizationManager.shared.t(.plansPaymentInitFailed)
+                }
+            } catch {
+                paymentErrorMessage = error.localizedDescription
+            }
+            paymentLoading = false
+        }
+    }
+
+    public func verifyEpointPayment(orderId: String? = nil) {
+        let targetOrder = orderId ?? pendingPaymentOrderId
+        guard let resolvedOrder = targetOrder, !resolvedOrder.isEmpty, !paymentLoading else { return }
+        paymentErrorMessage = nil
+        paymentStatusMessage = nil
+        paymentLoading = true
+
+        Task {
+            do {
+                let res = try await SupabaseService.shared.verifyEpointPayment(
+                    orderId: resolvedOrder,
+                    accessToken: accessToken
+                )
+                if res.paid {
+                    pendingPaymentOrderId = nil
+                    UserDefaults.standard.removeObject(forKey: Keys.pendingOrderId)
+                    await refreshUserProfile()
+                    paymentStatusMessage = LocalizationManager.shared.t(.plansPaymentVerified)
+                    showPaywallSheet = false
+                } else {
+                    paymentErrorMessage = res.error ?? LocalizationManager.shared.t(.plansPaymentPending)
+                }
+            } catch {
+                paymentErrorMessage = error.localizedDescription
+            }
+            paymentLoading = false
         }
     }
 
@@ -351,12 +487,11 @@ public final class TryOnViewModel {
         avatarPresetIndex = clamped
         UserDefaults.standard.set(clamped, forKey: Keys.avatarIndex)
         Task {
-            await SupabaseService.shared.syncUserProfile(
+            await SupabaseService.shared.upsertProfilePreferences(
                 userId: userId,
+                email: userEmail ?? "",
                 fullName: userDisplayName,
-                languageCode: "az",
-                themePreference: appearancePreference.rawValue,
-                avatarPresetIndex: clamped,
+                avatarIndex: clamped,
                 autoDelete24h: autoDeletePhotosAfter24h,
                 accessToken: accessToken
             )
@@ -367,21 +502,20 @@ public final class TryOnViewModel {
         autoDeletePhotosAfter24h = enabled
         UserDefaults.standard.set(enabled, forKey: Keys.autoDelete24h)
         Task {
-            await SupabaseService.shared.syncUserProfile(
+            await SupabaseService.shared.upsertProfilePreferences(
                 userId: userId,
+                email: userEmail ?? "",
                 fullName: userDisplayName,
-                languageCode: "az",
-                themePreference: appearancePreference.rawValue,
-                avatarPresetIndex: avatarPresetIndex,
+                avatarIndex: avatarPresetIndex,
                 autoDelete24h: enabled,
                 accessToken: accessToken
             )
         }
     }
 
-    // MARK: - Portraits CRUD (R2 + Supabase + Local)
+    // MARK: - Portraits CRUD
 
-    public func addPortrait(imageData: Data, title: String = "Model Şəkli") {
+    public func addPortrait(imageData: Data, title: String = "Model") {
         let portraitId = UUID().uuidString
         let portrait = UserPortrait(
             id: portraitId,
@@ -423,7 +557,7 @@ public final class TryOnViewModel {
         if selectedPortrait.id == id {
             selectedPortrait = portraits.first ?? UserPortrait(
                 id: "default-studio-model",
-                title: "Atelier Studio Model",
+                title: "Model",
                 isSampleModel: true
             )
         }
@@ -433,20 +567,20 @@ public final class TryOnViewModel {
         }
     }
 
-    // MARK: - Garments CRUD (R2 + Supabase + Local)
+    // MARK: - Garments CRUD
 
     public func addCustomGarment(imageData: Data, assignToActiveSlot: Bool = false) {
         let garmentId = UUID().uuidString
         let newGarment = GarmentItem(
             id: garmentId,
             sku: "CUSTOM-\(Int.random(in: 1000...9999))",
-            brandName: "Personal Archive",
+            brandName: "alltryon",
             nameByLang: ["az": "Geyim", "en": "Garment", "tr": "Kıyafet", "ru": "Одежда"],
             category: .tops,
-            fabricComposition: "Custom Upload",
-            fitProfile: "Tailored",
+            fabricComposition: "",
+            fitProfile: "",
             drapeNotes: "",
-            colorwayName: "Original",
+            colorwayName: "",
             primaryHex: 0x4D0D1E,
             secondaryHex: 0x6F1B31,
             accentHex: 0xE495AA,
@@ -474,7 +608,7 @@ public final class TryOnViewModel {
                 await SupabaseService.shared.insertGarment(
                     id: garmentId,
                     userId: userId,
-                    title: "Geyim",
+                    title: "Garment",
                     imageUrl: url,
                     accessToken: accessToken
                 )
@@ -520,44 +654,20 @@ public final class TryOnViewModel {
         }
     }
 
-    // MARK: - OpenAI Try-On Generation (`gpt-image-2.5-sunburst` + `flare` fallback)
-
-    public func activateSubscriptionPlan(_ plan: SubscriptionPlanTier) {
-        subscriptionPlan = plan
-        UserDefaults.standard.set(plan.rawValue, forKey: Keys.subPlan)
-        Task {
-            await SupabaseService.shared.syncUserProfile(
-                userId: userId,
-                fullName: userDisplayName,
-                languageCode: "az",
-                themePreference: appearancePreference.rawValue,
-                avatarPresetIndex: avatarPresetIndex,
-                autoDelete24h: autoDeletePhotosAfter24h,
-                freeTryOnRemaining: freeTryOnRemaining,
-                subscriptionPlan: plan.rawValue,
-                accessToken: accessToken
-            )
-        }
-    }
+    // MARK: - Try-On Generation (Tamper-Proof Server Credit RPC First!)
 
     public func generateTryOn() {
         guard !isGenerating else { return }
         generationErrorMessage = nil
 
-        // Gate: 5 free Try-On credits for free users -> open Weekly/Monthly/Yearly Paywall when 0!
-        if subscriptionPlan == .free && freeTryOnRemaining <= 0 {
-            showPaywallSheet = true
-            return
-        }
-
         guard let primaryGarment = selectedGarment else {
-            generationErrorMessage = "Zəhmət olmasa əvvəlcə ən azı 1 geyim seçin."
+            generationErrorMessage = LocalizationManager.shared.t(.studioErrorSelectGarment)
             return
         }
 
         let personData: Data? = selectedPortrait.imageData ?? Self.loadAssetImageData("slide_before")
         guard let modelBytes = personData else {
-            generationErrorMessage = "Model şəkli tapılmadı."
+            generationErrorMessage = LocalizationManager.shared.t(.studioErrorNoPortrait)
             return
         }
 
@@ -568,7 +678,7 @@ public final class TryOnViewModel {
             }
         }
         guard !garmentBytesList.isEmpty else {
-            generationErrorMessage = "Seçilmiş geyimin şəkli tapılmadı."
+            generationErrorMessage = LocalizationManager.shared.t(.studioErrorNoGarmentImage)
             return
         }
 
@@ -578,6 +688,22 @@ public final class TryOnViewModel {
         activeGenerationTask?.cancel()
         activeGenerationTask = Task {
             do {
+                // 1. Tamper-proof server-side credit check & deduction via RPC
+                let credit = try await SupabaseService.shared.consumeTryOnCredit(accessToken: accessToken)
+                freeTryOnRemaining = max(0, credit.remaining)
+                if let resolvedPlan = SubscriptionPlanTier(rawValue: credit.plan) {
+                    subscriptionPlan = resolvedPlan
+                }
+                UserDefaults.standard.set(freeTryOnRemaining, forKey: Keys.freeCredits)
+                UserDefaults.standard.set(subscriptionPlan.rawValue, forKey: Keys.subPlan)
+
+                if !credit.allowed {
+                    isGenerating = false
+                    showPaywallSheet = true
+                    return
+                }
+
+                // 2. Authorized! Run image synthesis
                 let generatedBytes = try await OpenAiTryOnService.shared.generateTryOn(
                     personImageData: modelBytes,
                     garmentImagesData: garmentBytesList,
@@ -587,9 +713,8 @@ public final class TryOnViewModel {
                 let elapsedMs = Int(Date().timeIntervalSince(startTime) * 1000)
                 let resultId = UUID().uuidString
 
-                // Upload result to Cloudflare R2
-                let r2Key = CloudflareR2Service.shared.makeUserScopedKey(folder: "results", displayName: userDisplayName)
-                let uploadedUrl = try? await CloudflareR2Service.shared.uploadFile(key: r2Key, data: generatedBytes)
+                let uploadKey = CloudflareR2Service.shared.makeUserScopedKey(folder: "results", displayName: userDisplayName)
+                let uploadedUrl = try? await CloudflareR2Service.shared.uploadFile(key: uploadKey, data: generatedBytes)
 
                 let result = TryOnResultItem(
                     id: resultId,
@@ -598,7 +723,7 @@ public final class TryOnViewModel {
                     garment: primaryGarment,
                     createdAt: .now,
                     processingDurationMs: elapsedMs,
-                    providerName: OpenAiConfig.primaryModel,
+                    providerName: "alltryon",
                     qualityScore: 0.99,
                     isSavedToWardrobe: false,
                     resultImageData: generatedBytes,
@@ -606,23 +731,6 @@ public final class TryOnViewModel {
                 )
                 currentResult = result
                 isGenerating = false
-
-                // Decrement 1 free credit if on Free plan
-                if subscriptionPlan == .free {
-                    freeTryOnRemaining = max(0, freeTryOnRemaining - 1)
-                    UserDefaults.standard.set(freeTryOnRemaining, forKey: Keys.freeCredits)
-                    await SupabaseService.shared.syncUserProfile(
-                        userId: userId,
-                        fullName: userDisplayName,
-                        languageCode: "az",
-                        themePreference: appearancePreference.rawValue,
-                        avatarPresetIndex: avatarPresetIndex,
-                        autoDelete24h: autoDeletePhotosAfter24h,
-                        freeTryOnRemaining: freeTryOnRemaining,
-                        subscriptionPlan: subscriptionPlan.rawValue,
-                        accessToken: accessToken
-                    )
-                }
 
                 if let url = uploadedUrl {
                     await SupabaseService.shared.insertTryOnResult(
@@ -658,11 +766,23 @@ public final class TryOnViewModel {
         }
     }
 
-    // MARK: - Notifications
+    // MARK: - Live Notifications
+
+    public func loadNotifications() async {
+        guard !userId.isEmpty else { return }
+        let fetched = await SupabaseService.shared.fetchNotifications(userId: userId, accessToken: accessToken)
+        notifications = fetched
+    }
 
     public func markAllNotificationsRead() {
+        let unreadIds = notifications.filter { !$0.isRead }.map(\.id)
         for i in notifications.indices {
             notifications[i].isRead = true
+        }
+        Task {
+            for id in unreadIds {
+                await SupabaseService.shared.markNotificationRead(id: id, accessToken: accessToken)
+            }
         }
     }
 
@@ -674,47 +794,199 @@ public final class TryOnViewModel {
         if let tab = AppTab(rawValue: notif.targetTab) {
             activeTab = tab
         }
-    }
-
-    // MARK: - AI Stylist Chat
-
-    public func startNewChatSession() {
-        let newSession = ChatSession(
-            id: UUID().uuidString,
-            title: "Yeni Stil Söhbəti",
-            lastMessagePreview: "Salam! Sizə necə kömək edə bilərəm?",
-            messages: [
-                ChatMessage(
-                    sender: .assistant,
-                    text: "Salam! Hansı tədbir, rəng və ya geyim üslubu barədə məsləhət istəyirsiniz?"
-                )
-            ]
-        )
-        chatSessions.insert(newSession, at: 0)
-        activeChatSessionId = newSession.id
-    }
-
-    public func sendChatMessage(_ text: String) {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, let activeId = activeChatSessionId,
-              let idx = chatSessions.firstIndex(where: { $0.id == activeId }) else { return }
-
-        chatSessions[idx].messages.append(ChatMessage(sender: .user, text: trimmed))
-        if chatSessions[idx].title == "Yeni Stil Söhbəti" {
-            chatSessions[idx].title = String(trimmed.prefix(28))
+        Task {
+            await SupabaseService.shared.markNotificationRead(id: notif.id, accessToken: accessToken)
         }
-
-        let suggestedIds = Array(garments.prefix(2).map(\.id))
-        let reply = ChatMessage(
-            sender: .assistant,
-            text: "Əla seçimdir! \"\(trimmed)\" üçün zərif kəsimli, bədən quruluşunuzu vurğulayan minimalist parçaları tövsiyə edirəm. Aşağıdakı geyimlərə toxunaraq dərhal Try-On studiyasında sınaya bilərsiniz.",
-            suggestedGarmentIds: suggestedIds
-        )
-        chatSessions[idx].messages.append(reply)
-        chatSessions[idx].lastMessagePreview = reply.text
     }
 
-    // MARK: - Clear All Data
+    // MARK: - Live Support Ticket Chat
+
+    public func loadSupportTickets() async {
+        guard !userId.isEmpty else { return }
+        supportLoading = true
+        let list = await SupabaseService.shared.fetchSupportTickets(
+            userId: userId,
+            isAdmin: false,
+            accessToken: accessToken
+        )
+        supportTickets = list
+        supportLoading = false
+    }
+
+    public func createSupportTicket(subject: String, initialMessage: String) {
+        let cleanSubject = subject.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanMsg = initialMessage.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleanSubject.isEmpty, !cleanMsg.isEmpty else { return }
+        supportLoading = true
+        supportErrorMessage = nil
+
+        Task {
+            do {
+                let created = try await SupabaseService.shared.createSupportTicket(
+                    userId: userId,
+                    userEmail: userEmail ?? "",
+                    userName: userDisplayName,
+                    subject: cleanSubject,
+                    initialMessage: cleanMsg,
+                    accessToken: accessToken
+                )
+                supportTickets.insert(created, at: 0)
+                activeSupportTicket = created
+                await refreshActiveTicketMessages()
+            } catch {
+                supportErrorMessage = error.localizedDescription
+            }
+            supportLoading = false
+        }
+    }
+
+    public func openSupportTicket(_ ticket: SupportTicket) {
+        activeSupportTicket = ticket
+        supportMessages = []
+        Task {
+            await refreshActiveTicketMessages()
+        }
+    }
+
+    public func refreshActiveTicketMessages() async {
+        guard let ticket = activeSupportTicket else { return }
+        let msgs = await SupabaseService.shared.fetchSupportMessages(
+            ticketId: ticket.id,
+            accessToken: accessToken
+        )
+        supportMessages = msgs
+    }
+
+    public func sendSupportMessage(body: String) {
+        let trimmed = body.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, let ticket = activeSupportTicket else { return }
+        Task {
+            do {
+                let sent = try await SupabaseService.shared.sendSupportMessage(
+                    ticketId: ticket.id,
+                    senderId: userId,
+                    senderRole: "user",
+                    body: trimmed,
+                    accessToken: accessToken
+                )
+                supportMessages.append(sent)
+            } catch {
+                supportErrorMessage = error.localizedDescription
+            }
+        }
+    }
+
+    // MARK: - Admin Panel Operations
+
+    public func loadAdminDashboard() async {
+        guard isAdmin else { return }
+        adminLoading = true
+        async let profilesTask = SupabaseService.shared.adminFetchAllProfiles(accessToken: accessToken)
+        async let paymentsTask = SupabaseService.shared.adminFetchAllPayments(accessToken: accessToken)
+        async let ticketsTask = SupabaseService.shared.fetchSupportTickets(userId: userId, isAdmin: true, accessToken: accessToken)
+        async let configTask = SupabaseService.shared.fetchAppConfig(accessToken: accessToken)
+
+        adminProfiles = await profilesTask
+        adminPayments = await paymentsTask
+        adminTickets = await ticketsTask
+        appConfig = await configTask
+        adminLoading = false
+    }
+
+    public func adminUpdateUserPlan(targetUserId: String, plan: SubscriptionPlanTier, freeCredits: Int) async {
+        guard isAdmin else { return }
+        do {
+            try await SupabaseService.shared.adminUpdateUserProfile(
+                userId: targetUserId,
+                subscriptionPlan: plan.rawValue,
+                freeTryonRemaining: freeCredits,
+                accessToken: accessToken
+            )
+            if let idx = adminProfiles.firstIndex(where: { $0.id == targetUserId }) {
+                adminProfiles[idx].subscriptionPlan = plan.rawValue
+                adminProfiles[idx].freeTryonRemaining = freeCredits
+            }
+            if targetUserId == userId {
+                await refreshUserProfile()
+            }
+            adminFeedbackMessage = LocalizationManager.shared.t(.adminSavedSuccess)
+        } catch {
+            adminFeedbackMessage = error.localizedDescription
+        }
+    }
+
+    public func adminToggleTicketStatus(_ ticket: SupportTicket) async {
+        guard isAdmin else { return }
+        let nextStatus = ticket.isResolved ? "open" : "resolved"
+        do {
+            try await SupabaseService.shared.adminUpdateTicketStatus(
+                ticketId: ticket.id,
+                status: nextStatus,
+                accessToken: accessToken
+            )
+            if let idx = adminTickets.firstIndex(where: { $0.id == ticket.id }) {
+                adminTickets[idx].status = nextStatus
+            }
+            adminFeedbackMessage = LocalizationManager.shared.t(.adminSavedSuccess)
+        } catch {
+            adminFeedbackMessage = error.localizedDescription
+        }
+    }
+
+    public func adminReplyToTicket(ticketId: String, body: String) async -> SupportMessage? {
+        guard isAdmin else { return nil }
+        let trimmed = body.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        do {
+            return try await SupabaseService.shared.sendSupportMessage(
+                ticketId: ticketId,
+                senderId: userId,
+                senderRole: "admin",
+                body: trimmed,
+                accessToken: accessToken
+            )
+        } catch {
+            adminFeedbackMessage = error.localizedDescription
+            return nil
+        }
+    }
+
+    public func adminSendNotification(userId targetUserId: String?, title: String, body: String, type: String, targetTab: String) async {
+        guard isAdmin else { return }
+        do {
+            try await SupabaseService.shared.adminSendNotification(
+                userId: targetUserId,
+                title: title,
+                body: body,
+                type: type,
+                targetTab: targetTab,
+                accessToken: accessToken
+            )
+            adminFeedbackMessage = LocalizationManager.shared.t(.adminNotificationSent)
+            await loadNotifications()
+        } catch {
+            adminFeedbackMessage = error.localizedDescription
+        }
+    }
+
+    public func adminUploadBrandingAsset(folder: String, imageData: Data) async -> String? {
+        guard isAdmin else { return nil }
+        let key = CloudflareR2Service.shared.makeUserScopedKey(folder: "branding/\(folder)", displayName: "alltryon", ext: "png")
+        return try? await CloudflareR2Service.shared.uploadFile(key: key, data: imageData, mimeType: "image/png")
+    }
+
+    public func adminSaveAppConfig(_ updated: AppConfigRecord) async {
+        guard isAdmin else { return }
+        do {
+            try await SupabaseService.shared.adminUpdateAppConfig(updated, accessToken: accessToken)
+            appConfig = updated
+            adminFeedbackMessage = LocalizationManager.shared.t(.adminSavedSuccess)
+        } catch {
+            adminFeedbackMessage = error.localizedDescription
+        }
+    }
+
+    // MARK: - Studio Helpers & Data Management
 
     public func openStudio(with garment: GarmentItem? = nil, portrait: UserPortrait? = nil) {
         if let garment { selectedGarment = garment }
@@ -744,7 +1016,29 @@ public final class TryOnViewModel {
         persistGarments()
     }
 
-    // MARK: - Local Persistence Helpers
+    // MARK: - Local Persistence & URL Parsing Helpers
+
+    private func extractURLParams(from url: URL) -> [String: String] {
+        var result: [String: String] = [:]
+        if let comps = URLComponents(url: url, resolvingAgainstBaseURL: false) {
+            for item in comps.queryItems ?? [] {
+                if let val = item.value {
+                    result[item.name] = val
+                }
+            }
+            if let fragment = comps.fragment, !fragment.isEmpty {
+                for pair in fragment.split(separator: "&") {
+                    let parts = pair.split(separator: "=", maxSplits: 1)
+                    if parts.count == 2 {
+                        let k = String(parts[0])
+                        let v = String(parts[1]).removingPercentEncoding ?? String(parts[1])
+                        result[k] = v
+                    }
+                }
+            }
+        }
+        return result
+    }
 
     private func persistPortraits() {
         Self.saveCodable(portraits, key: Keys.portraitsData)

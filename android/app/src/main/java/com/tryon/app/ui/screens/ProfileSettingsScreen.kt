@@ -9,17 +9,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.lazy.LazyRow
-import com.tryon.app.domain.model.AvatarPresets
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,18 +24,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Language
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.PersonOutline
 import androidx.compose.material.icons.outlined.PhotoCamera
-import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -48,41 +41,33 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import com.tryon.app.ui.components.LiquidGlassPalette
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.tryon.app.R
 import com.tryon.app.domain.model.AppLanguage
 import com.tryon.app.domain.model.AuthMode
-import com.tryon.app.domain.model.ThemePreference
+import com.tryon.app.domain.model.AvatarPresets
 import com.tryon.app.localization.LocalTryOnStrings
 import com.tryon.app.ui.components.AtelierHairlineCard
-import com.tryon.app.ui.components.AtelierSecondaryButton
+import com.tryon.app.ui.components.LiquidGlassPalette
 import com.tryon.app.ui.components.LiquidGlassSurface
 import com.tryon.app.ui.theme.LocalTryOnColors
 import com.tryon.app.viewmodel.TryOnUiState
 
-/**
- * Screen 10: Clean Quiet Luxury Profile & Atelier Settings
- * Features statusBarsPadding to prevent notch/clock collision,
- * streamlined preferences, language chips, theme selection, and model management.
- */
 @Composable
 fun ProfileSettingsScreen(
     uiState: TryOnUiState,
     onBack: () -> Unit = {},
     onOpenPhotoSetup: () -> Unit = {},
     onOpenPlans: () -> Unit = {},
+    onOpenAdminPanel: () -> Unit = {},
     onSelectLanguage: (AppLanguage) -> Unit,
-    onSelectTheme: (ThemePreference) -> Unit,
     onSelectAvatarPreset: (Int) -> Unit = {},
     onToggleAutoDelete24h: (Boolean) -> Unit,
-    onToggleAiConsent: (Boolean) -> Unit = {},
-    onUpgradeAccount: (String) -> Unit,
+    onUpgradeAccount: () -> Unit,
     onClearAllPersonalData: (String) -> Unit,
     onSignOut: () -> Unit = {}
 ) {
@@ -97,7 +82,7 @@ fun ProfileSettingsScreen(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // 1. Top Header with Liquid Glass Back Button and Crisp White Title
+        // 1. Top Header with shadow-free Liquid Glass Back Button
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -111,12 +96,12 @@ fun ProfileSettingsScreen(
                     .clickable { onBack() },
                 shape = CircleShape,
                 cornerRadiusForMeniscus = 20.dp,
-                elevation = 6.dp
+                elevation = 0.dp
             ) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = null,
                         tint = Color.White,
                         modifier = Modifier.size(19.dp)
                     )
@@ -133,7 +118,7 @@ fun ProfileSettingsScreen(
                     letterSpacing = (-0.4).sp
                 )
                 Text(
-                    text = "alltryon atelier account",
+                    text = strings.profileAccountTagline,
                     fontSize = 13.sp,
                     color = Color.White.copy(alpha = 0.82f),
                     fontFamily = FontFamily.SansSerif
@@ -141,7 +126,7 @@ fun ProfileSettingsScreen(
             }
         }
 
-        // 2. User Identity Card (Clean Editorial Style)
+        // 2. User Identity Card (shadow-free refined badges)
         AtelierHairlineCard(modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier
@@ -150,7 +135,6 @@ fun ProfileSettingsScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                // User Avatar
                 Box(
                     modifier = Modifier
                         .size(56.dp)
@@ -159,7 +143,7 @@ fun ProfileSettingsScreen(
                 ) {
                     Image(
                         painter = painterResource(id = AvatarPresets.getDrawableForIndex(uiState.userAccount.avatarPresetIndex)),
-                        contentDescription = "User Avatar",
+                        contentDescription = null,
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop
                     )
@@ -176,14 +160,19 @@ fun ProfileSettingsScreen(
                             fontWeight = FontWeight.Bold,
                             color = colors.primaryText
                         )
+                        // Shadow-free refined MEMBER / GUEST / ADMIN pill
                         LiquidGlassSurface(
                             shape = CircleShape,
                             cornerRadiusForMeniscus = 10.dp,
-                            elevation = 2.dp,
+                            elevation = 0.dp,
                             darkTinted = true
                         ) {
                             Text(
-                                text = if (uiState.userAccount.authMode == AuthMode.GUEST) "GUEST" else "MEMBER",
+                                text = when {
+                                    uiState.userAccount.isAdmin -> strings.adminBadge
+                                    uiState.userAccount.authMode == AuthMode.GUEST -> strings.guestBadge
+                                    else -> strings.memberBadge
+                                },
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFFFFD5E2),
@@ -205,10 +194,10 @@ fun ProfileSettingsScreen(
 
                 if (uiState.userAccount.authMode == AuthMode.GUEST) {
                     LiquidGlassSurface(
-                        modifier = Modifier.clickable { onUpgradeAccount("atelier.member@tryon.luxury") },
+                        modifier = Modifier.clickable { onUpgradeAccount() },
                         shape = CircleShape,
                         cornerRadiusForMeniscus = 14.dp,
-                        elevation = 4.dp,
+                        elevation = 0.dp,
                         darkTinted = true
                     ) {
                         Text(
@@ -223,7 +212,7 @@ fun ProfileSettingsScreen(
             }
         }
 
-        // 2a. Subscription Plan & Free Try-On Credits Card
+        // 2a. Subscription Plan & Credits Card (shadow-free refined crown box & Plans pill)
         AtelierHairlineCard(modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier
@@ -241,7 +230,7 @@ fun ProfileSettingsScreen(
                         modifier = Modifier.size(44.dp),
                         shape = RoundedCornerShape(14.dp),
                         cornerRadiusForMeniscus = 14.dp,
-                        elevation = 4.dp,
+                        elevation = 0.dp,
                         darkTinted = true
                     ) {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -256,16 +245,20 @@ fun ProfileSettingsScreen(
 
                     Column {
                         Text(
-                            text = uiState.subscriptionPlan.title,
+                            text = uiState.subscriptionPlan.localizedTitle(strings),
                             fontSize = 14.5.sp,
                             fontWeight = FontWeight.Bold,
                             color = colors.primaryText
                         )
                         Text(
-                            text = if (uiState.subscriptionPlan == SubscriptionPlanTier.FREE)
-                                "${uiState.freeTryOnRemaining} / 5 pulsuz Try-On qalıb"
-                            else
-                                "Limitsiz AI Virtual Try-On aktivdir ✦",
+                            text = if (uiState.subscriptionPlan == SubscriptionPlanTier.FREE) {
+                                strings.freeCreditsRemainingFormat.format(
+                                    uiState.freeTryOnRemaining,
+                                    uiState.appConfig.freeCreditsDefault
+                                )
+                            } else {
+                                strings.unlimitedActiveLabel
+                            },
                             fontSize = 12.sp,
                             color = colors.secondaryText
                         )
@@ -276,11 +269,11 @@ fun ProfileSettingsScreen(
                     modifier = Modifier.clickable { onOpenPlans() },
                     shape = CircleShape,
                     cornerRadiusForMeniscus = 16.dp,
-                    elevation = 4.dp,
+                    elevation = 0.dp,
                     darkTinted = true
                 ) {
                     Text(
-                        text = "Planlar",
+                        text = strings.plansButton,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color.White,
@@ -290,7 +283,75 @@ fun ProfileSettingsScreen(
             }
         }
 
-        // 2b. Avatar Selection Palette (12 Presets)
+        // 2b. Admin Panel Entry Card (ONLY visible when currentUser.isAdmin == true)
+        if (uiState.userAccount.isAdmin) {
+            AtelierHairlineCard(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = onOpenAdminPanel
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        LiquidGlassSurface(
+                            modifier = Modifier.size(44.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            cornerRadiusForMeniscus = 14.dp,
+                            elevation = 0.dp,
+                            darkTinted = true
+                        ) {
+                            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Outlined.AdminPanelSettings,
+                                    contentDescription = null,
+                                    tint = Color(0xFFFFD5E2),
+                                    modifier = Modifier.size(21.dp)
+                                )
+                            }
+                        }
+                        Column {
+                            Text(
+                                text = strings.adminPanelTitle,
+                                fontSize = 14.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = colors.primaryText
+                            )
+                            Text(
+                                text = strings.adminPanelSubtitle,
+                                fontSize = 12.sp,
+                                color = colors.secondaryText
+                            )
+                        }
+                    }
+
+                    LiquidGlassSurface(
+                        modifier = Modifier.clickable { onOpenAdminPanel() },
+                        shape = CircleShape,
+                        cornerRadiusForMeniscus = 16.dp,
+                        elevation = 0.dp,
+                        darkTinted = true
+                    ) {
+                        Text(
+                            text = strings.openAction,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color.White,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
+                        )
+                    }
+                }
+            }
+        }
+
+        // 2c. Avatar Selection Palette (12 Presets)
         AtelierHairlineCard(modifier = Modifier.fillMaxWidth()) {
             Column(
                 modifier = Modifier
@@ -304,7 +365,7 @@ fun ProfileSettingsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Profil Şəkli Seçimi",
+                        text = strings.avatarPickerTitle,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = colors.primaryText
@@ -339,7 +400,7 @@ fun ProfileSettingsScreen(
                         ) {
                             Image(
                                 painter = painterResource(id = drawableRes),
-                                contentDescription = "Avatar $presetIndex",
+                                contentDescription = null,
                                 modifier = Modifier.fillMaxSize(),
                                 contentScale = ContentScale.Crop
                             )
@@ -351,13 +412,13 @@ fun ProfileSettingsScreen(
                                         .size(18.dp),
                                     shape = CircleShape,
                                     cornerRadiusForMeniscus = 9.dp,
-                                    elevation = 2.dp,
+                                    elevation = 0.dp,
                                     darkTinted = true
                                 ) {
                                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                         Icon(
                                             imageVector = Icons.Outlined.Check,
-                                            contentDescription = "Selected",
+                                            contentDescription = null,
                                             tint = Color(0xFFFFD5E2),
                                             modifier = Modifier.size(11.dp)
                                         )
@@ -381,13 +442,15 @@ fun ProfileSettingsScreen(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.weight(1f)
                 ) {
                     LiquidGlassSurface(
                         modifier = Modifier.size(44.dp),
                         shape = RoundedCornerShape(14.dp),
                         cornerRadiusForMeniscus = 14.dp,
-                        elevation = 4.dp
+                        elevation = 0.dp,
+                        darkTinted = true
                     ) {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             Icon(
@@ -401,7 +464,7 @@ fun ProfileSettingsScreen(
 
                     Column {
                         Text(
-                            text = "Model & Fitting Photo",
+                            text = strings.fittingPhotoTitle,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = colors.primaryText
@@ -418,10 +481,11 @@ fun ProfileSettingsScreen(
                     modifier = Modifier.clickable { onOpenPhotoSetup() },
                     shape = CircleShape,
                     cornerRadiusForMeniscus = 16.dp,
-                    elevation = 4.dp
+                    elevation = 0.dp,
+                    darkTinted = true
                 ) {
                     Text(
-                        text = "Change",
+                        text = strings.changeAction,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color.White,
@@ -431,152 +495,77 @@ fun ProfileSettingsScreen(
             }
         }
 
-        // 4. Preferences Card: Language & Appearance
+        // 4. Language Card (Appearance Mode selector completely removed per requirement #4)
         AtelierHairlineCard(modifier = Modifier.fillMaxWidth()) {
             Column(
                 modifier = Modifier.padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                // Language Selector
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Language,
-                            contentDescription = null,
-                            tint = colors.primaryText,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Text(
-                            text = strings.languageSectionTitle,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = colors.primaryText
-                        )
-                    }
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        AppLanguage.entries.forEach { lang ->
-                            val selected = uiState.language == lang
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .background(
-                                        if (selected) {
-                                            Brush.verticalGradient(
-                                                listOf(Color(0xFF7A1833), Color(0xFF470818))
-                                            )
-                                        } else {
-                                            Brush.verticalGradient(
-                                                listOf(
-                                                    Color.White.copy(alpha = 0.72f),
-                                                    Color(0xFFF3E2E7).copy(alpha = 0.58f)
-                                                )
-                                            )
-                                        }
-                                    )
-                                    .border(
-                                        width = 1.dp,
-                                        color = if (selected) LiquidGlassPalette.BurgundyRimBright.copy(alpha = 0.85f)
-                                        else Color.White.copy(alpha = 0.85f),
-                                        shape = RoundedCornerShape(14.dp)
-                                    )
-                                    .clickable { onSelectLanguage(lang) }
-                                    .padding(vertical = 9.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = lang.flagCode,
-                                    fontSize = 12.sp,
-                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (selected) Color.White else LiquidGlassPalette.BurgundyPrimary
-                                )
-                            }
-                        }
-                    }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Language,
+                        contentDescription = null,
+                        tint = colors.primaryText,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = strings.languageSectionTitle,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.primaryText
+                    )
                 }
 
-                HorizontalDivider(color = colors.hairlineBorder, thickness = 0.5.dp)
-
-                // Appearance Mode (System / Light / Dark)
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Palette,
-                            contentDescription = null,
-                            tint = colors.primaryText,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Text(
-                            text = strings.appearanceSectionTitle,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = colors.primaryText
-                        )
-                    }
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        val themes = listOf(
-                            ThemePreference.SYSTEM to strings.themeSystem,
-                            ThemePreference.LIGHT to strings.themeLight,
-                            ThemePreference.DARK to strings.themeDark
-                        )
-                        themes.forEach { (theme, label) ->
-                            val selected = uiState.themePreference == theme
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .background(
-                                        if (selected) {
-                                            Brush.verticalGradient(
-                                                listOf(Color(0xFF7A1833), Color(0xFF470818))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    AppLanguage.entries.forEach { lang ->
+                        val selected = uiState.language == lang
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(
+                                    if (selected) {
+                                        Brush.verticalGradient(
+                                            listOf(Color(0xFF7A1833), Color(0xFF470818))
+                                        )
+                                    } else {
+                                        Brush.verticalGradient(
+                                            listOf(
+                                                Color.White.copy(alpha = 0.72f),
+                                                Color(0xFFF3E2E7).copy(alpha = 0.58f)
                                             )
-                                        } else {
-                                            Brush.verticalGradient(
-                                                listOf(
-                                                    Color.White.copy(alpha = 0.72f),
-                                                    Color(0xFFF3E2E7).copy(alpha = 0.58f)
-                                                )
-                                            )
-                                        }
-                                    )
-                                    .border(
-                                        width = 1.dp,
-                                        color = if (selected) LiquidGlassPalette.BurgundyRimBright.copy(alpha = 0.85f)
-                                        else Color.White.copy(alpha = 0.85f),
-                                        shape = RoundedCornerShape(14.dp)
-                                    )
-                                    .clickable { onSelectTheme(theme) }
-                                    .padding(vertical = 9.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = label,
-                                    fontSize = 12.sp,
-                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (selected) Color.White else LiquidGlassPalette.BurgundyPrimary
+                                        )
+                                    }
                                 )
-                            }
+                                .border(
+                                    width = 1.dp,
+                                    color = if (selected) LiquidGlassPalette.BurgundyRimBright.copy(alpha = 0.85f)
+                                    else Color.White.copy(alpha = 0.85f),
+                                    shape = RoundedCornerShape(14.dp)
+                                )
+                                .clickable { onSelectLanguage(lang) }
+                                .padding(vertical = 9.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = lang.flagCode,
+                                fontSize = 12.sp,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                color = if (selected) Color.White else LiquidGlassPalette.BurgundyPrimary
+                            )
                         }
                     }
                 }
             }
         }
 
-        // 5. Privacy & Data Controls
+        // 5. Privacy & Account Actions
         AtelierHairlineCard(modifier = Modifier.fillMaxWidth()) {
             Column(
                 modifier = Modifier.padding(14.dp),
@@ -615,7 +604,6 @@ fun ProfileSettingsScreen(
 
                 HorizontalDivider(color = colors.hairlineBorder, thickness = 0.5.dp)
 
-                // Delete personal data action
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -640,7 +628,6 @@ fun ProfileSettingsScreen(
 
                 HorizontalDivider(color = colors.hairlineBorder.copy(alpha = 0.5f), thickness = 0.5.dp)
 
-                // Sign out action
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -656,7 +643,7 @@ fun ProfileSettingsScreen(
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
-                        text = "Hesabdan çıxış et",
+                        text = strings.signOutAction,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Medium,
                         color = colors.secondaryText
@@ -665,7 +652,7 @@ fun ProfileSettingsScreen(
             }
         }
 
-        // 6. Security Footer
+        // 6. Clean Security Footer
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center,
@@ -679,7 +666,7 @@ fun ProfileSettingsScreen(
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
-                text = "alltryon AI Engine • End-to-End Encrypted",
+                text = strings.profileSecurityFooter,
                 fontSize = 11.sp,
                 color = colors.secondaryText
             )

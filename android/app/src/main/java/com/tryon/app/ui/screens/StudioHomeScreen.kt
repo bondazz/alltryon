@@ -75,6 +75,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.res.painterResource
+import coil.compose.AsyncImage
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -155,15 +156,29 @@ fun StudioHomeScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // White Brand Logo directly on background (no div/pill behind logo)
-                Image(
-                    painter = painterResource(id = R.drawable.alltryon_logo_white),
-                    contentDescription = "alltryon",
-                    modifier = Modifier
-                        .height(36.dp)
-                        .width(150.dp),
-                    contentScale = ContentScale.Fit
-                )
+                // Dynamic Brand Logo directly on background (falls back to bundled white logo)
+                val dynamicLogoUrl = uiState.appConfig.logoUrl
+                if (!dynamicLogoUrl.isNullOrBlank()) {
+                    AsyncImage(
+                        model = dynamicLogoUrl,
+                        contentDescription = "alltryon",
+                        error = painterResource(id = R.drawable.alltryon_logo_white),
+                        placeholder = painterResource(id = R.drawable.alltryon_logo_white),
+                        modifier = Modifier
+                            .height(36.dp)
+                            .width(150.dp),
+                        contentScale = ContentScale.Fit
+                    )
+                } else {
+                    Image(
+                        painter = painterResource(id = R.drawable.alltryon_logo_white),
+                        contentDescription = "alltryon",
+                        modifier = Modifier
+                            .height(36.dp)
+                            .width(150.dp),
+                        contentScale = ContentScale.Fit
+                    )
+                }
 
                 // Grouped Frosted & Glossy Liquid Glass Capsule: [Bell | Avatar]
                 LiquidGlassSurface(

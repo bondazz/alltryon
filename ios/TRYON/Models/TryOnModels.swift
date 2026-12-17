@@ -17,7 +17,7 @@ public enum AppTab: String, CaseIterable, Identifiable, Sendable {
         case .home: return "Home"
         case .explore: return "Explore"
         case .studio: return "Try On"
-        case .chat: return "AI Chat"
+        case .chat: return "Support"
         case .profile: return "Profile"
         }
     }
@@ -27,7 +27,7 @@ public enum AppTab: String, CaseIterable, Identifiable, Sendable {
         case .home: return .tabHome
         case .explore: return .tabExplore
         case .studio: return .tabStudio
-        case .chat: return .tabWardrobe
+        case .chat: return .tabSupport
         case .profile: return .tabProfile
         }
     }
@@ -37,7 +37,7 @@ public enum AppTab: String, CaseIterable, Identifiable, Sendable {
         case .home: return "house"
         case .explore: return "square.grid.2x2"
         case .studio: return "hanger"
-        case .chat: return "sparkles"
+        case .chat: return "bubble.left.and.bubble.right"
         case .profile: return "person"
         }
     }
@@ -313,7 +313,7 @@ public struct TryOnResultItem: Identifiable, Codable, Equatable, Sendable {
         garment: GarmentItem,
         createdAt: Date = .now,
         processingDurationMs: Int = 2480,
-        providerName: String = "gpt-image-2.5-sunburst",
+        providerName: String = "alltryon",
         qualityScore: Double = 0.98,
         isSavedToWardrobe: Bool = false,
         resultImageData: Data? = nil,

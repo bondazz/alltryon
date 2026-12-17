@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tryon.app.domain.model.AppNotification
 import com.tryon.app.domain.model.NotificationType
+import com.tryon.app.localization.LocalTryOnStrings
 import com.tryon.app.ui.components.AtelierHairlineCard
 import com.tryon.app.ui.components.LiquidGlassAmbientBackdrop
 import com.tryon.app.ui.components.LiquidGlassPalette
@@ -62,6 +63,7 @@ fun NotificationCenterScreen(
     onNotificationClick: (AppNotification) -> Unit
 ) {
     val colors = LocalTryOnColors.current
+    val strings = LocalTryOnStrings.current
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -102,7 +104,7 @@ fun NotificationCenterScreen(
 
                     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                         Text(
-                            text = "Bildirişlər",
+                            text = strings.notificationsTitle,
                             fontSize = 22.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White,
@@ -110,12 +112,12 @@ fun NotificationCenterScreen(
                             letterSpacing = (-0.4).sp
                         )
                         Text(
-                            text = "alltryon yenilikləri və sınaq nəticələri",
+                            text = strings.notificationsSubtitle,
                             fontSize = 13.sp,
                             color = Color.White.copy(alpha = 0.82f),
                             fontFamily = FontFamily.SansSerif
-                    )
-                }
+                        )
+                    }
             }
 
             // Mark All Read Button (Burgundy Liquid Glass Capsule)
@@ -138,7 +140,7 @@ fun NotificationCenterScreen(
                             modifier = Modifier.size(15.dp)
                         )
                         Text(
-                            text = "Oxundu",
+                            text = strings.notificationsMarkAllRead,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = Color.White,
@@ -177,14 +179,14 @@ fun NotificationCenterScreen(
                         }
                     }
                     Text(
-                        text = "Heç bir yeni bildiriş yoxdur",
+                        text = strings.notificationsEmptyTitle,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Medium,
                         color = colors.primaryText,
                         fontFamily = FontFamily.SansSerif
                     )
                     Text(
-                        text = "Yeni kolleksiyalar və sınaqlar burada görünəcək",
+                        text = strings.notificationsEmptyBody,
                         fontSize = 13.sp,
                         color = colors.secondaryText,
                         fontFamily = FontFamily.SansSerif

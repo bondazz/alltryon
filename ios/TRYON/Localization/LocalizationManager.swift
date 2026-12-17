@@ -36,6 +36,7 @@ public enum L10nKey: String, CaseIterable, Sendable {
     case tabExplore
     case tabStudio
     case tabWardrobe
+    case tabSupport
     case tabProfile
 
     // Onboarding (Screen 02)
@@ -210,6 +211,183 @@ public enum L10nKey: String, CaseIterable, Sendable {
     case actionClose
     case actionRetry
     case actionDelete
+
+    // Onboarding Extended
+    case onboardingSlide1Line1
+    case onboardingSlide1Line2
+    case onboardingSlide2Eyebrow
+    case onboardingSlide2Line1
+    case onboardingSlide2Line2
+    case onboardingSlide3Eyebrow
+
+    // Home Extended
+    case homeEyebrow
+    case homeHeroLine1
+    case homeHeroLine2
+    case homeStartCTA
+    case homePartnersTitle
+    case homeMarqueePhrase
+
+    // Auth
+    case authSignInTab
+    case authSignUpTab
+    case authSignInSubtitle
+    case authSignUpSubtitle
+    case authForgotSubtitle
+    case authFullNameLabel
+    case authFullNamePlaceholder
+    case authEmailLabel
+    case authPasswordLabel
+    case authForgotPassword
+    case authPleaseWait
+    case authCreateAccount
+    case authSendResetLink
+    case authOrDivider
+    case authBackToSignIn
+    case authErrorEmptyFields
+    case authErrorInvalidSignUp
+    case authResetLinkSent
+
+    // Explore & Photo Extended
+    case exploreUploadSubtitle
+    case exploreEmptyPrompt
+    case exploreSelectButton
+    case exploreSelectedButton
+    case photoEmptyPrompt
+    case photoPrivacyNote
+
+    // Studio Extended
+    case studioHeaderTitle
+    case studioHeaderSubtitle
+    case studioSlotModel
+    case studioSlotGarment
+    case studioSlotAdd
+    case studioResultBadge
+    case studioPreviewBadge
+    case studioTapToZoom
+    case studioSaveShort
+    case studioSavedShort
+    case studioSelectPromptHint
+    case studioStartTryOnCTA
+    case studioSourceSubtitle
+    case studioSourceCatalogTitle
+    case studioSourceCatalogDesc
+    case studioSourceCameraTitle
+    case studioSourceCameraDesc
+    case studioSourceGalleryTitle
+    case studioSourceGalleryDesc
+    case studioErrorSelectGarment
+    case studioErrorNoPortrait
+    case studioErrorNoGarmentImage
+
+    // Profile Extended
+    case profileAccountSubtitle
+    case profileMemberBadge
+    case profileAdminBadge
+    case profilePlansButton
+    case profileAvatarPickerTitle
+    case profileModelPhotoTitle
+    case profileChangeButton
+    case profileAutoDeleteTitle
+    case profileAutoDeleteDesc
+    case profileClearDataButton
+    case profileSecurityFooter
+
+    // Subscription Plans & Payments
+    case planFreeTitle
+    case planWeeklyTitle
+    case planMonthlyTitle
+    case planYearlyTitle
+    case planPeriodFree
+    case planPeriodWeekly
+    case planPeriodMonthly
+    case planPeriodYearly
+    case planBadgePopular
+    case planBadgeBestValue
+    case planFreeSubtitle
+    case planWeeklySubtitle
+    case planMonthlySubtitle
+    case planYearlySubtitle
+    case plansFreeRemainingSuffix
+    case plansUnlimitedActive
+    case plansVerifyPayment
+    case plansPaymentMethodHint
+    case plansCreditsExhaustedEyebrow
+    case plansUnlimitedEyebrow
+    case plansHeadlineLine1
+    case plansHeadlineLine2
+    case plansCurrentLabel
+    case plansUnlimitedBadge
+    case plansBenefit1
+    case plansBenefit2
+    case plansBenefit3
+    case plansBenefit4
+    case plansPaymentInitFailed
+    case plansPaymentVerified
+    case plansPaymentPending
+
+    // Notifications
+    case notificationsTitle
+    case notificationsSubtitle
+    case notificationsMarkRead
+    case notificationsEmpty
+
+    // Live Support Chat
+    case supportTitle
+    case supportSubtitle
+    case supportNewTicket
+    case supportMyTickets
+    case supportEmptyTitle
+    case supportEmptyBody
+    case supportStatusOpen
+    case supportStatusResolved
+    case supportLiveSubtitle
+    case supportSenderYou
+    case supportSenderAdmin
+    case supportInputPlaceholder
+    case supportCreateTicketTitle
+    case supportSubjectLabel
+    case supportSubjectPlaceholder
+    case supportMessageLabel
+    case supportMessagePlaceholder
+    case supportSendButton
+
+    // Admin Panel
+    case adminPanelTitle
+    case adminPanelSubtitle
+    case adminTabUsers
+    case adminTabTickets
+    case adminTabNotifications
+    case adminTabBranding
+    case adminUsersHeader
+    case adminPlanLabel
+    case adminCreditsLabel
+    case adminEditButton
+    case adminPaymentsHeader
+    case adminNoPayments
+    case adminSaveButton
+    case adminReopenTicket
+    case adminResolveTicket
+    case adminReplyPlaceholder
+    case adminSendNotifHeader
+    case adminNotifTitleLabel
+    case adminNotifBodyLabel
+    case adminNotifTargetUserLabel
+    case adminNotifBroadcastHint
+    case adminNotifTargetTabLabel
+    case adminSendNotifButton
+    case adminNotificationSent
+    case adminBrandingAssetsHeader
+    case adminAppLogoLabel
+    case adminAndroidIconLabel
+    case adminIosIconLabel
+    case adminAssetDefault
+    case adminAssetUploaded
+    case adminUploadButton
+    case adminPricingHeader
+    case adminDefaultFreeCreditsLabel
+    case adminSaveConfigButton
+    case adminSavedSuccess
 }
 
 @MainActor
@@ -273,6 +451,7 @@ public final class LocalizationManager {
         .tabExplore: "Kataloq",
         .tabStudio: "Geyin",
         .tabWardrobe: "Qarderob",
+        .tabSupport: "Dəstək",
         .tabProfile: "Profil",
 
         .onboardingSkip: "Keç",
@@ -427,15 +606,182 @@ public final class LocalizationManager {
         .profileDeleteAllPhotos: "Bütün Yüklənmiş Şəkilləri Sil",
         .profileDeleteAccount: "Hesabı və Bütün Məlumatları Birdəfəlik Sil",
         .profileDeleteAccountConfirm: "Bütün şəkillər və qarderob tarixçəsi silindi",
-        .profileIntegrationSection: "Atelye Mühərriki və İnteqrasiya",
+        .profileIntegrationSection: "Tətbiq Ayarları",
         .profileBackendStatus: "Server Bağlantısı",
-        .profileAIProviderMode: "Geyim Sintez Mühərriki",
+        .profileAIProviderMode: "Geyim Sintezi",
 
         .actionCancel: "Ləğv et",
         .actionDone: "Hazır",
         .actionClose: "Bağla",
         .actionRetry: "Yenidən cəhd et",
-        .actionDelete: "Sil"
+        .actionDelete: "Sil",
+
+        .onboardingSlide1Line1: "Öz şəklinizi",
+        .onboardingSlide1Line2: "yükləyin.",
+        .onboardingSlide2Eyebrow: "İSTƏNİLƏN GEYİMİ SEÇİN",
+        .onboardingSlide2Line1: "İstənilən kombini",
+        .onboardingSlide2Line2: "sınayın.",
+        .onboardingSlide3Eyebrow: "VİRTUAL GEYİM SİNTEZİ",
+
+        .homeEyebrow: "RƏQƏMSAL GEYİM OTAĞINIZ",
+        .homeHeroLine1: "Sizdə daha",
+        .homeHeroLine2: "gözəl görünür.",
+        .homeStartCTA: "Başla",
+        .homePartnersTitle: "Tərəfdaşlar",
+        .homeMarqueePhrase: "Yeni sevimli üslubunuzu kəşf edin   ✦   Virtual Atelye   ✦   ",
+
+        .authSignInTab: "Daxil ol",
+        .authSignUpTab: "Qeydiyyat",
+        .authSignInSubtitle: "Şəxsi hesabınıza daxil olun",
+        .authSignUpSubtitle: "Yeni alltryon hesabı yaradın",
+        .authForgotSubtitle: "Şifrə bərpa linki üçün e-poçtunuzu yazın",
+        .authFullNameLabel: "Ad və Soyad",
+        .authFullNamePlaceholder: "Adınız Soyadınız",
+        .authEmailLabel: "E-poçt ünvanı",
+        .authPasswordLabel: "Şifrə",
+        .authForgotPassword: "Şifrəni unutmusunuz?",
+        .authPleaseWait: "Gözləyin...",
+        .authCreateAccount: "Hesab yarat",
+        .authSendResetLink: "Bərpa linki göndər",
+        .authOrDivider: "və ya",
+        .authBackToSignIn: "Giriş səhifəsinə qayıt",
+        .authErrorEmptyFields: "Zəhmət olmasa e-poçt və şifrənizi daxil edin.",
+        .authErrorInvalidSignUp: "Zəhmət olmasa bütün xanaları doldurun (şifrə minimum 6 simvol).",
+        .authResetLinkSent: "Şifrə bərpa linki göndərildi",
+
+        .exploreUploadSubtitle: "Qalereyadan yeni geyim şəkli əlavə edin",
+        .exploreEmptyPrompt: "Heç bir geyim yoxdur.\nYuxarıdakı düymə ilə qalereyadan geyim əlavə edin.",
+        .exploreSelectButton: "Geyimi seç",
+        .exploreSelectedButton: "Seçildi",
+        .photoEmptyPrompt: "Heç bir model şəkli yoxdur.\nYuxarıdakı düymə ilə qalereyadan şəklinizi əlavə edin.",
+        .photoPrivacyNote: "Şəkilləriniz təhlükəsiz və məxfi şəkildə qorunur.",
+
+        .studioHeaderTitle: "Virtual Geyim",
+        .studioHeaderSubtitle: "Modelinizi və geyimləri seçin, nəticəni dərhal görün",
+        .studioSlotModel: "Model",
+        .studioSlotGarment: "Geyim",
+        .studioSlotAdd: "+ Əlavə et",
+        .studioResultBadge: "✦ ALLTRYON NƏTİCƏ",
+        .studioPreviewBadge: "ÖNİZLƏMƏ",
+        .studioTapToZoom: "Tam ekranda baxmaq üçün toxunun",
+        .studioSaveShort: "Yadda Saxla",
+        .studioSavedShort: "Saxlanıldı ✓",
+        .studioSelectPromptHint: "Yuxarıdan geyim seçin və virtual geyimə başlayın ✦",
+        .studioStartTryOnCTA: "Üzərimdə Göstər ✦",
+        .studioSourceSubtitle: "Geyimi kataloqdan, kameradan və ya qalereyanızdan seçin:",
+        .studioSourceCatalogTitle: "Kataloqdan Geyim Seç",
+        .studioSourceCatalogDesc: "Kataloq bölməsindən geyim seçin",
+        .studioSourceCameraTitle: "Kamera ilə Geyim Çək",
+        .studioSourceCameraDesc: "Mağazada və ya qarderobunuzdakı geyimi anında çəkin",
+        .studioSourceGalleryTitle: "Qalereyadan Şəkil Seç",
+        .studioSourceGalleryDesc: "Telefon yaddaşındakı istənilən geyimi dərhal yükləyin",
+        .studioErrorSelectGarment: "Zəhmət olmasa əvvəlcə ən azı 1 geyim seçin.",
+        .studioErrorNoPortrait: "Model şəkli tapılmadı.",
+        .studioErrorNoGarmentImage: "Seçilmiş geyimin şəkli tapılmadı.",
+
+        .profileAccountSubtitle: "alltryon şəxsi hesabınız",
+        .profileMemberBadge: "ÜZV",
+        .profileAdminBadge: "ADMİN",
+        .profilePlansButton: "Planlar",
+        .profileAvatarPickerTitle: "Profil Şəkli Seçimi",
+        .profileModelPhotoTitle: "Model və Sınaq Şəkli",
+        .profileChangeButton: "Dəyiş",
+        .profileAutoDeleteTitle: "Şəkillərin 24 saat sonra təmizlənməsi",
+        .profileAutoDeleteDesc: "Aktiv edildikdə yüklənmiş şəkillər 24 saat sonra silinir",
+        .profileClearDataButton: "Bütün şəxsi məlumatları sil",
+        .profileSecurityFooter: "alltryon • Ucdan-uca qorunan məxfilik",
+
+        .planFreeTitle: "Pulsuz Plan",
+        .planWeeklyTitle: "Həftəlik Pro",
+        .planMonthlyTitle: "Aylıq Pro",
+        .planYearlyTitle: "İllik Pro",
+        .planPeriodFree: "5 Sınaq",
+        .planPeriodWeekly: "/ həftə",
+        .planPeriodMonthly: "/ ay",
+        .planPeriodYearly: "/ il",
+        .planBadgePopular: "ƏN POPULYAR",
+        .planBadgeBestValue: "ƏN SƏRFƏLİ",
+        .planFreeSubtitle: "İlk qeydiyyatda pulsuz virtual geyim haqqı",
+        .planWeeklySubtitle: "Limitsiz virtual geyim • Yüksək keyfiyyət",
+        .planMonthlySubtitle: "Limitsiz virtual geyim • Sürətli emal • 3 Geyim",
+        .planYearlySubtitle: "Bütün Premium imkanlar • Prioritet dəstək",
+        .plansFreeRemainingSuffix: "pulsuz haqq qalıb",
+        .plansUnlimitedActive: "Limitsiz virtual geyim aktivdir ✦",
+        .plansVerifyPayment: "Ödənişi Yoxla",
+        .plansPaymentMethodHint: "Apple Pay, Google Pay və bank kartları ilə təhlükəsiz ödəniş",
+        .plansCreditsExhaustedEyebrow: "PULSUZ SINAQ HAQQINIZ BİTDİ",
+        .plansUnlimitedEyebrow: "LİMİTSİZ VİRTUAL ATELYE",
+        .plansHeadlineLine1: "Limitsiz üslubu",
+        .plansHeadlineLine2: "kəşf edin.",
+        .plansCurrentLabel: "Cari",
+        .plansUnlimitedBadge: "Limitsiz ✦",
+        .plansBenefit1: "Limitsiz yüksək keyfiyyətli virtual geyim",
+        .plansBenefit2: "Eyni anda 3 geyim kombinasiyası",
+        .plansBenefit3: "Ultra-HD keyfiyyət və şəxsi qarderob",
+        .plansBenefit4: "İstənilən vaxt ləğv etmə imkanı",
+        .plansPaymentInitFailed: "Ödəniş sessiyası başlana bilmədi.",
+        .plansPaymentVerified: "Ödəniş təsdiqləndi! Planınız aktivləşdirildi.",
+        .plansPaymentPending: "Ödəniş hələ təsdiqlənməyib. Ödənişi tamamladıqdan sonra yenidən yoxlayın.",
+
+        .notificationsTitle: "Bildirişlər",
+        .notificationsSubtitle: "alltryon yenilikləri və məlumatlar",
+        .notificationsMarkRead: "Oxundu",
+        .notificationsEmpty: "Heç bir yeni bildiriş yoxdur",
+
+        .supportTitle: "Canlı Dəstək",
+        .supportSubtitle: "Suallarınız üçün dəstək komandamıza yazın",
+        .supportNewTicket: "Yeni Müraciət",
+        .supportMyTickets: "Müraciətlərim",
+        .supportEmptyTitle: "Hələ heç bir müraciət yoxdur",
+        .supportEmptyBody: "Sualınız və ya köməyə ehtiyacınız varsa, yeni müraciət yaradın.",
+        .supportStatusOpen: "AÇIQ",
+        .supportStatusResolved: "HƏLL OLUNDU",
+        .supportLiveSubtitle: "Dəstək komandası • Canlı",
+        .supportSenderYou: "Siz",
+        .supportSenderAdmin: "Dəstək",
+        .supportInputPlaceholder: "Mesajınızı yazın...",
+        .supportCreateTicketTitle: "Yeni Dəstək Müraciəti",
+        .supportSubjectLabel: "Mövzu",
+        .supportSubjectPlaceholder: "Məsələn: Abunəlik və ya ödəniş sualı",
+        .supportMessageLabel: "Mesajınız",
+        .supportMessagePlaceholder: "Sualınızı ətraflı yazın...",
+        .supportSendButton: "Göndər",
+
+        .adminPanelTitle: "Admin Panel",
+        .adminPanelSubtitle: "İstifadəçilər, dəstək, bildirişlər və brendinq",
+        .adminTabUsers: "İstifadəçilər",
+        .adminTabTickets: "Dəstək",
+        .adminTabNotifications: "Bildirişlər",
+        .adminTabBranding: "Brendinq",
+        .adminUsersHeader: "İstifadəçilər",
+        .adminPlanLabel: "Plan",
+        .adminCreditsLabel: "Kredit",
+        .adminEditButton: "Düzəliş et",
+        .adminPaymentsHeader: "Son Ödənişlər",
+        .adminNoPayments: "Hələ ödəniş qeydi yoxdur",
+        .adminSaveButton: "Yadda saxla",
+        .adminReopenTicket: "Yenidən aç",
+        .adminResolveTicket: "Həll et",
+        .adminReplyPlaceholder: "Admin cavabını yazın...",
+        .adminSendNotifHeader: "Bildiriş Göndər",
+        .adminNotifTitleLabel: "Başlıq",
+        .adminNotifBodyLabel: "Mətn",
+        .adminNotifTargetUserLabel: "Hədəf İstifadəçi ID (istəyə bağlı)",
+        .adminNotifBroadcastHint: "Hamıya göndərmək üçün boş buraxın",
+        .adminNotifTargetTabLabel: "Açılacaq bölmə",
+        .adminSendNotifButton: "Bildiriş Göndər",
+        .adminNotificationSent: "Bildiriş uğurla göndərildi",
+        .adminBrandingAssetsHeader: "Brend Şəkilləri",
+        .adminAppLogoLabel: "Tətbiq Loqosu",
+        .adminAndroidIconLabel: "Android İkonu",
+        .adminIosIconLabel: "iOS İkonu",
+        .adminAssetDefault: "Standart şəkil",
+        .adminAssetUploaded: "Yüklənib ✓",
+        .adminUploadButton: "Seç və Yüklə",
+        .adminPricingHeader: "Qiymətlər və Kreditlər",
+        .adminDefaultFreeCreditsLabel: "Başlanğıc Pulsuz Kredit",
+        .adminSaveConfigButton: "Ayarları Yadda Saxla",
+        .adminSavedSuccess: "Dəyişikliklər yadda saxlanıldı"
     ]
 
     // MARK: - Complete English (EN) Dictionary
@@ -449,6 +795,7 @@ public final class LocalizationManager {
         .tabExplore: "Explore",
         .tabStudio: "Try On",
         .tabWardrobe: "Wardrobe",
+        .tabSupport: "Support",
         .tabProfile: "Profile",
 
         .onboardingSkip: "Skip",
@@ -603,15 +950,182 @@ public final class LocalizationManager {
         .profileDeleteAllPhotos: "Delete All Uploaded Portraits",
         .profileDeleteAccount: "Permanently Delete Account & Data",
         .profileDeleteAccountConfirm: "All portraits and wardrobe data have been erased",
-        .profileIntegrationSection: "Atelier Engine & Integration",
-        .profileBackendStatus: "Backend Endpoint",
-        .profileAIProviderMode: "Synthesis Pipeline",
+        .profileIntegrationSection: "App Settings",
+        .profileBackendStatus: "Connection Status",
+        .profileAIProviderMode: "Fitting Mode",
 
         .actionCancel: "Cancel",
         .actionDone: "Done",
         .actionClose: "Close",
         .actionRetry: "Retry",
-        .actionDelete: "Delete"
+        .actionDelete: "Delete",
+
+        .onboardingSlide1Line1: "Upload your",
+        .onboardingSlide1Line2: "photo.",
+        .onboardingSlide2Eyebrow: "CAPTURE ANY GARMENT",
+        .onboardingSlide2Line1: "Choose any",
+        .onboardingSlide2Line2: "outfit.",
+        .onboardingSlide3Eyebrow: "VIRTUAL FITTING",
+
+        .homeEyebrow: "YOUR DIGITAL FITTING ROOM",
+        .homeHeroLine1: "Looks better",
+        .homeHeroLine2: "on you.",
+        .homeStartCTA: "Start",
+        .homePartnersTitle: "Partners",
+        .homeMarqueePhrase: "Discover your next favorite look   ✦   Virtual Atelier   ✦   ",
+
+        .authSignInTab: "Sign In",
+        .authSignUpTab: "Sign Up",
+        .authSignInSubtitle: "Sign in to your personal account",
+        .authSignUpSubtitle: "Create your new alltryon account",
+        .authForgotSubtitle: "Enter your email to receive a reset link",
+        .authFullNameLabel: "Full Name",
+        .authFullNamePlaceholder: "Your full name",
+        .authEmailLabel: "Email Address",
+        .authPasswordLabel: "Password",
+        .authForgotPassword: "Forgot password?",
+        .authPleaseWait: "Please wait...",
+        .authCreateAccount: "Create Account",
+        .authSendResetLink: "Send Reset Link",
+        .authOrDivider: "or",
+        .authBackToSignIn: "Back to Sign In",
+        .authErrorEmptyFields: "Please enter your email and password.",
+        .authErrorInvalidSignUp: "Please fill all fields (password min. 6 characters).",
+        .authResetLinkSent: "Password reset link sent",
+
+        .exploreUploadSubtitle: "Add a new garment photo from your library",
+        .exploreEmptyPrompt: "No garments yet.\nTap above to add a garment from your library.",
+        .exploreSelectButton: "Select Garment",
+        .exploreSelectedButton: "Selected",
+        .photoEmptyPrompt: "No portraits yet.\nTap above to add a photo from your library or camera.",
+        .photoPrivacyNote: "Your photos are stored securely and privately.",
+
+        .studioHeaderTitle: "Try On",
+        .studioHeaderSubtitle: "Select your portrait and garments for an instant look",
+        .studioSlotModel: "Model",
+        .studioSlotGarment: "Garment",
+        .studioSlotAdd: "+ Add",
+        .studioResultBadge: "✦ ALLTRYON RESULT",
+        .studioPreviewBadge: "PREVIEW",
+        .studioTapToZoom: "Tap to view fullscreen",
+        .studioSaveShort: "Save",
+        .studioSavedShort: "Saved ✓",
+        .studioSelectPromptHint: "Select garments above and start your virtual try-on ✦",
+        .studioStartTryOnCTA: "Start Virtual Try-On ✦",
+        .studioSourceSubtitle: "Choose a garment from the catalog, camera, or library:",
+        .studioSourceCatalogTitle: "Choose from Catalog",
+        .studioSourceCatalogDesc: "Pick a garment from Explore",
+        .studioSourceCameraTitle: "Capture with Camera",
+        .studioSourceCameraDesc: "Snap any garment in-store or from your closet",
+        .studioSourceGalleryTitle: "Choose from Library",
+        .studioSourceGalleryDesc: "Upload any garment photo from your device",
+        .studioErrorSelectGarment: "Please select at least 1 garment first.",
+        .studioErrorNoPortrait: "Portrait photo not found.",
+        .studioErrorNoGarmentImage: "Selected garment image not found.",
+
+        .profileAccountSubtitle: "alltryon personal account",
+        .profileMemberBadge: "MEMBER",
+        .profileAdminBadge: "ADMIN",
+        .profilePlansButton: "Plans",
+        .profileAvatarPickerTitle: "Profile Avatar",
+        .profileModelPhotoTitle: "Model & Fitting Photo",
+        .profileChangeButton: "Change",
+        .profileAutoDeleteTitle: "Auto-delete photos after 24 hours",
+        .profileAutoDeleteDesc: "When enabled, uploaded photos are removed after 24h",
+        .profileClearDataButton: "Clear all personal data",
+        .profileSecurityFooter: "alltryon • End-to-End Privacy Protected",
+
+        .planFreeTitle: "Free Plan",
+        .planWeeklyTitle: "Weekly Pro",
+        .planMonthlyTitle: "Monthly Pro",
+        .planYearlyTitle: "Yearly Pro",
+        .planPeriodFree: "5 Try-Ons",
+        .planPeriodWeekly: "/ week",
+        .planPeriodMonthly: "/ month",
+        .planPeriodYearly: "/ year",
+        .planBadgePopular: "MOST POPULAR",
+        .planBadgeBestValue: "BEST VALUE",
+        .planFreeSubtitle: "Free virtual try-ons on registration",
+        .planWeeklySubtitle: "Unlimited Try-On • High-Definition Output",
+        .planMonthlySubtitle: "Unlimited Try-On • Priority Speed • 3 Garments",
+        .planYearlySubtitle: "All Premium Features • Priority Support",
+        .plansFreeRemainingSuffix: "free tries remaining",
+        .plansUnlimitedActive: "Unlimited Virtual Try-On active ✦",
+        .plansVerifyPayment: "Verify Payment",
+        .plansPaymentMethodHint: "Secure checkout with Apple Pay, Google Pay & Bank Cards",
+        .plansCreditsExhaustedEyebrow: "YOUR FREE CREDITS ARE USED UP",
+        .plansUnlimitedEyebrow: "UNLIMITED VIRTUAL ATELIER",
+        .plansHeadlineLine1: "Unlock unlimited",
+        .plansHeadlineLine2: "atelier style.",
+        .plansCurrentLabel: "Current",
+        .plansUnlimitedBadge: "Unlimited ✦",
+        .plansBenefit1: "Unlimited high-resolution virtual try-ons",
+        .plansBenefit2: "Combine up to 3 garments at once",
+        .plansBenefit3: "Ultra-HD quality & personal cloud wardrobe",
+        .plansBenefit4: "Cancel anytime with zero hassle",
+        .plansPaymentInitFailed: "Could not start checkout session.",
+        .plansPaymentVerified: "Payment verified! Your plan is now active.",
+        .plansPaymentPending: "Payment not confirmed yet. Complete checkout and tap Verify again.",
+
+        .notificationsTitle: "Notifications",
+        .notificationsSubtitle: "alltryon updates and alerts",
+        .notificationsMarkRead: "Mark Read",
+        .notificationsEmpty: "No notifications yet",
+
+        .supportTitle: "Live Support",
+        .supportSubtitle: "Reach our support team anytime",
+        .supportNewTicket: "New Ticket",
+        .supportMyTickets: "My Tickets",
+        .supportEmptyTitle: "No support tickets yet",
+        .supportEmptyBody: "Have a question or need help? Create a new ticket to chat with us.",
+        .supportStatusOpen: "OPEN",
+        .supportStatusResolved: "RESOLVED",
+        .supportLiveSubtitle: "Support Team • Live",
+        .supportSenderYou: "You",
+        .supportSenderAdmin: "Support",
+        .supportInputPlaceholder: "Write a message...",
+        .supportCreateTicketTitle: "New Support Ticket",
+        .supportSubjectLabel: "Subject",
+        .supportSubjectPlaceholder: "e.g. Subscription or billing question",
+        .supportMessageLabel: "Message",
+        .supportMessagePlaceholder: "Describe how we can help...",
+        .supportSendButton: "Send",
+
+        .adminPanelTitle: "Admin Panel",
+        .adminPanelSubtitle: "Users, support, notifications & branding",
+        .adminTabUsers: "Users",
+        .adminTabTickets: "Support",
+        .adminTabNotifications: "Alerts",
+        .adminTabBranding: "Branding",
+        .adminUsersHeader: "Users",
+        .adminPlanLabel: "Plan",
+        .adminCreditsLabel: "Credits",
+        .adminEditButton: "Edit",
+        .adminPaymentsHeader: "Recent Payments",
+        .adminNoPayments: "No payments recorded yet",
+        .adminSaveButton: "Save",
+        .adminReopenTicket: "Reopen",
+        .adminResolveTicket: "Resolve",
+        .adminReplyPlaceholder: "Write admin reply...",
+        .adminSendNotifHeader: "Send Notification",
+        .adminNotifTitleLabel: "Title",
+        .adminNotifBodyLabel: "Message",
+        .adminNotifTargetUserLabel: "Target User ID (optional)",
+        .adminNotifBroadcastHint: "Leave empty to broadcast to all users",
+        .adminNotifTargetTabLabel: "Target Tab",
+        .adminSendNotifButton: "Send Notification",
+        .adminNotificationSent: "Notification sent successfully",
+        .adminBrandingAssetsHeader: "Branding Assets",
+        .adminAppLogoLabel: "App Logo",
+        .adminAndroidIconLabel: "Android Icon",
+        .adminIosIconLabel: "iOS Icon",
+        .adminAssetDefault: "Default asset",
+        .adminAssetUploaded: "Uploaded ✓",
+        .adminUploadButton: "Pick & Upload",
+        .adminPricingHeader: "Pricing & Credits",
+        .adminDefaultFreeCreditsLabel: "Default Free Credits",
+        .adminSaveConfigButton: "Save Configuration",
+        .adminSavedSuccess: "Changes saved successfully"
     ]
 
     // MARK: - Complete Turkish (TR) Dictionary
@@ -625,6 +1139,7 @@ public final class LocalizationManager {
         .tabExplore: "Keşfet",
         .tabStudio: "Dene",
         .tabWardrobe: "Gardırop",
+        .tabSupport: "Destek",
         .tabProfile: "Profil",
 
         .onboardingSkip: "Atla",
@@ -779,15 +1294,182 @@ public final class LocalizationManager {
         .profileDeleteAllPhotos: "Yüklenen Tüm Fotoğrafları Sil",
         .profileDeleteAccount: "Hesabı ve Tüm Verileri Kalıcı Olarak Sil",
         .profileDeleteAccountConfirm: "Tüm fotoğraflar ve gardırop verileri silindi",
-        .profileIntegrationSection: "Atölye Motoru ve Entegrasyon",
-        .profileBackendStatus: "Sunucu Bağlantısı",
-        .profileAIProviderMode: "Sentez Motoru",
+        .profileIntegrationSection: "Uygulama Ayarları",
+        .profileBackendStatus: "Bağlantı Durumu",
+        .profileAIProviderMode: "Prova Modu",
 
         .actionCancel: "İptal",
         .actionDone: "Tamam",
         .actionClose: "Kapat",
         .actionRetry: "Tekrar Dene",
-        .actionDelete: "Sil"
+        .actionDelete: "Sil",
+
+        .onboardingSlide1Line1: "Fotoğrafınızı",
+        .onboardingSlide1Line2: "yükleyin.",
+        .onboardingSlide2Eyebrow: "HER KIYAFETİ DENEYİN",
+        .onboardingSlide2Line1: "İstediğiniz kombini",
+        .onboardingSlide2Line2: "seçin.",
+        .onboardingSlide3Eyebrow: "SANAL PROVA",
+
+        .homeEyebrow: "DİJİTAL DENEME KABİNİNİZ",
+        .homeHeroLine1: "Üzerinizde daha",
+        .homeHeroLine2: "güzel durur.",
+        .homeStartCTA: "Başla",
+        .homePartnersTitle: "Markalar",
+        .homeMarqueePhrase: "Yeni favori tarzınızı keşfedin   ✦   Sanal Atölye   ✦   ",
+
+        .authSignInTab: "Giriş Yap",
+        .authSignUpTab: "Kayıt Ol",
+        .authSignInSubtitle: "Kişisel hesabınıza giriş yapın",
+        .authSignUpSubtitle: "Yeni alltryon hesabı oluşturun",
+        .authForgotSubtitle: "Şifre sıfırlama bağlantısı için e-postanızı girin",
+        .authFullNameLabel: "Ad Soyad",
+        .authFullNamePlaceholder: "Adınız Soyadınız",
+        .authEmailLabel: "E-posta Adresi",
+        .authPasswordLabel: "Şifre",
+        .authForgotPassword: "Şifrenizi mi unuttunuz?",
+        .authPleaseWait: "Lütfen bekleyin...",
+        .authCreateAccount: "Hesap Oluştur",
+        .authSendResetLink: "Sıfırlama Bağlantısı Gönder",
+        .authOrDivider: "veya",
+        .authBackToSignIn: "Giriş ekranına dön",
+        .authErrorEmptyFields: "Lütfen e-posta ve şifrenizi girin.",
+        .authErrorInvalidSignUp: "Lütfen tüm alanları doldurun (şifre en az 6 karakter).",
+        .authResetLinkSent: "Şifre sıfırlama bağlantısı gönderildi",
+
+        .exploreUploadSubtitle: "Galeriden yeni kıyafet fotoğrafı ekleyin",
+        .exploreEmptyPrompt: "Henüz kıyafet yok.\nYukarıdaki düğmeyle galeriden kıyafet ekleyin.",
+        .exploreSelectButton: "Kıyafeti Seç",
+        .exploreSelectedButton: "Seçildi",
+        .photoEmptyPrompt: "Henüz model fotoğrafı yok.\nYukarıdaki düğmeyle fotoğrafınızı ekleyin.",
+        .photoPrivacyNote: "Fotoğraflarınız güvenli ve gizli şekilde saklanır.",
+
+        .studioHeaderTitle: "Sanal Prova",
+        .studioHeaderSubtitle: "Modelinizi ve kıyafetleri seçin, sonucu anında görün",
+        .studioSlotModel: "Model",
+        .studioSlotGarment: "Kıyafet",
+        .studioSlotAdd: "+ Ekle",
+        .studioResultBadge: "✦ ALLTRYON SONUÇ",
+        .studioPreviewBadge: "ÖNİZLEME",
+        .studioTapToZoom: "Tam ekran görmek için dokunun",
+        .studioSaveShort: "Kaydet",
+        .studioSavedShort: "Kaydedildi ✓",
+        .studioSelectPromptHint: "Yukarıdan kıyafet seçin ve sanal provaya başlayın ✦",
+        .studioStartTryOnCTA: "Üzerimde Göster ✦",
+        .studioSourceSubtitle: "Kıyafeti katalogdan, kameradan veya galerinizden seçin:",
+        .studioSourceCatalogTitle: "Katalogdan Kıyafet Seç",
+        .studioSourceCatalogDesc: "Keşfet bölümünden kıyafet seçin",
+        .studioSourceCameraTitle: "Kamerayla Kıyafet Çek",
+        .studioSourceCameraDesc: "Mağazadaki veya dolabınızdaki kıyafeti anında çekin",
+        .studioSourceGalleryTitle: "Galeriden Fotoğraf Seç",
+        .studioSourceGalleryDesc: "Cihazınızdaki herhangi bir kıyafet fotoğrafını yükleyin",
+        .studioErrorSelectGarment: "Lütfen önce en az 1 kıyafet seçin.",
+        .studioErrorNoPortrait: "Model fotoğrafı bulunamadı.",
+        .studioErrorNoGarmentImage: "Seçili kıyafetin fotoğrafı bulunamadı.",
+
+        .profileAccountSubtitle: "alltryon kişisel hesabınız",
+        .profileMemberBadge: "ÜYE",
+        .profileAdminBadge: "YÖNETİCİ",
+        .profilePlansButton: "Planlar",
+        .profileAvatarPickerTitle: "Profil Fotoğrafı",
+        .profileModelPhotoTitle: "Model ve Prova Fotoğrafı",
+        .profileChangeButton: "Değiştir",
+        .profileAutoDeleteTitle: "Fotoğrafları 24 saat sonra temizle",
+        .profileAutoDeleteDesc: "Açıkken yüklenen fotoğraflar 24 saat sonra silinir",
+        .profileClearDataButton: "Tüm kişisel verileri temizle",
+        .profileSecurityFooter: "alltryon • Uçtan Uca Gizlilik Korumalı",
+
+        .planFreeTitle: "Ücretsiz Plan",
+        .planWeeklyTitle: "Haftalık Pro",
+        .planMonthlyTitle: "Aylık Pro",
+        .planYearlyTitle: "Yıllık Pro",
+        .planPeriodFree: "5 Prova",
+        .planPeriodWeekly: "/ hafta",
+        .planPeriodMonthly: "/ ay",
+        .planPeriodYearly: "/ yıl",
+        .planBadgePopular: "EN POPÜLER",
+        .planBadgeBestValue: "EN AVANTAJLI",
+        .planFreeSubtitle: "İlk kayıtta ücretsiz sanal prova hakkı",
+        .planWeeklySubtitle: "Sınırsız Sanal Prova • Yüksek Çözünürlük",
+        .planMonthlySubtitle: "Sınırsız Sanal Prova • Öncelikli Hız • 3 Kıyafet",
+        .planYearlySubtitle: "Tüm Premium Özellikler • Öncelikli Destek",
+        .plansFreeRemainingSuffix: "ücretsiz hak kaldı",
+        .plansUnlimitedActive: "Sınırsız sanal prova aktif ✦",
+        .plansVerifyPayment: "Ödemeyi Doğrula",
+        .plansPaymentMethodHint: "Apple Pay, Google Pay ve banka kartlarıyla güvenli ödeme",
+        .plansCreditsExhaustedEyebrow: "ÜCRETSİZ HAKLARINIZ BİTTİ",
+        .plansUnlimitedEyebrow: "SINIRSIZ SANAL ATÖLYE",
+        .plansHeadlineLine1: "Sınırsız tarzı",
+        .plansHeadlineLine2: "keşfedin.",
+        .plansCurrentLabel: "Mevcut",
+        .plansUnlimitedBadge: "Sınırsız ✦",
+        .plansBenefit1: "Sınırsız yüksek kaliteli sanal prova",
+        .plansBenefit2: "Aynı anda 3 kıyafet kombinasyonu",
+        .plansBenefit3: "Ultra-HD kalite ve kişisel gardırop",
+        .plansBenefit4: "İstediğiniz zaman iptal edebilme",
+        .plansPaymentInitFailed: "Ödeme oturumu başlatılamadı.",
+        .plansPaymentVerified: "Ödeme doğrulandı! Planınız aktif edildi.",
+        .plansPaymentPending: "Ödeme henüz onaylanmadı. İşlemi tamamlayıp tekrar doğrulayın.",
+
+        .notificationsTitle: "Bildirimler",
+        .notificationsSubtitle: "alltryon yenilikleri ve duyurular",
+        .notificationsMarkRead: "Okundu",
+        .notificationsEmpty: "Henüz bildirim yok",
+
+        .supportTitle: "Canlı Destek",
+        .supportSubtitle: "Sorularınız için destek ekibimize yazın",
+        .supportNewTicket: "Yeni Talep",
+        .supportMyTickets: "Taleplerim",
+        .supportEmptyTitle: "Henüz destek talebi yok",
+        .supportEmptyBody: "Yardıma ihtiyacınız varsa yeni bir destek talebi oluşturun.",
+        .supportStatusOpen: "AÇIK",
+        .supportStatusResolved: "ÇÖZÜLDÜ",
+        .supportLiveSubtitle: "Destek Ekibi • Canlı",
+        .supportSenderYou: "Siz",
+        .supportSenderAdmin: "Destek",
+        .supportInputPlaceholder: "Mesajınızı yazın...",
+        .supportCreateTicketTitle: "Yeni Destek Talebi",
+        .supportSubjectLabel: "Konu",
+        .supportSubjectPlaceholder: "Örn: Abonelik veya ödeme sorusu",
+        .supportMessageLabel: "Mesajınız",
+        .supportMessagePlaceholder: "Nasıl yardımcı olabiliriz?",
+        .supportSendButton: "Gönder",
+
+        .adminPanelTitle: "Yönetici Paneli",
+        .adminPanelSubtitle: "Kullanıcılar, destek, bildirimler ve marka",
+        .adminTabUsers: "Kullanıcılar",
+        .adminTabTickets: "Destek",
+        .adminTabNotifications: "Bildirimler",
+        .adminTabBranding: "Marka",
+        .adminUsersHeader: "Kullanıcılar",
+        .adminPlanLabel: "Plan",
+        .adminCreditsLabel: "Kredi",
+        .adminEditButton: "Düzenle",
+        .adminPaymentsHeader: "Son Ödemeler",
+        .adminNoPayments: "Henüz ödeme kaydı yok",
+        .adminSaveButton: "Kaydet",
+        .adminReopenTicket: "Yeniden Aç",
+        .adminResolveTicket: "Çözüldü",
+        .adminReplyPlaceholder: "Yönetici yanıtı yazın...",
+        .adminSendNotifHeader: "Bildirim Gönder",
+        .adminNotifTitleLabel: "Başlık",
+        .adminNotifBodyLabel: "Mesaj",
+        .adminNotifTargetUserLabel: "Hedef Kullanıcı ID (isteğe bağlı)",
+        .adminNotifBroadcastHint: "Herkese göndermek için boş bırakın",
+        .adminNotifTargetTabLabel: "Açılacak Sekme",
+        .adminSendNotifButton: "Bildirim Gönder",
+        .adminNotificationSent: "Bildirim gönderildi",
+        .adminBrandingAssetsHeader: "Marka Görselleri",
+        .adminAppLogoLabel: "Uygulama Logosu",
+        .adminAndroidIconLabel: "Android İkonu",
+        .adminIosIconLabel: "iOS İkonu",
+        .adminAssetDefault: "Varsayılan görsel",
+        .adminAssetUploaded: "Yüklendi ✓",
+        .adminUploadButton: "Seç ve Yükle",
+        .adminPricingHeader: "Fiyatlar ve Krediler",
+        .adminDefaultFreeCreditsLabel: "Başlangıç Ücretsiz Kredi",
+        .adminSaveConfigButton: "Ayarları Kaydet",
+        .adminSavedSuccess: "Değişiklikler kaydedildi"
     ]
 
     // MARK: - Complete Russian (RU) Dictionary
@@ -801,6 +1483,7 @@ public final class LocalizationManager {
         .tabExplore: "Каталог",
         .tabStudio: "Примерка",
         .tabWardrobe: "Гардероб",
+        .tabSupport: "Поддержка",
         .tabProfile: "Профиль",
 
         .onboardingSkip: "Пропустить",
@@ -955,14 +1638,181 @@ public final class LocalizationManager {
         .profileDeleteAllPhotos: "Удалить Все Загруженные Фото",
         .profileDeleteAccount: "Навсегда Удалить Аккаунт и Данные",
         .profileDeleteAccountConfirm: "Все фотографии и данные гардероба удалены",
-        .profileIntegrationSection: "Движок Ателье и Интеграция",
-        .profileBackendStatus: "Сервер API",
-        .profileAIProviderMode: "Конвейер Синтеза",
+        .profileIntegrationSection: "Настройки Приложения",
+        .profileBackendStatus: "Статус Подключения",
+        .profileAIProviderMode: "Режим Примерки",
 
         .actionCancel: "Отмена",
         .actionDone: "Готово",
         .actionClose: "Закрыть",
         .actionRetry: "Повторить",
-        .actionDelete: "Удалить"
+        .actionDelete: "Удалить",
+
+        .onboardingSlide1Line1: "Загрузите ваше",
+        .onboardingSlide1Line2: "фото.",
+        .onboardingSlide2Eyebrow: "ВЫБЕРИТЕ ЛЮБУЮ ОДЕЖДУ",
+        .onboardingSlide2Line1: "Примерьте любой",
+        .onboardingSlide2Line2: "образ.",
+        .onboardingSlide3Eyebrow: "ВИРТУАЛЬНАЯ ПРИМЕРКА",
+
+        .homeEyebrow: "ВАША ЦИФРОВАЯ ПРИМЕРОЧНАЯ",
+        .homeHeroLine1: "На вас смотрится",
+        .homeHeroLine2: "ещё лучше.",
+        .homeStartCTA: "Начать",
+        .homePartnersTitle: "Партнёры",
+        .homeMarqueePhrase: "Откройте свой новый любимый образ   ✦   Виртуальное Ателье   ✦   ",
+
+        .authSignInTab: "Войти",
+        .authSignUpTab: "Регистрация",
+        .authSignInSubtitle: "Войдите в личный кабинет",
+        .authSignUpSubtitle: "Создайте новый аккаунт alltryon",
+        .authForgotSubtitle: "Введите email для восстановления пароля",
+        .authFullNameLabel: "Имя и Фамилия",
+        .authFullNamePlaceholder: "Ваше имя",
+        .authEmailLabel: "Электронная почта",
+        .authPasswordLabel: "Пароль",
+        .authForgotPassword: "Забыли пароль?",
+        .authPleaseWait: "Подождите...",
+        .authCreateAccount: "Создать аккаунт",
+        .authSendResetLink: "Отправить ссылку",
+        .authOrDivider: "или",
+        .authBackToSignIn: "Вернуться ко входу",
+        .authErrorEmptyFields: "Пожалуйста, введите email и пароль.",
+        .authErrorInvalidSignUp: "Заполните все поля (пароль минимум 6 символов).",
+        .authResetLinkSent: "Ссылка для сброса пароля отправлена",
+
+        .exploreUploadSubtitle: "Добавьте новое фото одежды из галереи",
+        .exploreEmptyPrompt: "Одежды пока нет.\nНажмите выше, чтобы добавить фото из галереи.",
+        .exploreSelectButton: "Выбрать",
+        .exploreSelectedButton: "Выбрано",
+        .photoEmptyPrompt: "Портретов пока нет.\nНажмите выше, чтобы добавить фото.",
+        .photoPrivacyNote: "Ваши фотографии хранятся безопасно и конфиденциально.",
+
+        .studioHeaderTitle: "Примерка",
+        .studioHeaderSubtitle: "Выберите модель и одежду для мгновенной примерки",
+        .studioSlotModel: "Модель",
+        .studioSlotGarment: "Одежда",
+        .studioSlotAdd: "+ Добавить",
+        .studioResultBadge: "✦ РЕЗУЛЬТАТ ALLTRYON",
+        .studioPreviewBadge: "ПРЕДПРОСМОТР",
+        .studioTapToZoom: "Нажмите для просмотра на весь экран",
+        .studioSaveShort: "Сохранить",
+        .studioSavedShort: "Сохранено ✓",
+        .studioSelectPromptHint: "Выберите одежду выше и начните примерку ✦",
+        .studioStartTryOnCTA: "Примерить Образ ✦",
+        .studioSourceSubtitle: "Выберите одежду из каталога, камеры или галереи:",
+        .studioSourceCatalogTitle: "Выбрать из Каталога",
+        .studioSourceCatalogDesc: "Выберите вещь в разделе Каталог",
+        .studioSourceCameraTitle: "Снять на Камеру",
+        .studioSourceCameraDesc: "Сфотографируйте вещь в магазине или дома",
+        .studioSourceGalleryTitle: "Выбрать из Галереи",
+        .studioSourceGalleryDesc: "Загрузите любое фото одежды с устройства",
+        .studioErrorSelectGarment: "Сначала выберите хотя бы 1 предмет одежды.",
+        .studioErrorNoPortrait: "Фотография модели не найдена.",
+        .studioErrorNoGarmentImage: "Изображение выбранной одежды не найдено.",
+
+        .profileAccountSubtitle: "личный аккаунт alltryon",
+        .profileMemberBadge: "УЧАСТНИК",
+        .profileAdminBadge: "АДМИН",
+        .profilePlansButton: "Тарифы",
+        .profileAvatarPickerTitle: "Аватар Профиля",
+        .profileModelPhotoTitle: "Фото Модели для Примерки",
+        .profileChangeButton: "Изменить",
+        .profileAutoDeleteTitle: "Удалять фото через 24 часа",
+        .profileAutoDeleteDesc: "Загруженные фото будут удаляться через 24 часа",
+        .profileClearDataButton: "Очистить все личные данные",
+        .profileSecurityFooter: "alltryon • Сквозная защита конфиденциальности",
+
+        .planFreeTitle: "Бесплатный Тариф",
+        .planWeeklyTitle: "Недельный Pro",
+        .planMonthlyTitle: "Месячный Pro",
+        .planYearlyTitle: "Годовой Pro",
+        .planPeriodFree: "5 Примерок",
+        .planPeriodWeekly: "/ неделя",
+        .planPeriodMonthly: "/ месяц",
+        .planPeriodYearly: "/ год",
+        .planBadgePopular: "ПОПУЛЯРНЫЙ",
+        .planBadgeBestValue: "ВЫГОДНО",
+        .planFreeSubtitle: "Бесплатные примерки после регистрации",
+        .planWeeklySubtitle: "Безлимитные примерки • Высокое качество",
+        .planMonthlySubtitle: "Безлимитные примерки • Приоритет • 3 вещи",
+        .planYearlySubtitle: "Все Премиум-функции • Приоритетная поддержка",
+        .plansFreeRemainingSuffix: "бесплатных примерок осталось",
+        .plansUnlimitedActive: "Безлимитная примерка активна ✦",
+        .plansVerifyPayment: "Проверить Оплату",
+        .plansPaymentMethodHint: "Безопасная оплата через Apple Pay, Google Pay и карты",
+        .plansCreditsExhaustedEyebrow: "БЕСПЛАТНЫЕ ПРИМЕРКИ ЗАКОНЧИЛИСЬ",
+        .plansUnlimitedEyebrow: "БЕЗЛИМИТНОЕ ВИРТУАЛЬНОЕ АТЕЛЬЕ",
+        .plansHeadlineLine1: "Откройте безлимитный",
+        .plansHeadlineLine2: "стиль ателье.",
+        .plansCurrentLabel: "Текущий",
+        .plansUnlimitedBadge: "Безлимит ✦",
+        .plansBenefit1: "Безлимитные виртуальные примерки высокого качества",
+        .plansBenefit2: "Комбинация до 3 вещей одновременно",
+        .plansBenefit3: "Ultra-HD качество и личный гардероб",
+        .plansBenefit4: "Отмена в любое время без ограничений",
+        .plansPaymentInitFailed: "Не удалось создать платёжную сессию.",
+        .plansPaymentVerified: "Оплата подтверждена! Ваш тариф активирован.",
+        .plansPaymentPending: "Оплата ещё не подтверждена. Завершите платёж и проверьте снова.",
+
+        .notificationsTitle: "Уведомления",
+        .notificationsSubtitle: "новости и обновления alltryon",
+        .notificationsMarkRead: "Прочитано",
+        .notificationsEmpty: "Новых уведомлений нет",
+
+        .supportTitle: "Поддержка",
+        .supportSubtitle: "Напишите нашей команде поддержки",
+        .supportNewTicket: "Новый Запрос",
+        .supportMyTickets: "Мои Обращения",
+        .supportEmptyTitle: "Обращений пока нет",
+        .supportEmptyBody: "Есть вопрос или нужна помощь? Создайте новое обращение.",
+        .supportStatusOpen: "ОТКРЫТ",
+        .supportStatusResolved: "РЕШЁН",
+        .supportLiveSubtitle: "Служба поддержки • Онлайн",
+        .supportSenderYou: "Вы",
+        .supportSenderAdmin: "Поддержка",
+        .supportInputPlaceholder: "Напишите сообщение...",
+        .supportCreateTicketTitle: "Новое Обращение",
+        .supportSubjectLabel: "Тема",
+        .supportSubjectPlaceholder: "Например: Вопрос по подписке или оплате",
+        .supportMessageLabel: "Сообщение",
+        .supportMessagePlaceholder: "Опишите ваш вопрос подробнее...",
+        .supportSendButton: "Отправить",
+
+        .adminPanelTitle: "Панель Администратора",
+        .adminPanelSubtitle: "Пользователи, поддержка, уведомления и брендинг",
+        .adminTabUsers: "Пользователи",
+        .adminTabTickets: "Поддержка",
+        .adminTabNotifications: "Уведомления",
+        .adminTabBranding: "Брендинг",
+        .adminUsersHeader: "Пользователи",
+        .adminPlanLabel: "Тариф",
+        .adminCreditsLabel: "Кредиты",
+        .adminEditButton: "Изменить",
+        .adminPaymentsHeader: "Последние Платежи",
+        .adminNoPayments: "Платежей пока нет",
+        .adminSaveButton: "Сохранить",
+        .adminReopenTicket: "Открыть снова",
+        .adminResolveTicket: "Решить",
+        .adminReplyPlaceholder: "Напишите ответ администратора...",
+        .adminSendNotifHeader: "Отправить Уведомление",
+        .adminNotifTitleLabel: "Заголовок",
+        .adminNotifBodyLabel: "Текст",
+        .adminNotifTargetUserLabel: "ID пользователя (необязательно)",
+        .adminNotifBroadcastHint: "Оставьте пустым для рассылки всем",
+        .adminNotifTargetTabLabel: "Целевой раздел",
+        .adminSendNotifButton: "Отправить",
+        .adminNotificationSent: "Уведомление успешно отправлено",
+        .adminBrandingAssetsHeader: "Файлы Бренда",
+        .adminAppLogoLabel: "Логотип Приложения",
+        .adminAndroidIconLabel: "Иконка Android",
+        .adminIosIconLabel: "Иконка iOS",
+        .adminAssetDefault: "Стандартный файл",
+        .adminAssetUploaded: "Загружено ✓",
+        .adminUploadButton: "Выбрать и Загрузить",
+        .adminPricingHeader: "Цены и Кредиты",
+        .adminDefaultFreeCreditsLabel: "Начальные Бесплатные Кредиты",
+        .adminSaveConfigButton: "Сохранить Настройки",
+        .adminSavedSuccess: "Изменения сохранены"
     ]
 }

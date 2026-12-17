@@ -1,19 +1,19 @@
 import SwiftUI
 
-/// Screen: Sign In / Sign Up / Forgot Password — 1:1 Parity with Android `AuthScreen.kt`:
+/// Screen: Sign In / Sign Up / Forgot Password — 1:1 Parity with Android:
 /// - Unified Burgundy -> White Liquid Glass Ambient Backdrop
-/// - Official div-free white logo (`alltryon_logo_white`) + `YOUR DIGITAL FITTING ROOM` eyebrow
-/// - Burgundy Liquid Glass `Daxil ol | Qeydiyyat` tab capsule
-/// - Translucent Burgundy `LiquidGlassSurface` form card (NO flat white box!)
-/// - Dark-burgundy glass inputs with crisp white text, rose placeholders, and password visibility toggle
-/// - Primary Burgundy CTA, `və ya` divider, `Google ilə davam et` button, and ZERO Guest Login
+/// - Dynamic logo (`AppBrandLogoView`) + localized eyebrow
+/// - Burgundy Liquid Glass tab capsule
+/// - Translucent Burgundy `LiquidGlassSurface` form card
+/// - Real Supabase Auth + real Google OAuth deep-link flow (ZERO guest login)
 public struct AuthView: View {
     @Bindable public var viewModel: TryOnViewModel
+    @Environment(LocalizationManager.self) private var l10n
 
-    private enum AuthTab: String, CaseIterable {
-        case signIn = "Daxil ol"
-        case signUp = "Qeydiyyat"
-        case forgot = "Şifrəni bərpa et"
+    private enum AuthTab: CaseIterable {
+        case signIn
+        case signUp
+        case forgot
     }
 
     @State private var activeTab: AuthTab = .signIn
@@ -34,13 +34,9 @@ public struct AuthView: View {
                 VStack(spacing: 0) {
                     Spacer().frame(height: 28)
 
-                    // Official Div-Free White Logo
-                    Image("alltryon_logo_white")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(height: 44)
+                    AppBrandLogoView(logoUrl: viewModel.appConfig.logoUrl, height: 44)
 
-                    Text("YOUR DIGITAL FITTING ROOM")
+                    Text(l10n.t(.homeEyebrow))
                         .font(.system(size: 10, weight: .semibold))
                         .foregroundStyle(Color.white.opacity(0.85))
                         .tracking(2.2)
@@ -48,25 +44,21 @@ public struct AuthView: View {
 
                     Spacer().frame(height: 24)
 
-                    // Segmented Liquid Glass Auth Tabs
                     if activeTab != .forgot {
                         authTabSelector
                             .padding(.bottom, 18)
                     }
 
-                    // Error Banner
                     if let err = viewModel.authErrorMessage {
                         errorBanner(err)
                             .padding(.bottom, 14)
                     }
 
-                    // Success Banner
                     if let info = viewModel.authInfoMessage {
                         successBanner(info)
                             .padding(.bottom, 14)
                     }
 
-                    // Main Translucent Burgundy Liquid Glass Form Card (matches Android AuthScreen.kt!)
                     LiquidGlassSurface(cornerRadius: 28, darkTinted: false, shadowRadius: 14) {
                         VStack(spacing: 14) {
                             Text(subtitleForTab)
@@ -75,13 +67,31 @@ public struct AuthView: View {
                                 .padding(.bottom, 2)
 
                             if activeTab == .signUp {
-                                darkGlassInput(label: "Ad və Soyad", placeholder: "Adınız Soyadınız", text: $fullName, icon: "person", isPassword: false)
+                                darkGlassInput(
+                                    label: l10n.t(.authFullNameLabel),
+                                    placeholder: l10n.t(.authFullNamePlaceholder),
+                                    text: $fullName,
+                                    icon: "person",
+                                    isPassword: false
+                                )
                             }
 
-                            darkGlassInput(label: "E-poçt ünvanı", placeholder: "ad@example.com", text: $email, icon: "envelope", isPassword: false)
+                            darkGlassInput(
+                                label: l10n.t(.authEmailLabel),
+                                placeholder: "name@example.com",
+                                text: $email,
+                                icon: "envelope",
+                                isPassword: false
+                            )
 
                             if activeTab != .forgot {
-                                darkGlassInput(label: "Şifrə", placeholder: "••••••••", text: $password, icon: "lock", isPassword: true)
+                                darkGlassInput(
+                                    label: l10n.t(.authPasswordLabel),
+                                    placeholder: "••••••••",
+                                    text: $password,
+                                    icon: "lock",
+                                    isPassword: true
+                                )
                             }
 
                             if activeTab == .signIn {
@@ -94,7 +104,7 @@ public struct AuthView: View {
                                             viewModel.authInfoMessage = nil
                                         }
                                     } label: {
-                                        Text("Şifrəni unutmusunuz?")
+                                        Text(l10n.t(.authForgotPassword))
                                             .font(.system(size: 12.5, weight: .medium))
                                             .foregroundStyle(Color(red: 0xC7 / 255, green: 0xBA / 255, blue: 0xA7 / 255))
                                     }
@@ -103,7 +113,7 @@ public struct AuthView: View {
                             }
 
                             AtelierPrimaryButton(
-                                viewModel.authLoading ? "Gözləyin..." : primaryButtonTitle,
+                                viewModel.authLoading ? l10n.t(.authPleaseWait) : primaryButtonTitle,
                                 isEnabled: !viewModel.authLoading
                             ) {
                                 switch activeTab {
@@ -118,26 +128,24 @@ public struct AuthView: View {
                             .padding(.top, 6)
 
                             if activeTab != .forgot {
-                                // "və ya" divider
                                 HStack(spacing: 12) {
                                     Rectangle().fill(Color.white.opacity(0.22)).frame(height: 0.8)
-                                    Text("və ya")
+                                    Text(l10n.t(.authOrDivider))
                                         .font(.system(size: 12))
                                         .foregroundStyle(Color.white.opacity(0.68))
                                     Rectangle().fill(Color.white.opacity(0.22)).frame(height: 0.8)
                                 }
                                 .padding(.vertical, 4)
 
-                                // Google Sign-In Button (1:1 parity with Android)
                                 Button {
                                     viewModel.signInWithGoogle()
                                 } label: {
-                                    LiquidGlassSurface(cornerRadius: 24, darkTinted: true, shadowRadius: 6) {
+                                    LiquidGlassSurface(cornerRadius: 24, darkTinted: true, shadowRadius: 0) {
                                         HStack(spacing: 10) {
                                             Text("G")
                                                 .font(.system(size: 17, weight: .bold))
                                                 .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.89))
-                                            Text("Google ilə davam et")
+                                            Text(l10n.t(.profileSignInGoogle))
                                                 .font(.system(size: 14.5, weight: .semibold))
                                                 .foregroundStyle(.white)
                                         }
@@ -150,7 +158,7 @@ public struct AuthView: View {
                                 Button {
                                     withAnimation { activeTab = .signIn }
                                 } label: {
-                                    Text("Giriş səhifəsinə qayıt")
+                                    Text(l10n.t(.authBackToSignIn))
                                         .font(.system(size: 13.5, weight: .semibold))
                                         .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.89))
                                 }
@@ -170,7 +178,7 @@ public struct AuthView: View {
     }
 
     private var authTabSelector: some View {
-        LiquidGlassSurface(cornerRadius: 26, darkTinted: false, shadowRadius: 8) {
+        LiquidGlassSurface(cornerRadius: 26, darkTinted: false, shadowRadius: 0) {
             HStack(spacing: 4) {
                 ForEach([AuthTab.signIn, AuthTab.signUp], id: \.self) { tab in
                     let selected = activeTab == tab
@@ -181,7 +189,7 @@ public struct AuthView: View {
                             viewModel.authInfoMessage = nil
                         }
                     } label: {
-                        Text(tab.rawValue)
+                        Text(tab == .signIn ? l10n.t(.authSignInTab) : l10n.t(.authSignUpTab))
                             .font(.system(size: 14, weight: selected ? .semibold : .medium))
                             .foregroundStyle(selected ? .white : Color.white.opacity(0.78))
                             .frame(maxWidth: .infinity)
@@ -196,7 +204,7 @@ public struct AuthView: View {
                                                 endPoint: .bottom
                                             )
                                         )
-                                        .overlay(Capsule().strokeBorder(LiquidGlassPalette.burgundyRimBright.opacity(0.80), lineWidth: 0.9))
+                                        .overlay(Capsule().strokeBorder(LiquidGlassPalette.burgundyRimBright.opacity(0.80), lineWidth: 1))
                                 }
                             }
                     }
@@ -209,17 +217,17 @@ public struct AuthView: View {
 
     private var subtitleForTab: String {
         switch activeTab {
-        case .signIn: return "Şəxsi kabinetinizə daxil olun"
-        case .signUp: return "Yeni alltryon hesabı yaradın"
-        case .forgot: return "Şifrə bərpa linki üçün e-poçtunuzu yazın"
+        case .signIn: return l10n.t(.authSignInSubtitle)
+        case .signUp: return l10n.t(.authSignUpSubtitle)
+        case .forgot: return l10n.t(.authForgotSubtitle)
         }
     }
 
     private var primaryButtonTitle: String {
         switch activeTab {
-        case .signIn: return "Daxil ol"
-        case .signUp: return "Hesab yarat"
-        case .forgot: return "Bərpa linki göndər"
+        case .signIn: return l10n.t(.authSignInTab)
+        case .signUp: return l10n.t(.authCreateAccount)
+        case .forgot: return l10n.t(.authSendResetLink)
         }
     }
 

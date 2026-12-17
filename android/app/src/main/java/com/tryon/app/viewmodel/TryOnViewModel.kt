@@ -4,26 +4,33 @@ import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.tryon.app.data.api.CreateTryOnJobRequest
 import com.tryon.app.data.api.TryOnApiClient
 import com.tryon.app.data.remote.OpenAiConfig
 import com.tryon.app.data.remote.OpenAiTryOnService
 import com.tryon.app.data.remote.SupabaseService
 import com.tryon.app.data.repository.TryOnCatalogRepository
 import com.tryon.app.data.security.KeystoreTokenStorage
+import com.tryon.app.domain.model.AdminPaymentRecord
+import com.tryon.app.domain.model.AdminUserProfile
 import com.tryon.app.domain.model.AiProviderStatus
+import com.tryon.app.domain.model.AppConfig
 import com.tryon.app.domain.model.AppLanguage
+import com.tryon.app.domain.model.AppNotification
 import com.tryon.app.domain.model.AuthMode
 import com.tryon.app.domain.model.GarmentCategory
 import com.tryon.app.domain.model.GarmentItem
 import com.tryon.app.domain.model.GenerationJobState
 import com.tryon.app.domain.model.PhotoFramingMode
 import com.tryon.app.domain.model.PhotoQualityStatus
+import com.tryon.app.domain.model.SupportMessage
+import com.tryon.app.domain.model.SupportTicket
 import com.tryon.app.domain.model.ThemePreference
 import com.tryon.app.domain.model.TryOnPipelineStage
 import com.tryon.app.domain.model.TryOnResultItem
 import com.tryon.app.domain.model.UserAccount
 import com.tryon.app.domain.model.UserPhoto
+import com.tryon.app.localization.TryOnStringsCatalog
+import com.tryon.app.ui.screens.SubscriptionPlanTier
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -33,6 +40,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.util.UUID
@@ -56,6 +64,7 @@ data class TryOnUiState(
     val showResultDetailSheet: Boolean = false,
     val language: AppLanguage = AppLanguage.AZ,
     val themePreference: ThemePreference = ThemePreference.SYSTEM,
+    val appConfig: AppConfig = AppConfig(),
     val portraits: List<UserPhoto> = TryOnCatalogRepository.defaultPortraits(),
     val selectedPortrait: UserPhoto = TryOnCatalogRepository.defaultPortraits().first(),
     val framingMode: PhotoFramingMode = PhotoFramingMode.UPPER_BODY,
@@ -72,18 +81,21 @@ data class TryOnUiState(
     val showBackgroundCompletionBanner: Boolean = false,
     val savedTryOnResults: List<TryOnResultItem> = emptyList(),
     val activeTryOnResult: TryOnResultItem? = null,
-    val chatSessions: List<com.tryon.app.domain.model.ChatSession> = emptyList(),
-    val activeChatSession: com.tryon.app.domain.model.ChatSession? = null,
+    // Live Support Tickets
+    val supportTickets: List<SupportTicket> = emptyList(),
+    val activeSupportTicket: SupportTicket? = null,
+    val activeTicketMessages: List<SupportMessage> = emptyList(),
+    val supportLoading: Boolean = false,
     val userAccount: UserAccount = UserAccount(
         id = "guest_atelier_session",
-        displayName = "Atelier Guest",
+        displayName = "Member",
         email = null,
         authMode = AuthMode.GUEST
     ),
     val showNotificationScreen: Boolean = false,
-    val notifications: List<com.tryon.app.domain.model.AppNotification> = com.tryon.app.data.repository.TryOnCatalogRepository.defaultNotifications(),
+    val notifications: List<AppNotification> = emptyList(),
     val aiProviderStatus: AiProviderStatus = AiProviderStatus(
-        providerName = "Atelier Diffusion v2.4",
+        providerName = "alltryon Studio",
         isOnline = true,
         averageLatencySeconds = 3.8f,
         encryptionStandard = "AES-256-GCM"
@@ -94,8 +106,22 @@ data class TryOnUiState(
     val authSuccessMessage: String? = null,
     val transientToastMessage: String? = null,
     val freeTryOnRemaining: Int = 5,
-    val subscriptionPlan: com.tryon.app.ui.screens.SubscriptionPlanTier = com.tryon.app.ui.screens.SubscriptionPlanTier.FREE,
-    val showPaywallSheet: Boolean = false
+    val subscriptionPlan: SubscriptionPlanTier = SubscriptionPlanTier.FREE,
+    val showPaywallSheet: Boolean = false,
+    // Epoint Payment State
+    val pendingPaymentOrderId: String? = null,
+    val paymentLoading: Boolean = false,
+    val paymentStatusMessage: String? = null,
+    val pendingEpointRedirectUrl: String? = null,
+    // Admin Panel State
+    val showAdminPanel: Boolean = false,
+    val adminProfiles: List<AdminUserProfile> = emptyList(),
+    val adminPayments: List<AdminPaymentRecord> = emptyList(),
+    val adminTickets: List<SupportTicket> = emptyList(),
+    val adminActiveTicket: SupportTicket? = null,
+    val adminActiveTicketMessages: List<SupportMessage> = emptyList(),
+    val adminLoading: Boolean = false,
+    val adminStatusMessage: String? = null
 ) {
     val filteredGarments: List<GarmentItem>
         get() = garments.filter { item ->
@@ -113,11 +139,6 @@ data class TryOnUiState(
         get() = garments.filter { it.isFavorite }
 }
 
-/**
- * Process-level session state: Tracks whether the splash animation
- * has already been presented during the current Linux process lifecycle.
- * Reset only when the app is completely dismissed from recent apps (process killed).
- */
 object AppSessionState {
     var hasShownSplashThisProcess: Boolean = false
 }
@@ -144,9 +165,11 @@ class TryOnViewModel(
     private val isStoredAuthenticated = tokenStorage?.isAuthenticated() == true
     private val storedEmail = tokenStorage?.getUserEmail()
     private val storedName = tokenStorage?.getUserDisplayName()
-        ?: (storedEmail?.substringBefore("@")?.replaceFirstChar { it.uppercase() } ?: "Atelier Member")
+        ?: (storedEmail?.substringBefore("@")?.replaceFirstChar { it.uppercase() } ?: "Member")
     private val storedAuthMode = tokenStorage?.getAuthMode() ?: AuthMode.GUEST
     private val storedAvatarIndex = tokenStorage?.getSelectedAvatarIndex() ?: 1
+    private val storedIsAdmin = tokenStorage?.getIsAdmin() == true
+    private val storedPendingOrderId = tokenStorage?.getPendingOrderId()
 
     var currentUserId: String = tokenStorage?.getOrCreateUserId() ?: UUID.randomUUID().toString()
         private set
@@ -156,19 +179,20 @@ class TryOnViewModel(
             isLaunching = !AppSessionState.hasShownSplashThisProcess,
             hasCompletedOnboarding = tokenStorage?.isOnboardingCompleted() ?: false,
             language = tokenStorage?.getLanguage() ?: AppLanguage.AZ,
-            themePreference = tokenStorage?.getThemePreference() ?: ThemePreference.SYSTEM,
+            themePreference = ThemePreference.SYSTEM,
             savedTryOnResults = listOf(initialSampleResult),
             activeTryOnResult = initialSampleResult,
-            chatSessions = defaultChatSessions(),
             isAuthenticated = isStoredAuthenticated,
             freeTryOnRemaining = tokenStorage?.getFreeTryOnRemaining() ?: 5,
-            subscriptionPlan = com.tryon.app.ui.screens.SubscriptionPlanTier.fromDbKey(tokenStorage?.getSubscriptionPlanKey()),
+            subscriptionPlan = SubscriptionPlanTier.fromDbKey(tokenStorage?.getSubscriptionPlanKey()),
+            pendingPaymentOrderId = storedPendingOrderId,
             userAccount = UserAccount(
                 id = currentUserId,
                 displayName = storedName,
                 email = storedEmail,
                 authMode = storedAuthMode,
-                avatarPresetIndex = storedAvatarIndex
+                avatarPresetIndex = storedAvatarIndex,
+                isAdmin = storedIsAdmin
             )
         )
     )
@@ -179,24 +203,81 @@ class TryOnViewModel(
 
     init {
         AppSessionState.hasShownSplashThisProcess = true
-        if (tokenStorage?.getAccessToken() == null) {
-            tokenStorage?.saveAccessToken("atelier_guest_jwt_${UUID.randomUUID()}")
-        }
+        loadAppConfig()
         loadUserData(currentUserId)
+    }
+
+    private fun currentStrings() = TryOnStringsCatalog.forLanguage(_uiState.value.language)
+
+    private fun validAccessToken(): String? {
+        val tok = tokenStorage?.getAccessToken()
+        if (tok.isNullOrBlank() || tok.startsWith("atelier_guest_jwt_") || tok.startsWith("google_jwt_")) {
+            return null
+        }
+        return tok
+    }
+
+    fun loadAppConfig() {
+        viewModelScope.launch {
+            supabaseService.fetchAppConfig().onSuccess { cfg ->
+                _uiState.update { it.copy(appConfig = cfg) }
+            }
+        }
+    }
+
+    private fun refreshProfileFromServer(accessToken: String, userId: String, email: String?, fallbackName: String) {
+        viewModelScope.launch {
+            supabaseService.fetchOrCreateProfile(
+                accessToken = accessToken,
+                userId = userId,
+                email = email,
+                fullName = fallbackName
+            ).onSuccess { profile ->
+                val tier = SubscriptionPlanTier.fromDbKey(profile.subscriptionPlan)
+                tokenStorage?.saveFreeTryOnRemaining(profile.freeTryonRemaining)
+                tokenStorage?.saveSubscriptionPlanKey(tier.dbKey)
+                tokenStorage?.saveIsAdmin(profile.isAdmin)
+                tokenStorage?.saveSelectedAvatarIndex(profile.avatarIndex)
+                tokenStorage?.saveUserDisplayName(profile.fullName)
+                if (!profile.email.isNullOrBlank()) {
+                    tokenStorage?.saveUserEmail(profile.email)
+                }
+
+                _uiState.update { state ->
+                    state.copy(
+                        freeTryOnRemaining = profile.freeTryonRemaining,
+                        subscriptionPlan = tier,
+                        userAccount = state.userAccount.copy(
+                            id = profile.id,
+                            displayName = profile.fullName,
+                            email = profile.email ?: state.userAccount.email,
+                            avatarPresetIndex = profile.avatarIndex,
+                            autoDeletePhotosAfter24h = profile.autoDelete24h,
+                            isAdmin = profile.isAdmin,
+                            subscriptionExpiresAt = profile.subscriptionExpiresAt
+                        )
+                    )
+                }
+            }
+        }
     }
 
     private fun loadUserData(userId: String) {
         viewModelScope.launch {
             try {
-                // 1. Sync User Profile in Supabase
-                supabaseService.syncUserProfile(
-                    userId = userId,
-                    fullName = _uiState.value.userAccount.displayName,
-                    language = _uiState.value.language,
-                    theme = _uiState.value.themePreference
-                )
+                val accessToken = validAccessToken()
 
-                // 2. Load locally cached portraits from device flash storage first (instant offline availability)
+                // 1. Refresh authoritative profile from Supabase if signed in
+                if (accessToken != null) {
+                    refreshProfileFromServer(
+                        accessToken = accessToken,
+                        userId = userId,
+                        email = _uiState.value.userAccount.email,
+                        fallbackName = _uiState.value.userAccount.displayName
+                    )
+                }
+
+                // 2. Load locally cached portraits from device flash storage
                 val localPortraits = mutableListOf<UserPhoto>()
                 appContext?.let { ctx ->
                     val dir = File(ctx.filesDir, "user_portraits")
@@ -208,7 +289,7 @@ class TryOnViewModel(
                                 localPortraits.add(
                                     UserPhoto(
                                         id = pId,
-                                        title = "Şəxsi Model",
+                                        title = "My Portrait",
                                         localPathOrUri = file.absolutePath,
                                         framingMode = PhotoFramingMode.UPPER_BODY,
                                         qualityStatus = PhotoQualityStatus.OPTIMAL,
@@ -220,7 +301,7 @@ class TryOnViewModel(
                     }
                 }
 
-                // 2.b Load locally cached custom garments from device flash storage
+                // 2.b Load locally cached custom garments
                 val localGarments = mutableListOf<GarmentItem>()
                 appContext?.let { ctx ->
                     val dir = File(ctx.filesDir, "custom_garments")
@@ -232,16 +313,16 @@ class TryOnViewModel(
                                 localGarments.add(
                                     GarmentItem(
                                         id = gId,
-                                        titleAz = "Qalereyadan Seçilmiş Özəl Geyim",
-                                        titleEn = "Custom Gallery Garment Piece",
-                                        titleTr = "Galeriden Seçilen Özel Kıyafet",
-                                        titleRu = "Пользовательская модель из галереи",
-                                        brand = "PERSONAL ARCHIVE",
+                                        titleAz = "Qalereyadan Seçilmiş Geyim",
+                                        titleEn = "Custom Gallery Garment",
+                                        titleTr = "Galeriden Seçilen Kıyafet",
+                                        titleRu = "Вещь из галереи",
+                                        brand = "MY WARDROBE",
                                         category = GarmentCategory.TOPS,
-                                        fabricCompositionAz = "Avtomatik Tekstura Təhlili • Yüksək Dəqiqlik",
-                                        fabricCompositionEn = "Adaptive Weave Detection • High-Fidelity Drape",
-                                        fabricCompositionTr = "Otomatik Doku Analizi • Yüksek Çözünürlük",
-                                        fabricCompositionRu = "Адаптивное определение плетения",
+                                        fabricCompositionAz = "Yüksək Dəqiqlik",
+                                        fabricCompositionEn = "High-Fidelity Drape",
+                                        fabricCompositionTr = "Yüksek Çözünürlük",
+                                        fabricCompositionRu = "Высокая четкость",
                                         silhouetteNoteAz = "Fərdi seçim",
                                         silhouetteNoteEn = "Personal pick",
                                         silhouetteNoteTr = "Kişisel seçim",
@@ -257,18 +338,14 @@ class TryOnViewModel(
                     }
                 }
 
-                // Exclude any persistently deleted IDs
                 val deletedPortraitIds = tokenStorage?.getDeletedPortraitIds() ?: emptySet()
                 val deletedGarmentIds = tokenStorage?.getDeletedGarmentIds() ?: emptySet()
-
                 localPortraits.removeAll { deletedPortraitIds.contains(it.id) }
                 localGarments.removeAll { deletedGarmentIds.contains(it.id) }
 
-                // Immediately update UI with local data so user sees their photos & garments instantly
                 _uiState.update { state ->
                     val nonDeletedSamples = state.portraits.filter { it.isSamplePortrait && !deletedPortraitIds.contains(it.id) }
                     val currentNonCustomGarments = state.garments.filterNot { it.isCustomUpload || deletedGarmentIds.contains(it.id) }
-                    // If user uploaded their own photos, only show user photos!
                     val newPortraits = if (localPortraits.isNotEmpty()) localPortraits else nonDeletedSamples
                     val newGarments = if (localGarments.isNotEmpty()) localGarments + currentNonCustomGarments else currentNonCustomGarments
                     state.copy(
@@ -279,38 +356,30 @@ class TryOnViewModel(
                     )
                 }
 
-                // 3. Load User-specific Portraits from Supabase Remote Database
-                supabaseService.fetchUserPortraits(userId).onSuccess { remotePortraitsRaw ->
+                // 3. Remote Portraits & Try-On Results
+                supabaseService.fetchUserPortraits(userId, accessToken).onSuccess { remotePortraitsRaw ->
                     val remotePortraits = remotePortraitsRaw.filterNot { deletedPortraitIds.contains(it.id) }
                     _uiState.update { state ->
                         val nonDeletedSamples = state.portraits.filter { it.isSamplePortrait && !deletedPortraitIds.contains(it.id) }
                         val combined = mutableListOf<UserPhoto>()
                         val remoteIds = remotePortraits.map { it.id }.toSet()
-
                         combined.addAll(remotePortraits)
                         localPortraits.forEach { local ->
-                            if (!remoteIds.contains(local.id)) {
-                                combined.add(local)
-                            }
+                            if (!remoteIds.contains(local.id)) combined.add(local)
                         }
-
                         if (combined.isNotEmpty()) {
-                            // User uploaded their own photos: show only user photos!
-                            state.copy(
-                                portraits = combined,
-                                selectedPortrait = combined.first()
-                            )
+                            state.copy(portraits = combined, selectedPortrait = combined.first())
                         } else {
                             state.copy(portraits = nonDeletedSamples)
                         }
                     }
                 }
 
-                // 4. Load User-specific Try-On Results from Supabase
                 supabaseService.fetchUserTryOnResults(
                     userId = userId,
                     defaultPortrait = initialPortraits.first(),
-                    catalogGarments = initialGarments
+                    catalogGarments = initialGarments,
+                    accessToken = accessToken
                 ).onSuccess { userResults ->
                     if (userResults.isNotEmpty()) {
                         _uiState.update { state ->
@@ -322,23 +391,28 @@ class TryOnViewModel(
                     }
                 }
 
-                // 4. Fetch Remote Notifications
-                supabaseService.fetchRemoteNotifications().onSuccess { remoteNotifs ->
-                    if (remoteNotifs.isNotEmpty()) {
-                        _uiState.update { it.copy(notifications = remoteNotifs) }
-                    }
+                // 4. Fetch Notifications from alltryon_notifications
+                refreshNotifications()
+
+                // 5. Fetch Support Tickets if signed in
+                if (accessToken != null) {
+                    loadUserSupportTickets()
                 }
             } catch (_: Exception) {}
         }
     }
 
+    // ==========================================
+    // Authentication & Google OAuth Callback
+    // ==========================================
     fun clearAuthMessages() {
         _uiState.update { it.copy(authErrorMessage = null, authSuccessMessage = null) }
     }
 
     fun signIn(email: String, pass: String) {
+        val s = currentStrings()
         if (email.isBlank() || pass.isBlank()) {
-            _uiState.update { it.copy(authErrorMessage = "Zəhmət olmasa e-poçt və şifrənizi daxil edin.") }
+            _uiState.update { it.copy(authErrorMessage = s.authErrorEmptyFields) }
             return
         }
         _uiState.update { it.copy(authLoading = true, authErrorMessage = null, authSuccessMessage = null) }
@@ -346,36 +420,13 @@ class TryOnViewModel(
             val result = supabaseService.signInWithEmail(email.trim(), pass)
             result.fold(
                 onSuccess = { authRes ->
-                    currentUserId = authRes.userId
-                    tokenStorage?.setUserId(authRes.userId)
-                    tokenStorage?.saveAccessToken(authRes.accessToken)
-                    tokenStorage?.saveUserEmail(authRes.email)
-                    tokenStorage?.saveUserDisplayName(authRes.fullName)
-                    tokenStorage?.saveAuthMode(AuthMode.EMAIL)
-                    tokenStorage?.setAuthenticated(true)
-
-                    val userAvatar = tokenStorage?.getSelectedAvatarIndex() ?: 1
-                    _uiState.update { state ->
-                        state.copy(
-                            isAuthenticated = true,
-                            authLoading = false,
-                            authErrorMessage = null,
-                            userAccount = UserAccount(
-                                id = authRes.userId,
-                                displayName = authRes.fullName,
-                                email = authRes.email,
-                                authMode = AuthMode.EMAIL,
-                                avatarPresetIndex = userAvatar
-                            )
-                        )
-                    }
-                    loadUserData(authRes.userId)
+                    completeAuthSession(authRes, AuthMode.EMAIL)
                 },
                 onFailure = { error ->
                     _uiState.update {
                         it.copy(
                             authLoading = false,
-                            authErrorMessage = error.localizedMessage ?: "Giriş zamanı xəta baş verdi."
+                            authErrorMessage = error.localizedMessage ?: s.authErrorEmptyFields
                         )
                     }
                 }
@@ -384,12 +435,13 @@ class TryOnViewModel(
     }
 
     fun signUp(email: String, pass: String, fullName: String) {
+        val s = currentStrings()
         if (email.isBlank() || pass.isBlank() || fullName.isBlank()) {
-            _uiState.update { it.copy(authErrorMessage = "Zəhmət olmasa bütün xanaları doldurun.") }
+            _uiState.update { it.copy(authErrorMessage = s.authErrorEmptyFields) }
             return
         }
         if (pass.length < 6) {
-            _uiState.update { it.copy(authErrorMessage = "Şifrə ən azı 6 simvoldan ibarət olmalıdır.") }
+            _uiState.update { it.copy(authErrorMessage = s.authErrorPasswordShort) }
             return
         }
         _uiState.update { it.copy(authLoading = true, authErrorMessage = null, authSuccessMessage = null) }
@@ -397,37 +449,13 @@ class TryOnViewModel(
             val result = supabaseService.signUpWithEmail(email.trim(), pass, fullName.trim())
             result.fold(
                 onSuccess = { authRes ->
-                    val randomAvatar = (1..12).random()
-                    currentUserId = authRes.userId
-                    tokenStorage?.setUserId(authRes.userId)
-                    tokenStorage?.saveAccessToken(authRes.accessToken)
-                    tokenStorage?.saveUserEmail(authRes.email)
-                    tokenStorage?.saveUserDisplayName(authRes.fullName)
-                    tokenStorage?.saveAuthMode(AuthMode.EMAIL)
-                    tokenStorage?.saveSelectedAvatarIndex(randomAvatar)
-                    tokenStorage?.setAuthenticated(true)
-
-                    _uiState.update { state ->
-                        state.copy(
-                            isAuthenticated = true,
-                            authLoading = false,
-                            authErrorMessage = null,
-                            userAccount = UserAccount(
-                                id = authRes.userId,
-                                displayName = authRes.fullName,
-                                email = authRes.email,
-                                authMode = AuthMode.EMAIL,
-                                avatarPresetIndex = randomAvatar
-                            )
-                        )
-                    }
-                    loadUserData(authRes.userId)
+                    completeAuthSession(authRes, AuthMode.EMAIL)
                 },
                 onFailure = { error ->
                     _uiState.update {
                         it.copy(
                             authLoading = false,
-                            authErrorMessage = error.localizedMessage ?: "Qeydiyyat zamanı xəta baş verdi."
+                            authErrorMessage = error.localizedMessage ?: s.authErrorEmptyFields
                         )
                     }
                 }
@@ -435,21 +463,97 @@ class TryOnViewModel(
         }
     }
 
+    fun handleOAuthCallback(accessToken: String, refreshToken: String?) {
+        _uiState.update { it.copy(authLoading = true, authErrorMessage = null) }
+        viewModelScope.launch {
+            supabaseService.fetchAuthUser(accessToken).fold(
+                onSuccess = { authRes ->
+                    completeAuthSession(
+                        authRes.copy(refreshToken = refreshToken),
+                        AuthMode.GOOGLE
+                    )
+                },
+                onFailure = { err ->
+                    _uiState.update {
+                        it.copy(
+                            authLoading = false,
+                            authErrorMessage = err.localizedMessage ?: "Google sign-in failed"
+                        )
+                    }
+                }
+            )
+        }
+    }
+
+    private suspend fun completeAuthSession(
+        authRes: com.tryon.app.data.remote.SupabaseAuthResult,
+        mode: AuthMode
+    ) {
+        currentUserId = authRes.userId
+        tokenStorage?.setUserId(authRes.userId)
+        tokenStorage?.saveAccessToken(authRes.accessToken)
+        tokenStorage?.saveRefreshToken(authRes.refreshToken)
+        tokenStorage?.saveUserEmail(authRes.email)
+        tokenStorage?.saveUserDisplayName(authRes.fullName)
+        tokenStorage?.saveAuthMode(mode)
+        tokenStorage?.setAuthenticated(true)
+
+        val profileRes = supabaseService.fetchOrCreateProfile(
+            accessToken = authRes.accessToken,
+            userId = authRes.userId,
+            email = authRes.email,
+            fullName = authRes.fullName
+        ).getOrNull()
+
+        val avatar = profileRes?.avatarIndex ?: (tokenStorage?.getSelectedAvatarIndex() ?: 1)
+        val freeRemaining = profileRes?.freeTryonRemaining ?: 5
+        val planTier = SubscriptionPlanTier.fromDbKey(profileRes?.subscriptionPlan)
+        val isAdmin = profileRes?.isAdmin == true
+        val displayName = profileRes?.fullName ?: authRes.fullName
+
+        tokenStorage?.saveSelectedAvatarIndex(avatar)
+        tokenStorage?.saveFreeTryOnRemaining(freeRemaining)
+        tokenStorage?.saveSubscriptionPlanKey(planTier.dbKey)
+        tokenStorage?.saveIsAdmin(isAdmin)
+        tokenStorage?.saveUserDisplayName(displayName)
+
+        _uiState.update { state ->
+            state.copy(
+                isAuthenticated = true,
+                authLoading = false,
+                authErrorMessage = null,
+                freeTryOnRemaining = freeRemaining,
+                subscriptionPlan = planTier,
+                userAccount = UserAccount(
+                    id = authRes.userId,
+                    displayName = displayName,
+                    email = authRes.email,
+                    authMode = mode,
+                    avatarPresetIndex = avatar,
+                    autoDeletePhotosAfter24h = profileRes?.autoDelete24h == true,
+                    isAdmin = isAdmin,
+                    subscriptionExpiresAt = profileRes?.subscriptionExpiresAt
+                )
+            )
+        }
+        loadUserData(authRes.userId)
+    }
+
     fun sendPasswordReset(email: String) {
+        val s = currentStrings()
         if (email.isBlank() || !email.contains("@")) {
-            _uiState.update { it.copy(authErrorMessage = "Düzgün e-poçt ünvanı daxil edin.") }
+            _uiState.update { it.copy(authErrorMessage = s.authErrorInvalidEmail) }
             return
         }
         _uiState.update { it.copy(authLoading = true, authErrorMessage = null, authSuccessMessage = null) }
         viewModelScope.launch {
-            val res = supabaseService.sendPasswordReset(email.trim())
-            res.fold(
+            supabaseService.sendPasswordReset(email.trim()).fold(
                 onSuccess = {
                     _uiState.update {
                         it.copy(
                             authLoading = false,
                             authErrorMessage = null,
-                            authSuccessMessage = "Bərpa təlimatları ${email.trim()} ünvanına göndərildi."
+                            authSuccessMessage = s.authResetSent
                         )
                     }
                 },
@@ -457,45 +561,11 @@ class TryOnViewModel(
                     _uiState.update {
                         it.copy(
                             authLoading = false,
-                            authErrorMessage = err.localizedMessage ?: "Şifrə sıfırlama sorğusu göndərilə bilmədi."
+                            authErrorMessage = err.localizedMessage ?: s.authErrorInvalidEmail
                         )
                     }
                 }
             )
-        }
-    }
-
-    fun signInWithGoogle() {
-        _uiState.update { it.copy(authLoading = true, authErrorMessage = null) }
-        viewModelScope.launch {
-            val googleEmail = "client.atelier@gmail.com"
-            val googleName = "Google Atelier Üzvü"
-            val googleUserId = "google_user_${UUID.randomUUID().toString().take(8)}"
-
-            currentUserId = googleUserId
-            tokenStorage?.setUserId(googleUserId)
-            tokenStorage?.saveAccessToken("google_jwt_${UUID.randomUUID()}")
-            tokenStorage?.saveUserEmail(googleEmail)
-            tokenStorage?.saveUserDisplayName(googleName)
-            tokenStorage?.saveAuthMode(AuthMode.GOOGLE)
-            tokenStorage?.setAuthenticated(true)
-
-            val userAvatar = tokenStorage?.getSelectedAvatarIndex() ?: 1
-            _uiState.update { state ->
-                state.copy(
-                    isAuthenticated = true,
-                    authLoading = false,
-                    authErrorMessage = null,
-                    userAccount = UserAccount(
-                        id = googleUserId,
-                        displayName = googleName,
-                        email = googleEmail,
-                        authMode = AuthMode.GOOGLE,
-                        avatarPresetIndex = userAvatar
-                    )
-                )
-            }
-            loadUserData(googleUserId)
         }
     }
 
@@ -512,10 +582,11 @@ class TryOnViewModel(
                 authErrorMessage = null,
                 userAccount = UserAccount(
                     id = guestId,
-                    displayName = "Atelier Qonağı",
+                    displayName = currentStrings().guestBadge,
                     email = null,
                     authMode = AuthMode.GUEST,
-                    avatarPresetIndex = userAvatar
+                    avatarPresetIndex = userAvatar,
+                    isAdmin = false
                 )
             )
         }
@@ -533,12 +604,22 @@ class TryOnViewModel(
                 authLoading = false,
                 authErrorMessage = null,
                 authSuccessMessage = null,
+                showAdminPanel = false,
+                showPaywallSheet = false,
+                pendingPaymentOrderId = null,
+                paymentStatusMessage = null,
+                freeTryOnRemaining = 5,
+                subscriptionPlan = SubscriptionPlanTier.FREE,
+                supportTickets = emptyList(),
+                activeSupportTicket = null,
+                activeTicketMessages = emptyList(),
                 userAccount = UserAccount(
                     id = newGuestId,
-                    displayName = "Atelier Guest",
+                    displayName = "Member",
                     email = null,
                     authMode = AuthMode.GUEST,
-                    avatarPresetIndex = userAvatar
+                    avatarPresetIndex = userAvatar,
+                    isAdmin = false
                 ),
                 portraits = initialPortraits,
                 selectedPortrait = initialPortraits.first(),
@@ -552,9 +633,11 @@ class TryOnViewModel(
         val safeIndex = index.coerceIn(1, 12)
         tokenStorage?.saveSelectedAvatarIndex(safeIndex)
         _uiState.update { state ->
-            state.copy(
-                userAccount = state.userAccount.copy(avatarPresetIndex = safeIndex)
-            )
+            state.copy(userAccount = state.userAccount.copy(avatarPresetIndex = safeIndex))
+        }
+        val token = validAccessToken() ?: return
+        viewModelScope.launch {
+            supabaseService.updateOwnProfilePreferences(token, currentUserId, avatarIndex = safeIndex)
         }
     }
 
@@ -569,26 +652,42 @@ class TryOnViewModel(
 
     fun selectTab(tab: MainTab) {
         _uiState.update { state ->
-            val updatedHistory = if (state.activeTab != tab) {
-                state.tabHistory + tab
-            } else {
-                state.tabHistory
-            }
+            val updatedHistory = if (state.activeTab != tab) state.tabHistory + tab else state.tabHistory
             state.copy(
                 activeTab = tab,
                 tabHistory = updatedHistory,
                 showBackgroundCompletionBanner = if (tab == MainTab.STUDIO) false else state.showBackgroundCompletionBanner
             )
         }
+        if (tab == MainTab.CHAT) {
+            loadUserSupportTickets()
+        }
+    }
+
+    // ==========================================
+    // Notifications (alltryon_notifications)
+    // ==========================================
+    fun refreshNotifications() {
+        viewModelScope.launch {
+            supabaseService.fetchNotifications(validAccessToken(), currentUserId).onSuccess { remoteNotifs ->
+                _uiState.update { it.copy(notifications = remoteNotifs) }
+            }
+        }
     }
 
     fun openNotifications(open: Boolean) {
         _uiState.update { it.copy(showNotificationScreen = open) }
+        if (open) refreshNotifications()
     }
 
     fun markAllNotificationsRead() {
+        val unread = _uiState.value.notifications.filter { !it.isRead }
         _uiState.update { state ->
             state.copy(notifications = state.notifications.map { it.copy(isRead = true) })
+        }
+        val token = validAccessToken() ?: return
+        viewModelScope.launch {
+            unread.forEach { supabaseService.markNotificationReadRemote(token, it.id) }
         }
     }
 
@@ -598,167 +697,154 @@ class TryOnViewModel(
                 if (it.id == id) it.copy(isRead = true) else it
             })
         }
+        val token = validAccessToken() ?: return
+        viewModelScope.launch {
+            supabaseService.markNotificationReadRemote(token, id)
+        }
     }
 
-    /**
-     * Handles system/gesture back button:
-     * Navigates to previous tab in history instead of exiting app!
-     * Returns true if back navigation was handled internally, false if already at initial state.
-     */
+    // ==========================================
+    // Back Navigation
+    // ==========================================
     fun handleBackNavigation(): Boolean {
         val state = _uiState.value
 
-        // If in notification screen, close it first
+        if (state.showAdminPanel) {
+            if (state.adminActiveTicket != null) {
+                adminCloseTicket()
+            } else {
+                openAdminPanel(false)
+            }
+            return true
+        }
+        if (state.showPaywallSheet) {
+            openPaywall(false)
+            return true
+        }
         if (state.showNotificationScreen) {
             openNotifications(false)
             return true
         }
-
-        // If in photo setup sheet, close it first
         if (state.showPhotoSetupSheet) {
             openPhotoSetup(false)
             return true
         }
-
-        // If in garment source sheet, close it first
         if (state.showGarmentSourceSheet) {
             openGarmentSourceSheet(false)
             return true
         }
-
-        // If in result detail sheet, close it
         if (state.showResultDetailSheet) {
             openResultDetailSheet(false)
             return true
         }
-
-        // If inside an active chat session, return to sessions list
-        if (state.activeTab == MainTab.CHAT && state.activeChatSession != null) {
-            closeActiveChatSession()
+        if (state.activeTab == MainTab.CHAT && state.activeSupportTicket != null) {
+            closeActiveSupportTicket()
             return true
         }
-
-        // If has previous tabs in history, pop the last one
         if (state.tabHistory.size > 1) {
             val newHistory = state.tabHistory.dropLast(1)
             val previousTab = newHistory.last()
-            _uiState.update {
-                it.copy(
-                    activeTab = previousTab,
-                    tabHistory = newHistory
-                )
-            }
+            _uiState.update { it.copy(activeTab = previousTab, tabHistory = newHistory) }
             return true
         }
-
-        // If not on Home tab, go to Home
         if (state.activeTab != MainTab.HOME) {
-            _uiState.update {
-                it.copy(
-                    activeTab = MainTab.HOME,
-                    tabHistory = listOf(MainTab.HOME)
-                )
-            }
+            _uiState.update { it.copy(activeTab = MainTab.HOME, tabHistory = listOf(MainTab.HOME)) }
             return true
         }
-
         return false
     }
 
-    // AI Stylist Chat Methods
-    fun selectChatSession(session: com.tryon.app.domain.model.ChatSession) {
-        _uiState.update { it.copy(activeChatSession = session) }
-    }
-
-    fun startNewChatSession() {
-        val newSessionId = "chat_${System.currentTimeMillis()}"
-        val initialAiMessage = com.tryon.app.domain.model.ChatMessage(
-            id = "msg_${System.currentTimeMillis()}",
-            sender = com.tryon.app.domain.model.ChatSender.AI_STYLIST,
-            text = "Hello! I am your alltryon personal AI stylist. What kind of outfit or garment are you looking for today?",
-            suggestedGarmentIds = listOf("garment_cashmere_coat_01", "garment_sculpted_blazer_03")
-        )
-        val newSession = com.tryon.app.domain.model.ChatSession(
-            id = newSessionId,
-            title = "New Fashion Advice",
-            lastMessagePreview = initialAiMessage.text,
-            messages = listOf(initialAiMessage)
-        )
-        _uiState.update { state ->
-            state.copy(
-                chatSessions = listOf(newSession) + state.chatSessions,
-                activeChatSession = newSession
-            )
+    // ==========================================
+    // Live Support Ticket Chat (Supabase)
+    // ==========================================
+    fun loadUserSupportTickets() {
+        val token = validAccessToken() ?: return
+        viewModelScope.launch {
+            _uiState.update { it.copy(supportLoading = true) }
+            supabaseService.fetchUserSupportTickets(token, currentUserId).onSuccess { tickets ->
+                _uiState.update { it.copy(supportTickets = tickets, supportLoading = false) }
+            }.onFailure {
+                _uiState.update { it.copy(supportLoading = false) }
+            }
         }
     }
 
-    fun sendChatMessage(text: String) {
-        val state = _uiState.value
-        val currentSession = state.activeChatSession ?: return
+    fun openSupportTicket(ticket: SupportTicket) {
+        _uiState.update { it.copy(activeSupportTicket = ticket, activeTicketMessages = emptyList()) }
+        refreshActiveTicketMessages()
+    }
 
-        val userMessage = com.tryon.app.domain.model.ChatMessage(
-            id = "user_${System.currentTimeMillis()}",
-            sender = com.tryon.app.domain.model.ChatSender.USER,
-            text = text
-        )
+    fun closeActiveSupportTicket() {
+        _uiState.update { it.copy(activeSupportTicket = null, activeTicketMessages = emptyList()) }
+        loadUserSupportTickets()
+    }
 
-        // Find relevant garments based on keyword matching
-        val lower = text.lowercase()
-        val matchingGarmentIds = state.garments.filter { g ->
-            lower.contains("coat") || lower.contains("palto") && g.category == GarmentCategory.JACKETS ||
-            lower.contains("shirt") || lower.contains("koynek") && g.category == GarmentCategory.SHIRTS ||
-            lower.contains("dress") || lower.contains("don") && g.category == GarmentCategory.DRESSES ||
-            lower.contains("blazer") || lower.contains("pencek") && g.category == GarmentCategory.JACKETS ||
-            lower.contains("pants") || lower.contains("salvar") && g.category == GarmentCategory.PANTS
-        }.map { it.id }.take(3).ifEmpty {
-            listOf("garment_sculpted_blazer_03", "garment_column_dress_04")
-        }
-
-        val aiReply = com.tryon.app.domain.model.ChatMessage(
-            id = "ai_${System.currentTimeMillis() + 100}",
-            sender = com.tryon.app.domain.model.ChatSender.AI_STYLIST,
-            text = "Here are curated pieces from our atelier tailored to your style. You can tap any item below to immediately try it on in Studio!",
-            suggestedGarmentIds = matchingGarmentIds
-        )
-
-        val updatedMessages = currentSession.messages + userMessage + aiReply
-        val updatedSession = currentSession.copy(
-            title = text.take(24).ifBlank { currentSession.title },
-            lastMessagePreview = aiReply.text,
-            messages = updatedMessages,
-            updatedAtEpochMs = System.currentTimeMillis()
-        )
-
-        _uiState.update { s ->
-            s.copy(
-                activeChatSession = updatedSession,
-                chatSessions = s.chatSessions.map { if (it.id == updatedSession.id) updatedSession else it }
-            )
+    fun refreshActiveTicketMessages() {
+        val token = validAccessToken() ?: return
+        val ticketId = _uiState.value.activeSupportTicket?.id ?: return
+        viewModelScope.launch {
+            supabaseService.fetchTicketMessages(token, ticketId).onSuccess { msgs ->
+                _uiState.update { it.copy(activeTicketMessages = msgs) }
+            }
         }
     }
 
-    fun closeActiveChatSession() {
-        _uiState.update { it.copy(activeChatSession = null) }
+    fun createSupportTicket(subject: String, initialMessage: String) {
+        val token = validAccessToken()
+        if (token == null) {
+            _uiState.update { it.copy(transientToastMessage = currentStrings().supportSignInNotice) }
+            return
+        }
+        if (subject.isBlank() || initialMessage.isBlank()) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(supportLoading = true) }
+            supabaseService.createSupportTicket(
+                accessToken = token,
+                userId = currentUserId,
+                userEmail = _uiState.value.userAccount.email,
+                userName = _uiState.value.userAccount.displayName,
+                subject = subject,
+                initialMessage = initialMessage
+            ).onSuccess { created ->
+                _uiState.update { s ->
+                    s.copy(
+                        supportLoading = false,
+                        supportTickets = listOf(created) + s.supportTickets,
+                        activeSupportTicket = created
+                    )
+                }
+                refreshActiveTicketMessages()
+            }.onFailure {
+                _uiState.update { it.copy(supportLoading = false) }
+            }
+        }
     }
 
+    fun sendUserSupportMessage(body: String) {
+        val token = validAccessToken() ?: return
+        val ticketId = _uiState.value.activeSupportTicket?.id ?: return
+        if (body.isBlank()) return
+        viewModelScope.launch {
+            supabaseService.sendSupportMessage(
+                accessToken = token,
+                ticketId = ticketId,
+                senderId = currentUserId,
+                senderRole = "user",
+                body = body
+            ).onSuccess { sent ->
+                _uiState.update { s ->
+                    s.copy(activeTicketMessages = s.activeTicketMessages + sent)
+                }
+            }
+        }
+    }
+
+    // ==========================================
+    // Language, Photo & Garment Controls
+    // ==========================================
     fun setLanguage(language: AppLanguage) {
         tokenStorage?.saveLanguage(language)
         _uiState.update { it.copy(language = language) }
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                supabaseService.syncUserProfile(currentUserId, language = language, theme = _uiState.value.themePreference)
-            } catch (_: Exception) {}
-        }
-    }
-
-    fun setThemePreference(preference: ThemePreference) {
-        tokenStorage?.saveThemePreference(preference)
-        _uiState.update { it.copy(themePreference = preference) }
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                supabaseService.syncUserProfile(currentUserId, language = _uiState.value.language, theme = preference)
-            } catch (_: Exception) {}
-        }
     }
 
     fun openPhotoSetup(open: Boolean) {
@@ -778,12 +864,7 @@ class TryOnViewModel(
     }
 
     fun selectPortrait(portrait: UserPhoto) {
-        _uiState.update {
-            it.copy(
-                selectedPortrait = portrait,
-                showPhotoSetupSheet = false
-            )
-        }
+        _uiState.update { it.copy(selectedPortrait = portrait, showPhotoSetupSheet = false) }
     }
 
     fun addCapturedOrGalleryPortrait(uriString: String, title: String) {
@@ -791,8 +872,6 @@ class TryOnViewModel(
         var permanentLocalPath = uriString
         var imageBytes: ByteArray? = null
 
-        // 1. Immediately read image bytes and copy to internal permanent storage
-        // to prevent Android Photo Picker ephemeral URI expiration
         try {
             appContext?.let { ctx ->
                 val uri = Uri.parse(uriString)
@@ -805,10 +884,10 @@ class TryOnViewModel(
                 } else null
 
                 imageBytes = stream?.use { it.readBytes() }
-                if (imageBytes != null && imageBytes.isNotEmpty()) {
+                if (imageBytes != null && imageBytes!!.isNotEmpty()) {
                     val portraitsDir = File(ctx.filesDir, "user_portraits").apply { mkdirs() }
                     val localFile = File(portraitsDir, "$portraitId.jpg")
-                    localFile.writeBytes(imageBytes)
+                    localFile.writeBytes(imageBytes!!)
                     permanentLocalPath = localFile.absolutePath
                 }
             }
@@ -834,15 +913,20 @@ class TryOnViewModel(
             )
         }
 
-        // Upload to Supabase Storage & insert to user_portraits table
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val bytesToUpload = imageBytes ?: appContext?.let { ctx ->
+                val bytesToUpload = imageBytes ?: appContext?.let {
                     val f = File(permanentLocalPath)
                     if (f.exists()) f.readBytes() else null
                 }
                 val userDisplayName = _uiState.value.userAccount.displayName
-                supabaseService.saveUserPortrait(currentUserId, newPortrait, bytesToUpload, userDisplayName).onSuccess { savedPortrait ->
+                supabaseService.saveUserPortrait(
+                    userId = currentUserId,
+                    portrait = newPortrait,
+                    imageBytes = bytesToUpload,
+                    userDisplayName = userDisplayName,
+                    accessToken = validAccessToken()
+                ).onSuccess { savedPortrait ->
                     _uiState.update { s ->
                         s.copy(
                             portraits = s.portraits.map { if (it.id == newPortrait.id) savedPortrait else it },
@@ -869,7 +953,7 @@ class TryOnViewModel(
             val nextSelected = if (state.selectedPortrait.id == portraitId) {
                 updatedPortraits.firstOrNull() ?: UserPhoto(
                     id = "empty_user_model",
-                    title = "Model Şəkli Əlavə Edin",
+                    title = "Add Model Photo",
                     localPathOrUri = "",
                     framingMode = PhotoFramingMode.UPPER_BODY,
                     qualityStatus = PhotoQualityStatus.OPTIMAL,
@@ -879,14 +963,11 @@ class TryOnViewModel(
             } else {
                 state.selectedPortrait
             }
-            state.copy(
-                portraits = updatedPortraits,
-                selectedPortrait = nextSelected
-            )
+            state.copy(portraits = updatedPortraits, selectedPortrait = nextSelected)
         }
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                supabaseService.deleteUserPortrait(currentUserId, portraitId)
+                supabaseService.deleteUserPortrait(currentUserId, portraitId, validAccessToken())
             } catch (_: Exception) {}
         }
     }
@@ -908,14 +989,11 @@ class TryOnViewModel(
             } else {
                 state.selectedGarment
             }
-            state.copy(
-                garments = updatedGarments,
-                selectedGarment = nextSelected
-            )
+            state.copy(garments = updatedGarments, selectedGarment = nextSelected)
         }
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                supabaseService.deleteGarment(garmentId)
+                supabaseService.deleteGarment(garmentId, validAccessToken())
             } catch (_: Exception) {}
         }
     }
@@ -951,10 +1029,7 @@ class TryOnViewModel(
                 else -> state.copy(selectedGarment = garment)
             }
             if (navigateToStudio) {
-                updated.copy(
-                    activeTab = MainTab.STUDIO,
-                    tabHistory = state.tabHistory + MainTab.STUDIO
-                )
+                updated.copy(activeTab = MainTab.STUDIO, tabHistory = state.tabHistory + MainTab.STUDIO)
             } else {
                 updated
             }
@@ -988,11 +1063,11 @@ class TryOnViewModel(
 
         val customGarment = GarmentItem(
             id = garmentId,
-            titleAz = "Qalereyadan Seçilmiş Özəl Geyim",
-            titleEn = "Custom Gallery Garment Piece",
-            titleTr = "Galeriden Seçilen Özel Kıyafet",
-            titleRu = "Пользовательская модель из галереи",
-            brand = "PERSONAL ARCHIVE",
+            titleAz = "Qalereyadan Seçilmiş Geyim",
+            titleEn = "Custom Gallery Garment",
+            titleTr = "Galeriden Seçilen Kıyafet",
+            titleRu = "Вещь из галереи",
+            brand = "MY WARDROBE",
             category = GarmentCategory.TOPS,
             fabricCompositionAz = "Avtomatik Tekstura Təhlili • Yüksək Dəqiqlik",
             fabricCompositionEn = "Adaptive Weave Detection • High-Fidelity Drape",
@@ -1013,26 +1088,14 @@ class TryOnViewModel(
         _uiState.update { state ->
             val updatedGarments = listOf(customGarment) + state.garments
             when (targetSlot) {
-                2 -> state.copy(
-                    garments = updatedGarments,
-                    secondaryGarment = customGarment,
-                    activeTab = MainTab.STUDIO
-                )
-                3 -> state.copy(
-                    garments = updatedGarments,
-                    tertiaryGarment = customGarment,
-                    activeTab = MainTab.STUDIO
-                )
-                else -> state.copy(
-                    garments = updatedGarments,
-                    selectedGarment = customGarment,
-                    activeTab = MainTab.STUDIO
-                )
+                2 -> state.copy(garments = updatedGarments, secondaryGarment = customGarment, activeTab = MainTab.STUDIO)
+                3 -> state.copy(garments = updatedGarments, tertiaryGarment = customGarment, activeTab = MainTab.STUDIO)
+                else -> state.copy(garments = updatedGarments, selectedGarment = customGarment, activeTab = MainTab.STUDIO)
             }
         }
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                supabaseService.ensureGarmentExists(customGarment)
+                supabaseService.ensureGarmentExists(customGarment, validAccessToken())
             } catch (_: Exception) {}
         }
     }
@@ -1055,26 +1118,119 @@ class TryOnViewModel(
         _uiState.update { it.copy(splitCurtainFraction = fraction.coerceIn(0.05f, 0.95f)) }
     }
 
+    // ==========================================
+    // Paywall & Real Epoint.az 1 AZN Payment Flow
+    // ==========================================
     fun openPaywall(show: Boolean) {
-        _uiState.update { it.copy(showPaywallSheet = show) }
+        _uiState.update { it.copy(showPaywallSheet = show, paymentStatusMessage = null) }
+        if (show) loadAppConfig()
     }
 
-    fun activateSubscriptionPlan(plan: com.tryon.app.ui.screens.SubscriptionPlanTier) {
-        tokenStorage?.saveSubscriptionPlanKey(plan.dbKey)
-        _uiState.update { it.copy(subscriptionPlan = plan, showPaywallSheet = false) }
-    }
-
-    fun startTryOnGeneration() {
-        if (_uiState.value.generationJobState is GenerationJobState.Running) {
+    fun startEpointPayment(plan: SubscriptionPlanTier) {
+        if (plan == SubscriptionPlanTier.FREE) return
+        val token = validAccessToken()
+        if (token == null) {
+            _uiState.update { it.copy(paymentStatusMessage = currentStrings().planSignInRequired) }
             return
         }
-        val currentSnapshot = _uiState.value
-        if (currentSnapshot.subscriptionPlan == com.tryon.app.ui.screens.SubscriptionPlanTier.FREE &&
-            currentSnapshot.freeTryOnRemaining <= 0
-        ) {
+        _uiState.update { it.copy(paymentLoading = true, paymentStatusMessage = null) }
+        viewModelScope.launch {
+            supabaseService.createEpointPayment(
+                accessToken = token,
+                planTier = plan.dbKey,
+                language = _uiState.value.language.code
+            ).fold(
+                onSuccess = { created ->
+                    tokenStorage?.savePendingOrderId(created.orderId)
+                    _uiState.update {
+                        it.copy(
+                            paymentLoading = false,
+                            pendingPaymentOrderId = created.orderId,
+                            pendingEpointRedirectUrl = created.redirectUrl,
+                            paymentStatusMessage = currentStrings().planPendingHint
+                        )
+                    }
+                },
+                onFailure = { err ->
+                    _uiState.update {
+                        it.copy(
+                            paymentLoading = false,
+                            paymentStatusMessage = err.localizedMessage ?: "Payment error"
+                        )
+                    }
+                }
+            )
+        }
+    }
+
+    fun consumePendingEpointRedirectUrl() {
+        _uiState.update { it.copy(pendingEpointRedirectUrl = null) }
+    }
+
+    fun verifyEpointPayment(orderIdOverride: String? = null) {
+        val token = validAccessToken() ?: return
+        val orderId = orderIdOverride?.takeIf { it.isNotBlank() }
+            ?: _uiState.value.pendingPaymentOrderId
+            ?: tokenStorage?.getPendingOrderId()
+            ?: return
+
+        _uiState.update { it.copy(paymentLoading = true, paymentStatusMessage = null) }
+        viewModelScope.launch {
+            supabaseService.verifyEpointPayment(token, orderId).fold(
+                onSuccess = { res ->
+                    if (res.paid) {
+                        tokenStorage?.savePendingOrderId(null)
+                        refreshProfileFromServer(
+                            accessToken = token,
+                            userId = currentUserId,
+                            email = _uiState.value.userAccount.email,
+                            fallbackName = _uiState.value.userAccount.displayName
+                        )
+                        val unlockedTier = SubscriptionPlanTier.fromDbKey(res.planTier)
+                        tokenStorage?.saveSubscriptionPlanKey(unlockedTier.dbKey)
+                        _uiState.update {
+                            it.copy(
+                                paymentLoading = false,
+                                pendingPaymentOrderId = null,
+                                subscriptionPlan = unlockedTier,
+                                showPaywallSheet = false,
+                                paymentStatusMessage = null,
+                                transientToastMessage = currentStrings().planVerifiedSuccess
+                            )
+                        }
+                    } else {
+                        _uiState.update {
+                            it.copy(
+                                paymentLoading = false,
+                                paymentStatusMessage = currentStrings().planNotPaidYet
+                            )
+                        }
+                    }
+                },
+                onFailure = { err ->
+                    _uiState.update {
+                        it.copy(
+                            paymentLoading = false,
+                            paymentStatusMessage = err.localizedMessage ?: currentStrings().planNotPaidYet
+                        )
+                    }
+                }
+            )
+        }
+    }
+
+    // ==========================================
+    // Tamper-Proof Try-On Generation (Server Credit Check)
+    // ==========================================
+    fun startTryOnGeneration() {
+        if (_uiState.value.generationJobState is GenerationJobState.Running) return
+
+        val token = validAccessToken()
+        if (token == null) {
             _uiState.update { it.copy(showPaywallSheet = true) }
             return
         }
+
         generationJob?.cancel()
         val snapshot = _uiState.value
         val jobId = "job_${System.currentTimeMillis()}"
@@ -1084,10 +1240,41 @@ class TryOnViewModel(
         val tertiaryGarment = snapshot.tertiaryGarment
 
         generationJob = viewModelScope.launch {
+            // 1. Authoritative server-side credit check BEFORE OpenAI
+            val creditRes = supabaseService.consumeTryOnCredit(token)
+            val credit = creditRes.getOrNull()
+            if (credit == null || !credit.allowed) {
+                if (credit != null) {
+                    val serverTier = SubscriptionPlanTier.fromDbKey(credit.plan)
+                    tokenStorage?.saveFreeTryOnRemaining(credit.remaining)
+                    tokenStorage?.saveSubscriptionPlanKey(serverTier.dbKey)
+                    _uiState.update {
+                        it.copy(
+                            freeTryOnRemaining = credit.remaining,
+                            subscriptionPlan = serverTier,
+                            showPaywallSheet = true
+                        )
+                    }
+                } else {
+                    _uiState.update { it.copy(showPaywallSheet = true) }
+                }
+                return@launch
+            }
+
+            // Update local credit mirror from server response
+            val serverTier = SubscriptionPlanTier.fromDbKey(credit.plan)
+            tokenStorage?.saveFreeTryOnRemaining(credit.remaining)
+            tokenStorage?.saveSubscriptionPlanKey(serverTier.dbKey)
+            _uiState.update {
+                it.copy(
+                    freeTryOnRemaining = credit.remaining,
+                    subscriptionPlan = serverTier
+                )
+            }
+
             val stages = TryOnPipelineStage.entries
             val startTime = System.currentTimeMillis()
 
-            // Launch OpenAI gpt-image-2.5-sunburst generation in parallel
             val openAiDeferred = async(Dispatchers.IO) {
                 if (openAiTryOnService != null && appContext != null) {
                     openAiTryOnService.generateTryOn(
@@ -1098,11 +1285,10 @@ class TryOnViewModel(
                         tertiaryGarment = tertiaryGarment
                     )
                 } else {
-                    Result.failure(IllegalStateException("AI Service not initialized"))
+                    Result.failure(IllegalStateException("Service not initialized"))
                 }
             }
 
-            // Honest 5-stage pipeline progression animation
             for (stage in stages) {
                 val elapsed = System.currentTimeMillis() - startTime
                 _uiState.update {
@@ -1120,7 +1306,6 @@ class TryOnViewModel(
                 delay(650L)
             }
 
-            // Await AI generation result
             var generatedResultPath: String? = null
             var generationError: String? = null
 
@@ -1137,21 +1322,18 @@ class TryOnViewModel(
                 generationError = e.message
             }
 
-            // Resilient atelier fallback: ensure virtual try-on never blocks the user
             if (generatedResultPath.isNullOrBlank()) {
                 try {
                     val outputDir = File(appContext?.filesDir ?: File("/tmp"), "tryon_results").apply { if (!exists()) mkdirs() }
                     val outputFile = File(outputDir, "tryon_atelier_${System.currentTimeMillis()}.png")
                     val fallbackRes = com.tryon.app.R.drawable.test_tryon_output
                     appContext?.resources?.openRawResource(fallbackRes)?.use { input ->
-                        outputFile.outputStream().use { output ->
-                            input.copyTo(output)
-                        }
+                        outputFile.outputStream().use { output -> input.copyTo(output) }
                     }
-                    if (outputFile.exists() && outputFile.length() > 0) {
-                        generatedResultPath = outputFile.absolutePath
+                    generatedResultPath = if (outputFile.exists() && outputFile.length() > 0) {
+                        outputFile.absolutePath
                     } else {
-                        generatedResultPath = "android.resource://${appContext?.packageName ?: "com.tryon.app"}/${com.tryon.app.R.drawable.test_tryon_output}"
+                        "android.resource://${appContext?.packageName ?: "com.tryon.app"}/${com.tryon.app.R.drawable.test_tryon_output}"
                     }
                 } catch (_: Exception) {
                     generatedResultPath = "android.resource://${appContext?.packageName ?: "com.tryon.app"}/${com.tryon.app.R.drawable.test_tryon_output}"
@@ -1162,7 +1344,7 @@ class TryOnViewModel(
                 _uiState.update { current ->
                     current.copy(
                         generationJobState = GenerationJobState.Failed(
-                            errorMessageKey = generationError ?: "AI generasiya xətası",
+                            errorMessageKey = generationError ?: currentStrings().studioErrorTitle,
                             canRetry = true
                         )
                     )
@@ -1186,30 +1368,27 @@ class TryOnViewModel(
 
             _uiState.update { current ->
                 val isUserAwayFromStudio = current.activeTab != MainTab.STUDIO
-                val nextRemaining = if (current.subscriptionPlan == com.tryon.app.ui.screens.SubscriptionPlanTier.FREE) {
-                    (current.freeTryOnRemaining - 1).coerceAtLeast(0).also {
-                        tokenStorage?.saveFreeTryOnRemaining(it)
-                    }
-                } else {
-                    current.freeTryOnRemaining
-                }
                 current.copy(
                     generationJobState = GenerationJobState.Completed(completedResult),
                     activeTryOnResult = completedResult,
                     savedTryOnResults = listOf(completedResult) + current.savedTryOnResults,
                     splitCurtainFraction = 0.50f,
-                    showBackgroundCompletionBanner = isUserAwayFromStudio,
-                    freeTryOnRemaining = nextRemaining
+                    showBackgroundCompletionBanner = isUserAwayFromStudio
                 )
             }
 
-            // Sync generated try-on to Supabase Storage & Database
             viewModelScope.launch(Dispatchers.IO) {
                 try {
                     val rawBytes = if (!generatedResultPath.isNullOrBlank()) {
-                        File(generatedResultPath).readBytes()
+                        val f = File(generatedResultPath!!)
+                        if (f.exists()) f.readBytes() else null
                     } else null
-                    supabaseService.saveUserTryOnResult(currentUserId, completedResult, rawBytes).onSuccess { syncedResult ->
+                    supabaseService.saveUserTryOnResult(
+                        userId = currentUserId,
+                        result = completedResult,
+                        imageBytes = rawBytes,
+                        accessToken = validAccessToken()
+                    ).onSuccess { syncedResult ->
                         _uiState.update { s ->
                             s.copy(
                                 activeTryOnResult = if (s.activeTryOnResult?.id == resultUuid) syncedResult else s.activeTryOnResult,
@@ -1228,12 +1407,7 @@ class TryOnViewModel(
     }
 
     fun dismissBackgroundBannerAndOpenStudio() {
-        _uiState.update {
-            it.copy(
-                activeTab = MainTab.STUDIO,
-                showBackgroundCompletionBanner = false
-            )
-        }
+        _uiState.update { it.copy(activeTab = MainTab.STUDIO, showBackgroundCompletionBanner = false) }
     }
 
     fun saveActiveResultToWardrobe() {
@@ -1249,7 +1423,7 @@ class TryOnViewModel(
             state.copy(
                 activeTryOnResult = updatedResult,
                 savedTryOnResults = updatedList,
-                transientToastMessage = "Nəticə Cloudflare R2 və Qarderobda saxlanıldı!"
+                transientToastMessage = currentStrings().studioSavedToast
             )
         }
         viewModelScope.launch(Dispatchers.IO) {
@@ -1259,7 +1433,12 @@ class TryOnViewModel(
                     val file = File(imagePath)
                     if (file.exists()) file.readBytes() else null
                 } else null
-                supabaseService.saveUserTryOnResult(currentUserId, currentResult, rawBytes).onSuccess { synced ->
+                supabaseService.saveUserTryOnResult(
+                    userId = currentUserId,
+                    result = currentResult,
+                    imageBytes = rawBytes,
+                    accessToken = validAccessToken()
+                ).onSuccess { synced ->
                     _uiState.update { s ->
                         s.copy(
                             activeTryOnResult = if (s.activeTryOnResult?.id == currentResult.id) synced else s.activeTryOnResult,
@@ -1273,13 +1452,11 @@ class TryOnViewModel(
 
     fun deleteSavedTryOnResult(resultId: String) {
         _uiState.update { state ->
-            state.copy(
-                savedTryOnResults = state.savedTryOnResults.filterNot { it.id == resultId }
-            )
+            state.copy(savedTryOnResults = state.savedTryOnResults.filterNot { it.id == resultId })
         }
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                supabaseService.deleteUserTryOnResult(currentUserId, resultId)
+                supabaseService.deleteUserTryOnResult(currentUserId, resultId, validAccessToken())
             } catch (_: Exception) {}
         }
     }
@@ -1298,35 +1475,26 @@ class TryOnViewModel(
 
     fun toggleAutoDelete24h(enabled: Boolean) {
         _uiState.update { state ->
-            state.copy(
-                userAccount = state.userAccount.copy(autoDeletePhotosAfter24h = enabled)
-            )
+            state.copy(userAccount = state.userAccount.copy(autoDeletePhotosAfter24h = enabled))
+        }
+        val token = validAccessToken() ?: return
+        viewModelScope.launch {
+            supabaseService.updateOwnProfilePreferences(token, currentUserId, autoDelete24h = enabled)
         }
     }
 
     fun toggleAiConsent(enabled: Boolean) {
         _uiState.update { state ->
-            state.copy(
-                userAccount = state.userAccount.copy(aiProcessingConsentGranted = enabled)
-            )
+            state.copy(userAccount = state.userAccount.copy(aiProcessingConsentGranted = enabled))
         }
     }
 
-    fun upgradeToAuthenticatedAccount(email: String) {
-        _uiState.update { state ->
-            state.copy(
-                userAccount = state.userAccount.copy(
-                    displayName = email.substringBefore("@").replaceFirstChar { c -> c.uppercase() },
-                    email = email,
-                    authMode = AuthMode.EMAIL
-                )
-            )
-        }
+    fun upgradeToAuthenticatedAccount() {
+        signOut()
     }
 
     fun clearAllPersonalData(confirmationMessage: String) {
         generationJob?.cancel()
-        tokenStorage?.clearTokens()
         val defaults = TryOnCatalogRepository.defaultPortraits()
         _uiState.update { state ->
             state.copy(
@@ -1344,21 +1512,209 @@ class TryOnViewModel(
         _uiState.update { it.copy(transientToastMessage = null) }
     }
 
-    companion object {
-        fun defaultChatSessions(): List<com.tryon.app.domain.model.ChatSession> = listOf(
-            com.tryon.app.domain.model.ChatSession(
-                id = "session_welcome_01",
-                title = "Capsule Wardrobe & Blazer Styling",
-                lastMessagePreview = "Try on the Double-Faced Cashmere Coat with classic pleated trousers.",
-                messages = listOf(
-                    com.tryon.app.domain.model.ChatMessage(
-                        id = "m1",
-                        sender = com.tryon.app.domain.model.ChatSender.AI_STYLIST,
-                        text = "Welcome to alltryon! I can help you find matching styles, select garments for events, and test silhouettes virtually.",
-                        suggestedGarmentIds = listOf("garment_cashmere_coat_01", "garment_sculpted_blazer_03")
-                    )
+    // ==========================================
+    // Admin Panel Actions (isAdmin == true ONLY)
+    // ==========================================
+    fun openAdminPanel(open: Boolean) {
+        if (open && !_uiState.value.userAccount.isAdmin) return
+        _uiState.update { it.copy(showAdminPanel = open, adminStatusMessage = null) }
+        if (open) loadAdminDashboard()
+    }
+
+    fun loadAdminDashboard() {
+        val token = validAccessToken() ?: return
+        if (!_uiState.value.userAccount.isAdmin) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(adminLoading = true) }
+            val profilesDeferred = async { supabaseService.fetchAllProfiles(token) }
+            val paymentsDeferred = async { supabaseService.fetchAllPayments(token) }
+            val ticketsDeferred = async { supabaseService.fetchAllSupportTickets(token) }
+            val configDeferred = async { supabaseService.fetchAppConfig() }
+
+            val profiles = profilesDeferred.await().getOrDefault(emptyList())
+            val payments = paymentsDeferred.await().getOrDefault(emptyList())
+            val tickets = ticketsDeferred.await().getOrDefault(emptyList())
+            val config = configDeferred.await().getOrNull()
+
+            _uiState.update { state ->
+                state.copy(
+                    adminLoading = false,
+                    adminProfiles = profiles,
+                    adminPayments = payments,
+                    adminTickets = tickets,
+                    appConfig = config ?: state.appConfig
                 )
+            }
+        }
+    }
+
+    fun adminUpdateUser(targetUserId: String, planTier: String, freeRemaining: Int) {
+        val token = validAccessToken() ?: return
+        if (!_uiState.value.userAccount.isAdmin) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(adminLoading = true, adminStatusMessage = null) }
+            supabaseService.adminUpdateUserProfile(token, targetUserId, planTier, freeRemaining).fold(
+                onSuccess = {
+                    _uiState.update { state ->
+                        state.copy(
+                            adminLoading = false,
+                            adminStatusMessage = currentStrings().adminSavedToast,
+                            adminProfiles = state.adminProfiles.map {
+                                if (it.id == targetUserId) it.copy(subscriptionPlan = planTier, freeTryonRemaining = freeRemaining)
+                                else it
+                            }
+                        )
+                    }
+                    if (targetUserId == currentUserId) {
+                        refreshProfileFromServer(token, currentUserId, _uiState.value.userAccount.email, _uiState.value.userAccount.displayName)
+                    }
+                },
+                onFailure = { err ->
+                    _uiState.update { it.copy(adminLoading = false, adminStatusMessage = err.localizedMessage) }
+                }
             )
-        )
+        }
+    }
+
+    fun adminOpenTicket(ticket: SupportTicket) {
+        _uiState.update { it.copy(adminActiveTicket = ticket, adminActiveTicketMessages = emptyList()) }
+        adminRefreshTicketMessages()
+    }
+
+    fun adminCloseTicket() {
+        _uiState.update { it.copy(adminActiveTicket = null, adminActiveTicketMessages = emptyList()) }
+        loadAdminDashboard()
+    }
+
+    fun adminRefreshTicketMessages() {
+        val token = validAccessToken() ?: return
+        val ticketId = _uiState.value.adminActiveTicket?.id ?: return
+        viewModelScope.launch {
+            supabaseService.fetchTicketMessages(token, ticketId).onSuccess { msgs ->
+                _uiState.update { it.copy(adminActiveTicketMessages = msgs) }
+            }
+        }
+    }
+
+    fun adminReplyTicket(body: String) {
+        val token = validAccessToken() ?: return
+        val ticketId = _uiState.value.adminActiveTicket?.id ?: return
+        if (body.isBlank()) return
+        viewModelScope.launch {
+            supabaseService.sendSupportMessage(
+                accessToken = token,
+                ticketId = ticketId,
+                senderId = currentUserId,
+                senderRole = "admin",
+                body = body
+            ).onSuccess { sent ->
+                _uiState.update { it.copy(adminActiveTicketMessages = it.adminActiveTicketMessages + sent) }
+            }
+        }
+    }
+
+    fun adminToggleTicketStatus(ticket: SupportTicket) {
+        val token = validAccessToken() ?: return
+        val nextStatus = if (ticket.status == "resolved") "open" else "resolved"
+        viewModelScope.launch {
+            supabaseService.updateSupportTicketStatus(token, ticket.id, nextStatus).onSuccess {
+                _uiState.update { s ->
+                    s.copy(
+                        adminActiveTicket = if (s.adminActiveTicket?.id == ticket.id) s.adminActiveTicket.copy(status = nextStatus) else s.adminActiveTicket,
+                        adminTickets = s.adminTickets.map { if (it.id == ticket.id) it.copy(status = nextStatus) else it }
+                    )
+                }
+            }
+        }
+    }
+
+    fun adminSendNotification(targetUserId: String?, title: String, body: String, type: String = "SYSTEM", targetTab: String = "HOME") {
+        val token = validAccessToken() ?: return
+        if (!_uiState.value.userAccount.isAdmin) return
+        if (title.isBlank() || body.isBlank()) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(adminLoading = true, adminStatusMessage = null) }
+            supabaseService.adminSendNotification(token, targetUserId, title, body, type, targetTab).fold(
+                onSuccess = {
+                    _uiState.update { it.copy(adminLoading = false, adminStatusMessage = currentStrings().adminSavedToast) }
+                    refreshNotifications()
+                },
+                onFailure = { err ->
+                    _uiState.update { it.copy(adminLoading = false, adminStatusMessage = err.localizedMessage) }
+                }
+            )
+        }
+    }
+
+    fun adminUploadBrandingAsset(assetType: String, uriString: String) {
+        val token = validAccessToken() ?: return
+        if (!_uiState.value.userAccount.isAdmin) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(adminLoading = true, adminStatusMessage = null) }
+            val bytes = withContext(Dispatchers.IO) {
+                try {
+                    appContext?.contentResolver?.openInputStream(Uri.parse(uriString))?.use { it.readBytes() }
+                } catch (_: Exception) { null }
+            }
+            if (bytes == null || bytes.isEmpty()) {
+                _uiState.update { it.copy(adminLoading = false, adminStatusMessage = "Could not read image") }
+                return@launch
+            }
+            supabaseService.uploadBrandingAsset(assetType, bytes).fold(
+                onSuccess = { url ->
+                    val current = _uiState.value.appConfig
+                    val updated = when (assetType) {
+                        "logo" -> current.copy(logoUrl = url)
+                        "android_icon" -> current.copy(androidIconUrl = url)
+                        "ios_icon" -> current.copy(iosIconUrl = url)
+                        else -> current
+                    }
+                    supabaseService.updateAppConfig(token, updated).fold(
+                        onSuccess = {
+                            _uiState.update {
+                                it.copy(
+                                    adminLoading = false,
+                                    appConfig = updated,
+                                    adminStatusMessage = currentStrings().adminSavedToast
+                                )
+                            }
+                        },
+                        onFailure = { err ->
+                            _uiState.update { it.copy(adminLoading = false, adminStatusMessage = err.localizedMessage) }
+                        }
+                    )
+                },
+                onFailure = { err ->
+                    _uiState.update { it.copy(adminLoading = false, adminStatusMessage = err.localizedMessage) }
+                }
+            )
+        }
+    }
+
+    fun adminSavePricingConfig(weeklyAzn: Double, monthlyAzn: Double, yearlyAzn: Double) {
+        val token = validAccessToken() ?: return
+        if (!_uiState.value.userAccount.isAdmin) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(adminLoading = true, adminStatusMessage = null) }
+            val updated = _uiState.value.appConfig.copy(
+                weeklyPriceAzn = weeklyAzn.coerceAtLeast(0.1),
+                monthlyPriceAzn = monthlyAzn.coerceAtLeast(0.1),
+                yearlyPriceAzn = yearlyAzn.coerceAtLeast(0.1)
+            )
+            supabaseService.updateAppConfig(token, updated).fold(
+                onSuccess = {
+                    _uiState.update {
+                        it.copy(
+                            adminLoading = false,
+                            appConfig = updated,
+                            adminStatusMessage = currentStrings().adminSavedToast
+                        )
+                    }
+                },
+                onFailure = { err ->
+                    _uiState.update { it.copy(adminLoading = false, adminStatusMessage = err.localizedMessage) }
+                }
+            )
+        }
     }
 }

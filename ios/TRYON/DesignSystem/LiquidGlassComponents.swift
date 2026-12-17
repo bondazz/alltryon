@@ -128,7 +128,11 @@ public struct LiquidGlassSurface<Content: View>: View {
                         lineWidth: 1
                     )
             }
-            .shadow(color: Color(red: 0x1A / 255, green: 0x02 / 255, blue: 0x08 / 255).opacity(0.32), radius: shadowRadius, y: 5)
+            .shadow(
+                color: shadowRadius > 0 ? Color(red: 0x1A / 255, green: 0x02 / 255, blue: 0x08 / 255).opacity(0.32) : .clear,
+                radius: shadowRadius,
+                y: shadowRadius > 0 ? 5 : 0
+            )
     }
 }
 
@@ -297,6 +301,7 @@ public struct AtelierSecondaryButton: View {
 // MARK: - Sculpted Ticket-Notch Liquid Glass Try-On Bar (ONLY "Start" is clickable!)
 
 public struct LiquidGlassTryOnBar: View {
+    @Environment(LocalizationManager.self) private var l10n
     public let onStartClick: () -> Void
 
     public init(onStartClick: @escaping () -> Void) {
@@ -340,7 +345,7 @@ public struct LiquidGlassTryOnBar: View {
                 .padding(.horizontal, 12)
 
                 // Label
-                Text("Try on")
+                Text(l10n.t(.tabStudio))
                     .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(.white)
                     .tracking(-0.3)
@@ -350,7 +355,7 @@ public struct LiquidGlassTryOnBar: View {
                 // ONLY clickable pill: "Start ↗"
                 Button(action: onStartClick) {
                     HStack(spacing: 6) {
-                        Text("Start")
+                        Text(l10n.t(.homeStartCTA))
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(.white)
                         Image(systemName: "arrow.up.right")
@@ -382,6 +387,42 @@ public struct LiquidGlassTryOnBar: View {
                 .padding(.trailing, 8)
             }
             .frame(height: 64)
+        }
+    }
+}
+
+// MARK: - Dynamic App Brand Logo (loads remote logoUrl if configured, falls back to local asset)
+
+public struct AppBrandLogoView: View {
+    public let logoUrl: String?
+    public let height: CGFloat
+
+    public init(logoUrl: String?, height: CGFloat = 36) {
+        self.logoUrl = logoUrl
+        self.height = height
+    }
+
+    public var body: some View {
+        if let urlStr = logoUrl, !urlStr.isEmpty, let url = URL(string: urlStr) {
+            AsyncImage(url: url) { phase in
+                switch phase {
+                case .success(let image):
+                    image
+                        .resizable()
+                        .scaledToFit()
+                        .frame(height: height)
+                default:
+                    Image("alltryon_logo_white")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(height: height)
+                }
+            }
+        } else {
+            Image("alltryon_logo_white")
+                .resizable()
+                .scaledToFit()
+                .frame(height: height)
         }
     }
 }

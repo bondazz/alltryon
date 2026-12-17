@@ -1,11 +1,10 @@
 import SwiftUI
 
-/// Screen 10: Profile & Atelier Settings — 100% Parity with Android:
-/// - Burgundy Liquid Glass cards, buttons, chips, and icon containers
-/// - 12-Avatar Horizontal Picker (persisted in UserDefaults & Supabase)
-/// - Model & Fitting Photo card with Liquid Glass "Change" button
-/// - Language (AZ/EN/TR/RU) & Appearance (System/Light/Dark) Liquid Glass chips
-/// - 24h Auto-Delete toggle (default OFF), NO AI visual consent toggle, Clear Data & Sign Out
+/// Screen 10: Profile & Settings — 1:1 Parity with Android:
+/// - Shadow-free refined Burgundy Liquid Glass badges, crown icon box, and buttons (1pt translucent hairline borders)
+/// - Appearance mode selector completely removed
+/// - Admin Panel entry card visible ONLY when `viewModel.isAdmin == true`
+/// - 12-Avatar Horizontal Picker, Model Photo, 4-Language Picker (AZ/EN/TR/RU), Privacy & Sign Out
 public struct ProfileSettingsView: View {
     @Bindable public var viewModel: TryOnViewModel
     @Environment(LocalizationManager.self) private var l10n
@@ -19,16 +18,22 @@ public struct ProfileSettingsView: View {
             VStack(alignment: .leading, spacing: 16) {
                 headerSection
                 identityCard
+                if viewModel.isAdmin {
+                    adminEntryCard
+                }
                 subscriptionPlanCard
                 avatarPickerCard
                 modelPhotoCard
-                preferencesCard
+                languageCard
                 privacyCard
                 securityFooter
             }
             .padding(.horizontal, 16)
             .padding(.top, 12)
             .padding(.bottom, 108)
+        }
+        .task {
+            await viewModel.refreshUserProfile()
         }
     }
 
@@ -37,7 +42,7 @@ public struct ProfileSettingsView: View {
             Button {
                 viewModel.activeTab = .home
             } label: {
-                LiquidGlassSurface(cornerRadius: 20, darkTinted: false, shadowRadius: 6) {
+                LiquidGlassSurface(cornerRadius: 20, darkTinted: false, shadowRadius: 0) {
                     Image(systemName: "chevron.left")
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(.white)
@@ -47,10 +52,10 @@ public struct ProfileSettingsView: View {
             .buttonStyle(.plain)
 
             VStack(alignment: .leading, spacing: 1) {
-                Text("Profil")
+                Text(l10n.t(.tabProfile))
                     .font(.system(size: 22, weight: .bold))
                     .foregroundStyle(.white)
-                Text("alltryon atelier account")
+                Text(l10n.t(.profileAccountSubtitle))
                     .font(.system(size: 13))
                     .foregroundStyle(Color.white.opacity(0.82))
             }
@@ -73,17 +78,21 @@ public struct ProfileSettingsView: View {
                         Text(viewModel.userDisplayName)
                             .font(.system(size: 17, weight: .bold))
                             .foregroundStyle(LiquidGlassPalette.obsidianInk)
-                        LiquidGlassSurface(cornerRadius: 10, darkTinted: true, shadowRadius: 2) {
-                            Text("MEMBER")
+                            .lineLimit(1)
+
+                        // Shadow-free refined Burgundy Liquid Glass badge with crisp 1pt hairline border
+                        LiquidGlassSurface(cornerRadius: 10, darkTinted: true, shadowRadius: 0) {
+                            Text(viewModel.isAdmin ? l10n.t(.profileAdminBadge) : l10n.t(.profileMemberBadge))
                                 .font(.system(size: 9, weight: .bold))
                                 .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.89))
                                 .padding(.horizontal, 8)
-                                .padding(.vertical, 2)
+                                .padding(.vertical, 3)
                         }
                     }
                     Text(viewModel.userEmail ?? "member@alltryon.app")
                         .font(.system(size: 13))
                         .foregroundStyle(LiquidGlassPalette.mutedSlateInk)
+                        .lineLimit(1)
                 }
                 Spacer()
             }
@@ -91,31 +100,66 @@ public struct ProfileSettingsView: View {
         }
     }
 
+    private var adminEntryCard: some View {
+        Button {
+            viewModel.showAdminPanel = true
+        } label: {
+            LiquidGlassSurface(cornerRadius: 22, darkTinted: true, shadowRadius: 0) {
+                HStack(spacing: 12) {
+                    LiquidGlassSurface(cornerRadius: 14, darkTinted: false, shadowRadius: 0) {
+                        Image(systemName: "shield.lefthalf.filled")
+                            .font(.system(size: 18, weight: .semibold))
+                            .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.89))
+                            .frame(width: 44, height: 44)
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(l10n.t(.adminPanelTitle))
+                            .font(.system(size: 15, weight: .bold))
+                            .foregroundStyle(.white)
+                        Text(l10n.t(.adminPanelSubtitle))
+                            .font(.system(size: 12))
+                            .foregroundStyle(LiquidGlassPalette.roseMutedText)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.89))
+                }
+                .padding(14)
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
     private var subscriptionPlanCard: some View {
         AtelierLiquidGlassCard(cornerRadius: 22) {
             HStack(spacing: 12) {
-                LiquidGlassSurface(cornerRadius: 14, darkTinted: true, shadowRadius: 4) {
+                // Shadow-free refined crown icon box with 1pt hairline border
+                LiquidGlassSurface(cornerRadius: 14, darkTinted: true, shadowRadius: 0) {
                     Image(systemName: "crown")
                         .font(.system(size: 18, weight: .semibold))
                         .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.89))
                         .frame(width: 44, height: 44)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(viewModel.subscriptionPlan.title)
+                    Text(viewModel.subscriptionPlan.localizedTitle(l10n))
                         .font(.system(size: 14.5, weight: .bold))
                         .foregroundStyle(LiquidGlassPalette.obsidianInk)
-                    Text(viewModel.subscriptionPlan == .free
-                         ? "\(viewModel.freeTryOnRemaining) / 5 pulsuz Try-On qalıb"
-                         : "Limitsiz AI Virtual Try-On aktivdir ✦")
-                        .font(.system(size: 12))
-                        .foregroundStyle(LiquidGlassPalette.mutedSlateInk)
+                    Text(
+                        viewModel.subscriptionPlan == .free
+                        ? "\(viewModel.freeTryOnRemaining) / \(viewModel.appConfig.freeCreditsDefault) \(l10n.t(.plansFreeRemainingSuffix))"
+                        : l10n.t(.plansUnlimitedActive)
+                    )
+                    .font(.system(size: 12))
+                    .foregroundStyle(LiquidGlassPalette.mutedSlateInk)
                 }
                 Spacer()
                 Button {
                     viewModel.showPaywallSheet = true
                 } label: {
-                    LiquidGlassSurface(cornerRadius: 16, darkTinted: true, shadowRadius: 4) {
-                        Text("Planlar")
+                    // Shadow-free refined Plans button with 1pt hairline border
+                    LiquidGlassSurface(cornerRadius: 16, darkTinted: true, shadowRadius: 0) {
+                        Text(l10n.t(.profilePlansButton))
                             .font(.system(size: 12, weight: .semibold))
                             .foregroundStyle(.white)
                             .padding(.horizontal, 14)
@@ -132,7 +176,7 @@ public struct ProfileSettingsView: View {
         AtelierLiquidGlassCard(cornerRadius: 22) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text("Profil Şəkli Seçimi")
+                    Text(l10n.t(.profileAvatarPickerTitle))
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(LiquidGlassPalette.obsidianInk)
                     Spacer()
@@ -173,7 +217,7 @@ public struct ProfileSettingsView: View {
                         )
                     )
                 if selected {
-                    LiquidGlassSurface(cornerRadius: 9, darkTinted: true, shadowRadius: 2) {
+                    LiquidGlassSurface(cornerRadius: 9, darkTinted: true, shadowRadius: 0) {
                         Image(systemName: "checkmark")
                             .font(.system(size: 9, weight: .bold))
                             .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.89))
@@ -188,14 +232,14 @@ public struct ProfileSettingsView: View {
     private var modelPhotoCard: some View {
         AtelierLiquidGlassCard(cornerRadius: 22) {
             HStack(spacing: 12) {
-                LiquidGlassSurface(cornerRadius: 14, darkTinted: false, shadowRadius: 4) {
+                LiquidGlassSurface(cornerRadius: 14, darkTinted: false, shadowRadius: 0) {
                     Image(systemName: "camera")
                         .font(.system(size: 18, weight: .medium))
                         .foregroundStyle(.white)
                         .frame(width: 44, height: 44)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Model & Fitting Photo")
+                    Text(l10n.t(.profileModelPhotoTitle))
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(LiquidGlassPalette.obsidianInk)
                     Text(viewModel.selectedPortrait.title)
@@ -206,8 +250,8 @@ public struct ProfileSettingsView: View {
                 Button {
                     viewModel.showPhotoSetupSheet = true
                 } label: {
-                    LiquidGlassSurface(cornerRadius: 16, darkTinted: false, shadowRadius: 4) {
-                        Text("Change")
+                    LiquidGlassSurface(cornerRadius: 16, darkTinted: false, shadowRadius: 0) {
+                        Text(l10n.t(.profileChangeButton))
                             .font(.system(size: 12, weight: .semibold))
                             .foregroundStyle(.white)
                             .padding(.horizontal, 14)
@@ -220,49 +264,21 @@ public struct ProfileSettingsView: View {
         }
     }
 
-    private var preferencesCard: some View {
+    private var languageCard: some View {
         AtelierLiquidGlassCard(cornerRadius: 22) {
-            VStack(alignment: .leading, spacing: 14) {
-                languageRow
-                Divider().opacity(0.4)
-                appearanceRow
+            VStack(alignment: .leading, spacing: 8) {
+                Label(l10n.t(.profileLanguageSection), systemImage: "globe")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(LiquidGlassPalette.obsidianInk)
+                HStack(spacing: 8) {
+                    ForEach(AppLanguage.allCases) { lang in
+                        glassChip(title: lang.rawValue.uppercased(), selected: l10n.currentLanguage == lang) {
+                            l10n.currentLanguage = lang
+                        }
+                    }
+                }
             }
             .padding(14)
-        }
-    }
-
-    private var languageRow: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label("Dil Seçimi", systemImage: "globe")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(LiquidGlassPalette.obsidianInk)
-            HStack(spacing: 8) {
-                ForEach(AppLanguage.allCases) { lang in
-                    glassChip(title: lang.rawValue.uppercased(), selected: l10n.currentLanguage == lang) {
-                        l10n.currentLanguage = lang
-                    }
-                }
-            }
-        }
-    }
-
-    private var appearanceRow: some View {
-        let options: [(pref: AppearancePreference, label: String)] = [
-            (.system, "Sistem"),
-            (.light, "İşıqlı"),
-            (.dark, "Qaranlıq")
-        ]
-        return VStack(alignment: .leading, spacing: 8) {
-            Label("Görünüş", systemImage: "paintpalette")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(LiquidGlassPalette.obsidianInk)
-            HStack(spacing: 8) {
-                ForEach(options, id: \.pref) { option in
-                    glassChip(title: option.label, selected: viewModel.appearancePreference == option.pref) {
-                        viewModel.appearancePreference = option.pref
-                    }
-                }
-            }
         }
     }
 
@@ -274,10 +290,10 @@ public struct ProfileSettingsView: View {
                     set: { viewModel.toggleAutoDelete24h($0) }
                 )) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Şəkillərin 24 saat sonra təmizlənməsi")
+                        Text(l10n.t(.profileAutoDeleteTitle))
                             .font(.system(size: 13, weight: .medium))
                             .foregroundStyle(LiquidGlassPalette.obsidianInk)
-                        Text("Aktiv edildikdə yüklənmiş şəkillər 24 saat sonra silinir")
+                        Text(l10n.t(.profileAutoDeleteDesc))
                             .font(.system(size: 11))
                             .foregroundStyle(LiquidGlassPalette.mutedSlateInk)
                     }
@@ -292,7 +308,7 @@ public struct ProfileSettingsView: View {
                     HStack(spacing: 8) {
                         Image(systemName: "trash")
                             .foregroundStyle(.red)
-                        Text("Bütün şəxsi məlumatları sil")
+                        Text(l10n.t(.profileClearDataButton))
                             .font(.system(size: 13, weight: .medium))
                             .foregroundStyle(.red)
                         Spacer()
@@ -309,7 +325,7 @@ public struct ProfileSettingsView: View {
                     HStack(spacing: 8) {
                         Image(systemName: "rectangle.portrait.and.arrow.right")
                             .foregroundStyle(LiquidGlassPalette.mutedSlateInk)
-                        Text("Hesabdan çıxış et")
+                        Text(l10n.t(.profileSignOut))
                             .font(.system(size: 13, weight: .medium))
                             .foregroundStyle(LiquidGlassPalette.mutedSlateInk)
                         Spacer()
@@ -325,7 +341,7 @@ public struct ProfileSettingsView: View {
     private var securityFooter: some View {
         HStack(spacing: 6) {
             Circle().fill(Color.green).frame(width: 6, height: 6)
-            Text("alltryon AI Engine • End-to-End Encrypted")
+            Text(l10n.t(.profileSecurityFooter))
                 .font(.system(size: 11))
                 .foregroundStyle(LiquidGlassPalette.mutedSlateInk)
         }

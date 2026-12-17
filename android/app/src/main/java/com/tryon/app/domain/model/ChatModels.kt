@@ -1,23 +1,25 @@
 package com.tryon.app.domain.model
 
-data class ChatMessage(
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class SupportTicket(
     val id: String,
-    val sender: ChatSender,
-    val text: String,
-    val timestampMs: Long = System.currentTimeMillis(),
-    val suggestedGarmentIds: List<String> = emptyList()
+    val userId: String,
+    val userEmail: String? = null,
+    val userName: String? = null,
+    val subject: String,
+    val status: String = "open", // "open" | "resolved"
+    val createdAt: String = "",
+    val updatedAt: String = ""
 )
 
-enum class ChatSender {
-    USER,
-    AI_STYLIST
-}
-
-data class ChatSession(
+@Serializable
+data class SupportMessage(
     val id: String,
-    val title: String,
-    val lastMessagePreview: String,
-    val updatedAtEpochMs: Long = System.currentTimeMillis(),
-    val messages: List<ChatMessage> = emptyList()
+    val ticketId: String,
+    val senderId: String,
+    val senderRole: String = "user", // "user" | "admin"
+    val body: String,
+    val createdAt: String = ""
 )
-

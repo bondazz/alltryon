@@ -39,6 +39,11 @@ targets:
         NSPhotoLibraryAddUsageDescription: "alltryon saves your virtual try-on looks to your photo library."
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
+        CFBundleURLTypes:
+          - CFBundleTypeRole: Editor
+            CFBundleURLName: com.tryon.atelier.ios
+            CFBundleURLSchemes:
+              - alltryon
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.tryon.atelier.ios

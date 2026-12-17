@@ -1,13 +1,10 @@
 import SwiftUI
 import PhotosUI
 
-/// Screen 04: Model & Portrait Setup — 100% Parity with Android:
-/// - Burgundy Liquid Glass backdrop, close button, and segmented tabs
-/// - NO Upper-Body / Full-Body split — all portraits in one clean 2-column grid
-/// - NO text below portrait images; Liquid Glass Delete (top-left) & Selected Checkmark (top-right)
-/// - Persisted with Cloudflare R2 & Supabase (deletes stay deleted!)
+/// Screen 04: Model & Portrait Setup — 1:1 Parity with Android, fully localized & scrubbed of technical terms
 public struct PhotoSetupView: View {
     @Bindable public var viewModel: TryOnViewModel
+    @Environment(LocalizationManager.self) private var l10n
     public let onClose: () -> Void
 
     @State private var pickedPortraitItem: PhotosPickerItem? = nil
@@ -24,19 +21,18 @@ public struct PhotoSetupView: View {
 
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 16) {
-                    // Header
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Model Şəkilləri")
+                            Text(l10n.t(.photoSetupTitle))
                                 .font(.system(size: 22, weight: .bold))
                                 .foregroundStyle(.white)
-                            Text("Sınaq üçün model şəklinizi seçin və ya qalereyadan əlavə edin")
+                            Text(l10n.t(.photoSetupSubtitle))
                                 .font(.system(size: 13))
                                 .foregroundStyle(Color.white.opacity(0.82))
                         }
                         Spacer()
                         Button(action: onClose) {
-                            LiquidGlassSurface(cornerRadius: 20, darkTinted: false, shadowRadius: 6) {
+                            LiquidGlassSurface(cornerRadius: 20, darkTinted: false, shadowRadius: 0) {
                                 Image(systemName: "xmark")
                                     .font(.system(size: 16, weight: .semibold))
                                     .foregroundStyle(.white)
@@ -46,16 +42,16 @@ public struct PhotoSetupView: View {
                         .buttonStyle(.plain)
                     }
 
-                    // Gallery Upload + Live Camera Capture Row
                     HStack(spacing: 10) {
                         PhotosPicker(selection: $pickedPortraitItem, matching: .images) {
                             HStack(spacing: 8) {
                                 Image(systemName: "photo.on.rectangle.angled")
                                     .font(.system(size: 15, weight: .semibold))
                                     .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.89))
-                                Text("Qalereyadan")
+                                Text(l10n.t(.photoChooseLibrary))
                                     .font(.system(size: 14, weight: .semibold))
                                     .foregroundStyle(.white)
+                                    .lineLimit(1)
                             }
                             .frame(maxWidth: .infinity)
                             .frame(height: 52)
@@ -71,13 +67,12 @@ public struct PhotoSetupView: View {
                             .overlay {
                                 Capsule().strokeBorder(LiquidGlassPalette.burgundyRimBright.opacity(0.85), lineWidth: 1)
                             }
-                            .shadow(color: LiquidGlassPalette.burgundyDeep.opacity(0.40), radius: 10, y: 5)
                         }
                         .onChange(of: pickedPortraitItem) { _, newItem in
                             guard let newItem else { return }
                             Task {
                                 if let data = try? await newItem.loadTransferable(type: Data.self) {
-                                    viewModel.addPortrait(imageData: data, title: "Gallery Portrait")
+                                    viewModel.addPortrait(imageData: data, title: l10n.t(.studioSlotModel))
                                     onClose()
                                 }
                                 pickedPortraitItem = nil
@@ -87,14 +82,15 @@ public struct PhotoSetupView: View {
                         Button {
                             showCameraPicker = true
                         } label: {
-                            LiquidGlassSurface(cornerRadius: 26, darkTinted: false, shadowRadius: 6) {
+                            LiquidGlassSurface(cornerRadius: 26, darkTinted: false, shadowRadius: 0) {
                                 HStack(spacing: 8) {
                                     Image(systemName: "camera")
                                         .font(.system(size: 15, weight: .semibold))
                                         .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.89))
-                                    Text("Kamera")
+                                    Text(l10n.t(.photoCaptureCamera))
                                         .font(.system(size: 14, weight: .semibold))
                                         .foregroundStyle(.white)
+                                        .lineLimit(1)
                                 }
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 52)
@@ -103,10 +99,9 @@ public struct PhotoSetupView: View {
                         .buttonStyle(.plain)
                     }
 
-                    // 2-Column Clean Portrait Grid (ZERO text beneath images)
                     if viewModel.portraits.isEmpty {
                         AtelierLiquidGlassCard(cornerRadius: 22) {
-                            Text("Heç bir model şəkli yoxdur.\nYuxarıdakı düymə ilə qalereyadan şəklinizi əlavə edin.")
+                            Text(l10n.t(.photoEmptyPrompt))
                                 .font(.system(size: 13.5))
                                 .foregroundStyle(LiquidGlassPalette.mutedSlateInk)
                                 .multilineTextAlignment(.center)
@@ -127,11 +122,10 @@ public struct PhotoSetupView: View {
 
                                         VStack {
                                             HStack {
-                                                // Top-Left Delete
                                                 Button {
                                                     viewModel.deletePortrait(id: portrait.id)
                                                 } label: {
-                                                    LiquidGlassSurface(cornerRadius: 17, darkTinted: true, shadowRadius: 4) {
+                                                    LiquidGlassSurface(cornerRadius: 17, darkTinted: true, shadowRadius: 0) {
                                                         Image(systemName: "trash")
                                                             .font(.system(size: 13.5, weight: .medium))
                                                             .foregroundStyle(.white)
@@ -142,9 +136,8 @@ public struct PhotoSetupView: View {
 
                                                 Spacer()
 
-                                                // Top-Right Selection Checkmark
                                                 if isSelected {
-                                                    LiquidGlassSurface(cornerRadius: 17, darkTinted: true, shadowRadius: 4) {
+                                                    LiquidGlassSurface(cornerRadius: 17, darkTinted: true, shadowRadius: 0) {
                                                         Image(systemName: "checkmark.circle.fill")
                                                             .font(.system(size: 18, weight: .semibold))
                                                             .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.89))
@@ -172,23 +165,22 @@ public struct PhotoSetupView: View {
                         }
                     }
 
-                    // Privacy Note
                     AtelierLiquidGlassCard(cornerRadius: 18) {
                         HStack(spacing: 10) {
-                            LiquidGlassSurface(cornerRadius: 17, darkTinted: false, shadowRadius: 2) {
+                            LiquidGlassSurface(cornerRadius: 17, darkTinted: false, shadowRadius: 0) {
                                 Image(systemName: "lock.fill")
                                     .font(.system(size: 14))
                                     .foregroundStyle(.white)
                                     .frame(width: 34, height: 34)
                             }
-                            Text("Şəkilləriniz şifrələnmiş şəkildə Cloudflare R2 və Supabase üzərində saxlanılır.")
+                            Text(l10n.t(.photoPrivacyNote))
                                 .font(.system(size: 12.5))
                                 .foregroundStyle(LiquidGlassPalette.mutedSlateInk)
                         }
                         .padding(12)
                     }
 
-                    AtelierPrimaryButton("Bu Modeli Təsdiq Et və Qayıt", action: onClose)
+                    AtelierPrimaryButton(l10n.t(.photoUseSelected), action: onClose)
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 14)
@@ -197,7 +189,7 @@ public struct PhotoSetupView: View {
         .fullScreenCover(isPresented: $showCameraPicker) {
             #if canImport(UIKit)
             NativeCameraPicker { data in
-                viewModel.addPortrait(imageData: data, title: "Camera Capture")
+                viewModel.addPortrait(imageData: data, title: l10n.t(.studioSlotModel))
                 onClose()
             }
             .ignoresSafeArea()

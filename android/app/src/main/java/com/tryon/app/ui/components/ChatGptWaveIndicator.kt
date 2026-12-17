@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.tryon.app.localization.LocalTryOnStrings
 import androidx.compose.ui.unit.sp
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -371,9 +372,10 @@ fun ChatGptSynthesisOverlay(
                 barHeight = 5
             )
 
-            // 5. Subtle Technical Hint
+            // 5. Subtle Clean Hint (localized, no internal model names)
+            val strings = LocalTryOnStrings.current
             Text(
-                text = "gpt-image-2.5-sunburst neyron modeli • Dəqiqliklə sintez edilir\nGözləyərkən digər bölmələrə keçə bilərsiniz",
+                text = strings.studioWaveHint,
                 style = MaterialTheme.typography.bodySmall.copy(
                     fontSize = 11.5.sp,
                     lineHeight = 16.sp
@@ -387,7 +389,7 @@ fun ChatGptSynthesisOverlay(
 
             // 6. Cancel Action Button
             AtelierSecondaryButton(
-                text = "Ləğv Et",
+                text = strings.cancelGenerationAction,
                 onClick = onCancel,
                 modifier = Modifier.fillMaxWidth(0.55f)
             )

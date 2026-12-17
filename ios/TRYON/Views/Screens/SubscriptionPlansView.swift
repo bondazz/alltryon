@@ -8,54 +8,50 @@ public enum SubscriptionPlanTier: String, CaseIterable, Codable, Identifiable, S
 
     public var id: String { rawValue }
 
-    public var title: String {
+    @MainActor
+    public func localizedTitle(_ l10n: LocalizationManager) -> String {
         switch self {
-        case .free: return "Pulsuz Plan"
-        case .weekly: return "Həftəlik Pro"
-        case .monthly: return "Aylıq Pro"
-        case .yearly: return "İllik Atelier"
+        case .free: return l10n.t(.planFreeTitle)
+        case .weekly: return l10n.t(.planWeeklyTitle)
+        case .monthly: return l10n.t(.planMonthlyTitle)
+        case .yearly: return l10n.t(.planYearlyTitle)
         }
     }
 
-    public var price: String {
+    @MainActor
+    public func localizedPeriod(_ l10n: LocalizationManager) -> String {
         switch self {
-        case .free: return "$0"
-        case .weekly: return "$4.99"
-        case .monthly: return "$12.99"
-        case .yearly: return "$79.99"
+        case .free: return l10n.t(.planPeriodFree)
+        case .weekly: return l10n.t(.planPeriodWeekly)
+        case .monthly: return l10n.t(.planPeriodMonthly)
+        case .yearly: return l10n.t(.planPeriodYearly)
         }
     }
 
-    public var period: String {
+    @MainActor
+    public func localizedBadge(_ l10n: LocalizationManager) -> String? {
         switch self {
-        case .free: return "5 Try-On"
-        case .weekly: return "/ həftə"
-        case .monthly: return "/ ay"
-        case .yearly: return "/ il"
-        }
-    }
-
-    public var badge: String? {
-        switch self {
-        case .monthly: return "ƏN POPULYAR"
-        case .yearly: return "48% QƏNAƏT"
+        case .monthly: return l10n.t(.planBadgePopular)
+        case .yearly: return l10n.t(.planBadgeBestValue)
         default: return nil
         }
     }
 
-    public var subtitle: String {
+    @MainActor
+    public func localizedSubtitle(_ l10n: LocalizationManager) -> String {
         switch self {
-        case .free: return "İlk qeydiyyatda 5 pulsuz AI Virtual Sınaq"
-        case .weekly: return "Limitsiz AI Try-On • Ultra-HD Render"
-        case .monthly: return "Limitsiz AI Try-On • Prioritet Sürət • 3 Geyim"
-        case .yearly: return "Bütün Premium Özəlliklər • VIP AI Stilist"
+        case .free: return l10n.t(.planFreeSubtitle)
+        case .weekly: return l10n.t(.planWeeklySubtitle)
+        case .monthly: return l10n.t(.planMonthlySubtitle)
+        case .yearly: return l10n.t(.planYearlySubtitle)
         }
     }
 }
 
-/// Burgundy Liquid Glass Subscription Paywall (Weekly / Monthly / Yearly) — 1:1 Parity with Android
+/// Shadow-Free Refined Burgundy Liquid Glass Subscription Paywall — Real Epoint.az Checkout & Verification
 public struct SubscriptionPlansView: View {
     @Bindable public var viewModel: TryOnViewModel
+    @Environment(LocalizationManager.self) private var l10n
     public let onClose: () -> Void
 
     @State private var selectedPlan: SubscriptionPlanTier
@@ -76,26 +72,73 @@ public struct SubscriptionPlansView: View {
                     topBar
                     headlineSection
                     currentStatusPill
+
+                    if let err = viewModel.paymentErrorMessage {
+                        statusBanner(message: err, isError: true)
+                    }
+                    if let ok = viewModel.paymentStatusMessage {
+                        statusBanner(message: ok, isError: false)
+                    }
+
                     planCardsSection
                     benefitsCard
+
+                    // Primary Epoint Checkout CTA (opens Apple Pay / Google Pay / Bank Cards checkout)
                     AtelierPrimaryButton(
-                        "\(selectedPlan.title) Aktivləşdir (\(selectedPlan.price)) ✦",
-                        systemIcon: "sparkles"
+                        viewModel.paymentLoading
+                            ? l10n.t(.authPleaseWait)
+                            : "\(selectedPlan.localizedTitle(l10n)) • \(viewModel.formattedPriceAzn(for: selectedPlan))",
+                        systemIcon: "creditcard",
+                        isEnabled: !viewModel.paymentLoading
                     ) {
-                        viewModel.activateSubscriptionPlan(selectedPlan)
-                        onClose()
+                        viewModel.startEpointCheckout(
+                            plan: selectedPlan,
+                            languageCode: l10n.currentLanguage.rawValue
+                        )
                     }
                     .padding(.top, 4)
+
+                    // Verify Payment button shown whenever an Epoint order is pending
+                    if viewModel.pendingPaymentOrderId != nil {
+                        Button {
+                            viewModel.verifyEpointPayment()
+                        } label: {
+                            LiquidGlassSurface(cornerRadius: 24, darkTinted: true, shadowRadius: 0) {
+                                HStack(spacing: 8) {
+                                    Image(systemName: "checkmark.shield")
+                                        .font(.system(size: 15, weight: .semibold))
+                                        .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.89))
+                                    Text(l10n.t(.plansVerifyPayment))
+                                        .font(.system(size: 14.5, weight: .semibold))
+                                        .foregroundStyle(.white)
+                                }
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 50)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(viewModel.paymentLoading)
+                    }
+
+                    Text(l10n.t(.plansPaymentMethodHint))
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(Color.white.opacity(0.75))
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .padding(.bottom, 8)
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 16)
             }
         }
+        .task {
+            await viewModel.loadAppConfig()
+        }
     }
 
     private var topBar: some View {
         HStack {
-            LiquidGlassSurface(cornerRadius: 16, darkTinted: true, shadowRadius: 4) {
+            // Shadow-free refined crown badge with 1pt hairline border
+            LiquidGlassSurface(cornerRadius: 16, darkTinted: true, shadowRadius: 0) {
                 HStack(spacing: 6) {
                     Image(systemName: "crown")
                         .font(.system(size: 13, weight: .bold))
@@ -112,7 +155,7 @@ public struct SubscriptionPlansView: View {
             Spacer()
 
             Button(action: onClose) {
-                LiquidGlassSurface(cornerRadius: 20, darkTinted: false, shadowRadius: 6) {
+                LiquidGlassSurface(cornerRadius: 20, darkTinted: false, shadowRadius: 0) {
                     Image(systemName: "xmark")
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(.white)
@@ -125,19 +168,21 @@ public struct SubscriptionPlansView: View {
 
     private var headlineSection: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(viewModel.subscriptionPlan == .free && viewModel.freeTryOnRemaining <= 0
-                 ? "5 PULSUZ SINAQ HAQQINIZ BİTDİ"
-                 : "LİMİTSİZ VİRTUAL ATELYE")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.89))
-                .tracking(1.6)
+            Text(
+                viewModel.subscriptionPlan == .free && viewModel.freeTryOnRemaining <= 0
+                    ? l10n.t(.plansCreditsExhaustedEyebrow)
+                    : l10n.t(.plansUnlimitedEyebrow)
+            )
+            .font(.system(size: 11, weight: .semibold))
+            .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.89))
+            .tracking(1.6)
 
-            Text("Unlock unlimited")
+            Text(l10n.t(.plansHeadlineLine1))
                 .font(.system(size: 32, weight: .heavy))
                 .foregroundStyle(.white)
                 .tracking(-0.8)
 
-            Text("atelier style.")
+            Text(l10n.t(.plansHeadlineLine2))
                 .font(.system(size: 36, weight: .light, design: .serif))
                 .italic()
                 .foregroundStyle(.white)
@@ -145,17 +190,19 @@ public struct SubscriptionPlansView: View {
     }
 
     private var currentStatusPill: some View {
-        LiquidGlassSurface(cornerRadius: 18, darkTinted: false, shadowRadius: 4) {
+        LiquidGlassSurface(cornerRadius: 18, darkTinted: false, shadowRadius: 0) {
             HStack {
-                Text("Cari: \(viewModel.subscriptionPlan.title)")
+                Text("\(l10n.t(.plansCurrentLabel)): \(viewModel.subscriptionPlan.localizedTitle(l10n))")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(.white)
                 Spacer()
-                Text(viewModel.subscriptionPlan == .free
-                     ? "\(viewModel.freeTryOnRemaining) / 5 Try-On qalıb"
-                     : "Limitsiz ✦")
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.89))
+                Text(
+                    viewModel.subscriptionPlan == .free
+                        ? "\(viewModel.freeTryOnRemaining) / \(viewModel.appConfig.freeCreditsDefault)"
+                        : l10n.t(.plansUnlimitedBadge)
+                )
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.89))
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 11)
@@ -172,14 +219,15 @@ public struct SubscriptionPlansView: View {
                         selectedPlan = plan
                     }
                 } label: {
-                    LiquidGlassSurface(cornerRadius: 22, darkTinted: isSelected, shadowRadius: isSelected ? 10 : 6) {
+                    // Shadow-free refined plan card with crisp 1pt translucent hairline border
+                    LiquidGlassSurface(cornerRadius: 22, darkTinted: isSelected, shadowRadius: 0) {
                         HStack {
                             VStack(alignment: .leading, spacing: 4) {
                                 HStack(spacing: 8) {
-                                    Text(plan.title)
+                                    Text(plan.localizedTitle(l10n))
                                         .font(.system(size: 16, weight: .bold))
                                         .foregroundStyle(.white)
-                                    if let badge = plan.badge {
+                                    if let badge = plan.localizedBadge(l10n) {
                                         Text(badge)
                                             .font(.system(size: 9.5, weight: .bold))
                                             .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.89))
@@ -187,19 +235,19 @@ public struct SubscriptionPlansView: View {
                                             .padding(.vertical, 2)
                                             .background(Color(red: 1.0, green: 0.84, blue: 0.89).opacity(0.20))
                                             .clipShape(Capsule())
-                                            .overlay(Capsule().strokeBorder(Color(red: 1.0, green: 0.84, blue: 0.89).opacity(0.75), lineWidth: 0.8))
+                                            .overlay(Capsule().strokeBorder(Color(red: 1.0, green: 0.84, blue: 0.89).opacity(0.75), lineWidth: 1))
                                     }
                                 }
-                                Text(plan.subtitle)
+                                Text(plan.localizedSubtitle(l10n))
                                     .font(.system(size: 12))
                                     .foregroundStyle(LiquidGlassPalette.roseMutedText)
                             }
                             Spacer()
                             VStack(alignment: .trailing, spacing: 1) {
-                                Text(plan.price)
-                                    .font(.system(size: 20, weight: .heavy))
+                                Text(viewModel.formattedPriceAzn(for: plan))
+                                    .font(.system(size: 18, weight: .heavy))
                                     .foregroundStyle(.white)
-                                Text(plan.period)
+                                Text(plan.localizedPeriod(l10n))
                                     .font(.system(size: 11))
                                     .foregroundStyle(LiquidGlassPalette.roseMutedText)
                             }
@@ -210,7 +258,7 @@ public struct SubscriptionPlansView: View {
                     .overlay {
                         if isSelected {
                             RoundedRectangle(cornerRadius: 22, style: .continuous)
-                                .strokeBorder(Color(red: 1.0, green: 0.84, blue: 0.89), lineWidth: 1.8)
+                                .strokeBorder(Color(red: 1.0, green: 0.84, blue: 0.89), lineWidth: 1.5)
                         }
                     }
                 }
@@ -221,12 +269,12 @@ public struct SubscriptionPlansView: View {
 
     private var benefitsCard: some View {
         let features = [
-            "Limitsiz AI Virtual Try-On (GPT-image-2.5)",
-            "Eyni anda 3 geyim kombinasiyası",
-            "Ultra-HD keyfiyyət & bulud qarderob (R2)",
-            "İstənilən vaxt ləğv etmə imkanı"
+            l10n.t(.plansBenefit1),
+            l10n.t(.plansBenefit2),
+            l10n.t(.plansBenefit3),
+            l10n.t(.plansBenefit4)
         ]
-        return LiquidGlassSurface(cornerRadius: 22, darkTinted: false, shadowRadius: 4) {
+        return LiquidGlassSurface(cornerRadius: 22, darkTinted: false, shadowRadius: 0) {
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(features, id: \.self) { feat in
                     HStack(spacing: 10) {
@@ -235,15 +283,34 @@ public struct SubscriptionPlansView: View {
                             .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.89))
                         Text(feat)
                             .font(.system(size: 13))
-                            .foregroundStyle(Color.white.copy(alpha: 0.92))
+                            .foregroundStyle(Color.white.opacity(0.92))
                     }
                 }
             }
             .padding(16)
         }
     }
-}
 
-private extension Color {
-    func copy(alpha: Double) -> Color { self.opacity(alpha) }
+    private func statusBanner(message: String, isError: Bool) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: isError ? "exclamationmark.circle" : "checkmark.circle")
+                .foregroundStyle(isError ? Color(red: 1.0, green: 0.45, blue: 0.45) : Color.green)
+            Text(message)
+                .font(.system(size: 12.5))
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(12)
+        .background(
+            (isError
+                ? Color(red: 0x3B / 255, green: 0x12 / 255, blue: 0x15 / 255)
+                : Color(red: 0x0F / 255, green: 0x3A / 255, blue: 0x26 / 255))
+            .opacity(0.92)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.25), lineWidth: 1)
+        )
+    }
 }

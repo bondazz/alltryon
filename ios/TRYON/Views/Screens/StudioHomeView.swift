@@ -1,16 +1,14 @@
 import SwiftUI
 
-/// Screen 03: Editorial Home Screen — 1:1 Pixel Parity with Android `StudioHomeScreen.kt`
-/// - Div-free white official logo top-left (36pt tall)
-/// - Grouped Liquid Glass `[Bell | Avatar]` capsule top-right (long-press avatar opens slow-mo 12-avatar dropdown)
-/// - Full-scale editorial hero stage (58% screen height, 430–570pt):
-///   - Layer 1 (Back): 120fps blurred-edge marquee behind hero
-///   - Layer 2 (Right): Draggable Before/After Split-Curtain (`home_hero_after` left, `home_hero_before` right, starts at 0.90)
-///   - Layer 3 (Top-Left): Pure crisp white `YOUR DIGITAL FITTING ROOM`, `Looks better` (48pt ExtraBold), `on you. *` (56pt Serif Italic)
-/// - Sculpted `LiquidGlassTryOnBar` overlapping naturally in front of the influencer's shoe
-/// - Centered `Partners` (21pt Bold) + 3x2 clickable Liquid Glass Partner tiles (ZARA, Calvin Klein, FENDI / MANGO, M&S, Massimo Dutti)
+/// Screen 03: Editorial Home Screen — 1:1 Pixel Parity with Android `StudioHomeScreen.kt`:
+/// - Dynamic brand logo top-left (`AppBrandLogoView`, falls back to `alltryon_logo_white`)
+/// - Grouped Liquid Glass `[Bell | Avatar]` capsule top-right
+/// - Full-scale editorial hero stage with draggable Before/After Split-Curtain
+/// - Sculpted `LiquidGlassTryOnBar` overlapping naturally in front of hero
+/// - Centered localized `Partners` + 3x2 clickable Liquid Glass Partner tiles
 public struct StudioHomeView: View {
     @Bindable public var viewModel: TryOnViewModel
+    @Environment(LocalizationManager.self) private var l10n
 
     @State private var splitRatio: CGFloat = 0.90
     @State private var showAvatarDropdown: Bool = false
@@ -54,10 +52,7 @@ public struct StudioHomeView: View {
 
     private var topHeaderBar: some View {
         HStack {
-            Image("alltryon_logo_white")
-                .resizable()
-                .scaledToFit()
-                .frame(height: 36)
+            AppBrandLogoView(logoUrl: viewModel.appConfig.logoUrl, height: 36)
 
             Spacer()
 
@@ -82,7 +77,6 @@ public struct StudioHomeView: View {
                     }
                     .buttonStyle(.plain)
 
-                    // Delicate optical hairline divider
                     Rectangle()
                         .fill(LiquidGlassPalette.burgundyRimBright.opacity(0.32))
                         .frame(width: 0.8, height: 16)
@@ -111,19 +105,16 @@ public struct StudioHomeView: View {
     private func heroStageWithTryOnBar(heroHeight: CGFloat, isCompact: Bool, horizontalPad: CGFloat) -> some View {
         ZStack(alignment: .bottom) {
             ZStack(alignment: .topLeading) {
-                // Layer 1 (Back): 120fps borderless ticker subtly flowing behind the model
-                HeroMarqueeRibbon()
+                HeroMarqueeRibbon(phrase: l10n.t(.homeMarqueePhrase))
                     .padding(.top, isCompact ? 172 : 190)
                     .allowsHitTesting(false)
 
-                // Layer 2 (Right Full-Height & Full-Scale): Draggable Before / After Split-Curtain Influencer
                 GeometryReader { geo in
                     let w = geo.size.width
                     let h = geo.size.height
                     let splitX = w * splitRatio
 
                     ZStack(alignment: .bottomTrailing) {
-                        // Left Side [0 .. splitRatio]: AFTER (cream tailored blazer & trousers)
                         Image("home_hero_after")
                             .resizable()
                             .scaledToFit()
@@ -132,7 +123,6 @@ public struct StudioHomeView: View {
                                 Rectangle().frame(width: max(0, splitX))
                             }
 
-                        // Right Side [splitRatio .. 1]: BEFORE (casual black tee & denim shorts)
                         Image("home_hero_before")
                             .resizable()
                             .scaledToFit()
@@ -141,7 +131,6 @@ public struct StudioHomeView: View {
                                 Rectangle().frame(width: max(0, w - splitX))
                             }
 
-                        // Vertical Luminous Glass Split Line
                         Rectangle()
                             .fill(
                                 LinearGradient(
@@ -158,7 +147,6 @@ public struct StudioHomeView: View {
                             .frame(width: 1.5, height: h * 0.80)
                             .position(x: splitX, y: h * 0.50)
 
-                        // Draggable Frosted Liquid Glass Handle (< >)
                         LiquidGlassSurface(cornerRadius: 19, darkTinted: false, shadowRadius: 8) {
                             HStack(spacing: -2) {
                                 Image(systemName: "chevron.left")
@@ -184,15 +172,14 @@ public struct StudioHomeView: View {
                 .frame(height: heroHeight * 0.98)
                 .offset(x: 20, y: 18)
 
-                // Layer 3 (Top-Left): Pure Crisp White Editorial Headline (Exact Android 48pt / 56pt Serif Italic)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("YOUR DIGITAL FITTING ROOM")
+                    Text(l10n.t(.homeEyebrow))
                         .font(.system(size: 10.5, weight: .semibold))
                         .foregroundStyle(Color.white.opacity(0.92))
                         .tracking(1.6)
                         .shadow(color: LiquidGlassPalette.burgundyDeep.opacity(0.28), radius: 4, y: 2)
 
-                    Text("Looks better")
+                    Text(l10n.t(.homeHeroLine1))
                         .font(.system(size: isCompact ? 40 : 46, weight: .heavy))
                         .foregroundStyle(.white)
                         .tracking(-1.4)
@@ -200,7 +187,7 @@ public struct StudioHomeView: View {
                         .padding(.top, 2)
 
                     HStack(alignment: .center, spacing: 5) {
-                        Text("on you.")
+                        Text(l10n.t(.homeHeroLine2))
                             .font(.system(size: isCompact ? 46 : 54, weight: .regular, design: .serif))
                             .italic()
                             .foregroundStyle(.white)
@@ -221,7 +208,6 @@ public struct StudioHomeView: View {
             .frame(height: heroHeight)
             .zIndex(1)
 
-            // Layer 4 (Front): Sculpted Liquid Glass "Try on | Start ↗" Bar overlapping lower shoe edge!
             LiquidGlassTryOnBar {
                 viewModel.activeTab = .studio
             }
@@ -233,7 +219,7 @@ public struct StudioHomeView: View {
 
     private func partnersSection(horizontalPad: CGFloat) -> some View {
         VStack(spacing: 12) {
-            Text("Partners")
+            Text(l10n.t(.homePartnersTitle))
                 .font(.system(size: 21, weight: .bold))
                 .foregroundStyle(LiquidGlassPalette.burgundyPrimary)
                 .tracking(-0.3)
@@ -279,7 +265,7 @@ public struct StudioHomeView: View {
 
         LiquidGlassSurface(cornerRadius: 24, darkTinted: true, shadowRadius: 16) {
             VStack(alignment: .leading, spacing: 10) {
-                Text("Profil şəkli seçin")
+                Text(l10n.t(.profileAvatarPickerTitle))
                     .font(.system(size: 12.5, weight: .semibold))
                     .foregroundStyle(Color.white.opacity(0.92))
 
@@ -318,12 +304,11 @@ public struct StudioHomeView: View {
     }
 }
 
-/// Seamless 120fps continuous marquee behind the Home hero with soft horizontal edge fade.
 private struct HeroMarqueeRibbon: View {
+    let phrase: String
     @State private var xOffset: CGFloat = 0
 
     var body: some View {
-        let phrase = "Discover your next favorite look   ✦   Virtual Atelier   ✦   "
         GeometryReader { geo in
             HStack(spacing: 0) {
                 Text(phrase + phrase + phrase)

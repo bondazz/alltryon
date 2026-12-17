@@ -1,10 +1,11 @@
 import SwiftUI
 
-/// Screen: Notification Center — 100% Parity with Android:
+/// Screen: Notification Center — Backed by live `alltryon_notifications` table:
 /// - Rendered inside main shell so LiquidWaterBottomBar stays visible at all times
-/// - Burgundy Liquid Glass header, "Oxundu" button, notification cards, and burgundy unread dot
+/// - Burgundy Liquid Glass header, mark-all-read button, notification cards, and unread dot
 public struct NotificationCenterView: View {
     @Bindable public var viewModel: TryOnViewModel
+    @Environment(LocalizationManager.self) private var l10n
 
     public init(viewModel: TryOnViewModel) {
         self.viewModel = viewModel
@@ -12,13 +13,12 @@ public struct NotificationCenterView: View {
 
     public var body: some View {
         VStack(spacing: 14) {
-            // Top Header
             HStack {
                 HStack(spacing: 12) {
                     Button {
                         viewModel.showNotificationScreen = false
                     } label: {
-                        LiquidGlassSurface(cornerRadius: 20, darkTinted: false, shadowRadius: 6) {
+                        LiquidGlassSurface(cornerRadius: 20, darkTinted: false, shadowRadius: 0) {
                             Image(systemName: "chevron.left")
                                 .font(.system(size: 16, weight: .semibold))
                                 .foregroundStyle(.white)
@@ -28,10 +28,10 @@ public struct NotificationCenterView: View {
                     .buttonStyle(.plain)
 
                     VStack(alignment: .leading, spacing: 1) {
-                        Text("Bildirişlər")
+                        Text(l10n.t(.notificationsTitle))
                             .font(.system(size: 22, weight: .bold))
                             .foregroundStyle(.white)
-                        Text("alltryon yenilikləri və sınaq nəticələri")
+                        Text(l10n.t(.notificationsSubtitle))
                             .font(.system(size: 13))
                             .foregroundStyle(Color.white.opacity(0.82))
                     }
@@ -43,12 +43,12 @@ public struct NotificationCenterView: View {
                     Button {
                         viewModel.markAllNotificationsRead()
                     } label: {
-                        LiquidGlassSurface(cornerRadius: 16, darkTinted: false, shadowRadius: 4) {
+                        LiquidGlassSurface(cornerRadius: 16, darkTinted: false, shadowRadius: 0) {
                             HStack(spacing: 4) {
                                 Image(systemName: "checkmark.circle")
                                     .font(.system(size: 13, weight: .semibold))
                                     .foregroundStyle(.white)
-                                Text("Oxundu")
+                                Text(l10n.t(.notificationsMarkRead))
                                     .font(.system(size: 12, weight: .semibold))
                                     .foregroundStyle(.white)
                             }
@@ -65,13 +65,13 @@ public struct NotificationCenterView: View {
             if viewModel.notifications.isEmpty {
                 Spacer()
                 VStack(spacing: 10) {
-                    LiquidGlassSurface(cornerRadius: 32, darkTinted: false, shadowRadius: 6) {
+                    LiquidGlassSurface(cornerRadius: 32, darkTinted: false, shadowRadius: 0) {
                         Image(systemName: "bell.slash")
                             .font(.system(size: 28))
                             .foregroundStyle(.white)
                             .frame(width: 64, height: 64)
                     }
-                    Text("Heç bir yeni bildiriş yoxdur")
+                    Text(l10n.t(.notificationsEmpty))
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(.white)
                 }
@@ -85,7 +85,7 @@ public struct NotificationCenterView: View {
                             } label: {
                                 AtelierLiquidGlassCard(cornerRadius: 18) {
                                     HStack(alignment: .top, spacing: 12) {
-                                        LiquidGlassSurface(cornerRadius: 20, darkTinted: !notif.isRead, shadowRadius: 4) {
+                                        LiquidGlassSurface(cornerRadius: 20, darkTinted: !notif.isRead, shadowRadius: 0) {
                                             Image(systemName: iconName(for: notif.type))
                                                 .font(.system(size: 16, weight: .semibold))
                                                 .foregroundStyle(!notif.isRead ? Color(red: 1.0, green: 0.84, blue: 0.89) : .white)
@@ -108,10 +108,12 @@ public struct NotificationCenterView: View {
                                                 .font(.system(size: 13))
                                                 .foregroundStyle(LiquidGlassPalette.mutedSlateInk)
                                                 .multilineTextAlignment(.leading)
-                                            Text(notif.timeAgo)
-                                                .font(.system(size: 11))
-                                                .foregroundStyle(LiquidGlassPalette.mutedSlateInk.opacity(0.75))
-                                                .padding(.top, 2)
+                                            if !notif.timeAgo.isEmpty {
+                                                Text(notif.timeAgo)
+                                                    .font(.system(size: 11))
+                                                    .foregroundStyle(LiquidGlassPalette.mutedSlateInk.opacity(0.75))
+                                                    .padding(.top, 2)
+                                            }
                                         }
                                     }
                                     .padding(14)
@@ -123,7 +125,13 @@ public struct NotificationCenterView: View {
                     .padding(.horizontal, 16)
                     .padding(.bottom, 108)
                 }
+                .refreshable {
+                    await viewModel.loadNotifications()
+                }
             }
+        }
+        .task {
+            await viewModel.loadNotifications()
         }
     }
 

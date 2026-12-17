@@ -4,6 +4,7 @@ import SwiftUI
 /// - Single-tap moves the Burgundy Liquid Glass droplet pill IMMEDIATELY on frame 1 (zero 2-tap bug!)
 /// - Press-and-hold (>0.20s) magnifies and lifts the pill so you can smoothly slide across all 5 tabs and release!
 public struct LiquidWaterBottomBar: View {
+    @Environment(LocalizationManager.self) private var l10n
     @Binding public var activeTab: AppTab
     public var onSelectTab: (AppTab) -> Void
 
@@ -65,7 +66,7 @@ public struct LiquidWaterBottomBar: View {
                                     .foregroundStyle(isSelected ? Color.white : LiquidGlassPalette.roseMutedText)
                                     .scaleEffect(isSelected ? 1.08 : 1.0)
                                     .animation(.spring(response: 0.24, dampingFraction: 0.72), value: isSelected)
-                                Text(tab.displayTitle)
+                                Text(l10n.t(tab.titleKey))
                                     .font(.system(size: 10, weight: isSelected ? .bold : .medium))
                                     .foregroundStyle(isSelected ? Color.white : LiquidGlassPalette.roseMutedText)
                                     .lineLimit(1)

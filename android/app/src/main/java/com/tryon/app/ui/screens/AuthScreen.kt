@@ -1,5 +1,7 @@
 package com.tryon.app.ui.screens
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -65,8 +67,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
+import coil.compose.AsyncImage
+import com.tryon.app.data.remote.SupabaseConfig
+import com.tryon.app.localization.LocalTryOnStrings
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -108,14 +114,16 @@ fun AuthScreen(
     isLoading: Boolean,
     errorMessage: String?,
     successMessage: String?,
+    logoUrl: String? = null,
     onSignIn: (email: String, password: String) -> Unit,
     onSignUp: (email: String, password: String, fullName: String) -> Unit,
     onForgotPassword: (email: String) -> Unit,
-    onGoogleSignIn: () -> Unit,
     onContinueAsGuest: () -> Unit,
     onClearMessages: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val strings = LocalTryOnStrings.current
+    val context = LocalContext.current
     var mode by remember { mutableStateOf(AuthScreenMode.SIGN_IN) }
 
     var email by remember { mutableStateOf("") }
@@ -124,12 +132,22 @@ fun AuthScreen(
     var fullName by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
     var confirmPasswordVisible by remember { mutableStateOf(false) }
+    var localError by remember { mutableStateOf<String?>(null) }
 
     val focusManager = LocalFocusManager.current
     val scrollState = rememberScrollState()
 
+    val openGoogleOAuth: () -> Unit = {
+        focusManager.clearFocus()
+        try {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(SupabaseConfig.GOOGLE_OAUTH_URL))
+            context.startActivity(intent)
+        } catch (_: Exception) {}
+    }
+
     // Auto-clear messages when switching screen modes
     LaunchedEffect(mode) {
+        localError = null
         onClearMessages()
     }
 
@@ -150,20 +168,33 @@ fun AuthScreen(
         ) {
             Spacer(modifier = Modifier.height(34.dp))
 
-            // Official White Brand Logo directly on Burgundy backdrop (no div behind logo)
-            Image(
-                painter = painterResource(id = R.drawable.alltryon_logo_white),
-                contentDescription = "alltryon",
-                modifier = Modifier
-                    .height(44.dp)
-                    .width(184.dp),
-                contentScale = ContentScale.Fit
-            )
+            // Dynamic Brand Logo (falls back to bundled white logo)
+            if (!logoUrl.isNullOrBlank()) {
+                AsyncImage(
+                    model = logoUrl,
+                    contentDescription = "alltryon",
+                    error = painterResource(id = R.drawable.alltryon_logo_white),
+                    placeholder = painterResource(id = R.drawable.alltryon_logo_white),
+                    modifier = Modifier
+                        .height(44.dp)
+                        .width(184.dp),
+                    contentScale = ContentScale.Fit
+                )
+            } else {
+                Image(
+                    painter = painterResource(id = R.drawable.alltryon_logo_white),
+                    contentDescription = "alltryon",
+                    modifier = Modifier
+                        .height(44.dp)
+                        .width(184.dp),
+                    contentScale = ContentScale.Fit
+                )
+            }
 
             Spacer(modifier = Modifier.height(6.dp))
 
             Text(
-                text = "YOUR DIGITAL FITTING ROOM",
+                text = strings.authTagline,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = 2.2.sp,
@@ -212,7 +243,7 @@ fun AuthScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = "Daxil ol",
+                                text = strings.authSignInTab,
                                 fontSize = 14.sp,
                                 fontWeight = if (mode == AuthScreenMode.SIGN_IN) FontWeight.SemiBold else FontWeight.Medium,
                                 color = if (mode == AuthScreenMode.SIGN_IN) Color.White else Color.White.copy(alpha = 0.78f),
@@ -247,7 +278,7 @@ fun AuthScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = "Qeydiyyat",
+                                text = strings.authSignUpTab,
                                 fontSize = 14.sp,
                                 fontWeight = if (mode == AuthScreenMode.SIGN_UP) FontWeight.SemiBold else FontWeight.Medium,
                                 color = if (mode == AuthScreenMode.SIGN_UP) Color.White else Color.White.copy(alpha = 0.78f),
@@ -261,8 +292,9 @@ fun AuthScreen(
             }
 
             // Error Banner
-            AnimatedVisibility(visible = errorMessage != null) {
-                errorMessage?.let { errorText ->
+            val activeError = localError ?: errorMessage
+            AnimatedVisibility(visible = activeError != null) {
+                activeError?.let { errorText ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -287,7 +319,10 @@ fun AuthScreen(
                             modifier = Modifier.weight(1f)
                         )
                         IconButton(
-                            onClick = onClearMessages,
+                            onClick = {
+                                localError = null
+                                onClearMessages()
+                            },
                             modifier = Modifier.size(24.dp)
                         ) {
                             Icon(
@@ -328,7 +363,10 @@ fun AuthScreen(
                             modifier = Modifier.weight(1f)
                         )
                         IconButton(
-                            onClick = onClearMessages,
+                            onClick = {
+                                localError = null
+                                onClearMessages()
+                            },
                             modifier = Modifier.size(24.dp)
                         ) {
                             Icon(
@@ -366,20 +404,18 @@ fun AuthScreen(
                 ) {
                     when (currentMode) {
                         AuthScreenMode.SIGN_IN -> {
-                            // Subtitle
                             Text(
-                                text = "Şəxsi kabinetinizə daxil olun",
+                                text = strings.authSignInSubtitle,
                                 fontSize = 13.sp,
                                 color = Color.White.copy(alpha = 0.7f),
                                 modifier = Modifier.padding(bottom = 16.dp)
                             )
 
-                            // Email
                             AtelierTextField(
                                 value = email,
                                 onValueChange = { email = it },
-                                label = "E-poçt ünvanı",
-                                placeholder = "ad@example.com",
+                                label = strings.authEmailLabel,
+                                placeholder = strings.authEmailPlaceholder,
                                 leadingIcon = Icons.Outlined.Email,
                                 keyboardType = KeyboardType.Email,
                                 imeAction = ImeAction.Next,
@@ -388,11 +424,10 @@ fun AuthScreen(
 
                             Spacer(modifier = Modifier.height(14.dp))
 
-                            // Password
                             AtelierTextField(
                                 value = password,
                                 onValueChange = { password = it },
-                                label = "Şifrə",
+                                label = strings.authPasswordLabel,
                                 placeholder = "••••••••",
                                 leadingIcon = Icons.Outlined.Lock,
                                 isPassword = true,
@@ -407,13 +442,12 @@ fun AuthScreen(
 
                             Spacer(modifier = Modifier.height(8.dp))
 
-                            // Forgot Password Link
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.End
                             ) {
                                 Text(
-                                    text = "Şifrəni unutmusunuz?",
+                                    text = strings.authForgotPassword,
                                     fontSize = 12.5.sp,
                                     color = Color(0xFFC7BAA7),
                                     modifier = Modifier
@@ -426,9 +460,8 @@ fun AuthScreen(
 
                             Spacer(modifier = Modifier.height(20.dp))
 
-                            // Primary Sign In Button
                             AtelierPrimaryButton(
-                                text = "Daxil ol",
+                                text = strings.authSignInCta,
                                 isLoading = isLoading,
                                 onClick = {
                                     focusManager.clearFocus()
@@ -438,33 +471,28 @@ fun AuthScreen(
 
                             Spacer(modifier = Modifier.height(18.dp))
 
-                            // Or Divider
-                            OrDivider()
+                            OrDivider(strings.authOrDivider)
 
                             Spacer(modifier = Modifier.height(18.dp))
 
-                            // Google Sign In Button
                             GoogleSignInButton(
-                                onClick = {
-                                    focusManager.clearFocus()
-                                    onGoogleSignIn()
-                                }
+                                label = strings.authContinueGoogle,
+                                onClick = openGoogleOAuth
                             )
 
                             Spacer(modifier = Modifier.height(24.dp))
 
-                            // Switch to Sign Up
                             Row(
                                 horizontalArrangement = Arrangement.Center,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Hesabınız yoxdur? ",
+                                    text = strings.authNoAccount,
                                     fontSize = 13.sp,
                                     color = Color.White.copy(alpha = 0.7f)
                                 )
                                 Text(
-                                    text = "Qeydiyyatdan keçin",
+                                    text = strings.authRegisterLink,
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = Color.White,
@@ -477,20 +505,18 @@ fun AuthScreen(
                         }
 
                         AuthScreenMode.SIGN_UP -> {
-                            // Subtitle
                             Text(
-                                text = "Eksklüziv virtual stil üzvü olun",
+                                text = strings.authSignUpSubtitle,
                                 fontSize = 13.sp,
                                 color = Color.White.copy(alpha = 0.7f),
                                 modifier = Modifier.padding(bottom = 16.dp)
                             )
 
-                            // Full Name
                             AtelierTextField(
                                 value = fullName,
                                 onValueChange = { fullName = it },
-                                label = "Ad və Soyad",
-                                placeholder = "Məsələn: Leyla Əliyeva",
+                                label = strings.authFullNameLabel,
+                                placeholder = strings.authFullNamePlaceholder,
                                 leadingIcon = Icons.Outlined.Person,
                                 imeAction = ImeAction.Next,
                                 onImeAction = { focusManager.moveFocus(FocusDirection.Down) }
@@ -498,12 +524,11 @@ fun AuthScreen(
 
                             Spacer(modifier = Modifier.height(14.dp))
 
-                            // Email
                             AtelierTextField(
                                 value = email,
                                 onValueChange = { email = it },
-                                label = "E-poçt ünvanı",
-                                placeholder = "ad@example.com",
+                                label = strings.authEmailLabel,
+                                placeholder = strings.authEmailPlaceholder,
                                 leadingIcon = Icons.Outlined.Email,
                                 keyboardType = KeyboardType.Email,
                                 imeAction = ImeAction.Next,
@@ -512,11 +537,10 @@ fun AuthScreen(
 
                             Spacer(modifier = Modifier.height(14.dp))
 
-                            // Password
                             AtelierTextField(
                                 value = password,
                                 onValueChange = { password = it },
-                                label = "Şifrə (ən azı 6 simvol)",
+                                label = strings.authPasswordMinLabel,
                                 placeholder = "••••••••",
                                 leadingIcon = Icons.Outlined.Lock,
                                 isPassword = true,
@@ -528,11 +552,10 @@ fun AuthScreen(
 
                             Spacer(modifier = Modifier.height(14.dp))
 
-                            // Confirm Password
                             AtelierTextField(
                                 value = confirmPassword,
                                 onValueChange = { confirmPassword = it },
-                                label = "Şifrənin təkrarı",
+                                label = strings.authConfirmPasswordLabel,
                                 placeholder = "••••••••",
                                 leadingIcon = Icons.Outlined.Lock,
                                 isPassword = true,
@@ -541,9 +564,10 @@ fun AuthScreen(
                                 imeAction = ImeAction.Done,
                                 onImeAction = {
                                     focusManager.clearFocus()
-                                    if (password != confirmPassword) {
-                                        // Simple mismatch check
+                                    if (confirmPassword.isNotEmpty() && password != confirmPassword) {
+                                        localError = strings.authErrorPasswordMismatch
                                     } else {
+                                        localError = null
                                         onSignUp(email, password, fullName)
                                     }
                                 }
@@ -551,48 +575,44 @@ fun AuthScreen(
 
                             Spacer(modifier = Modifier.height(20.dp))
 
-                            // Primary Sign Up Button
                             AtelierPrimaryButton(
-                                text = "Hesab yarat",
+                                text = strings.authSignUpCta,
                                 isLoading = isLoading,
                                 onClick = {
                                     focusManager.clearFocus()
                                     if (confirmPassword.isNotEmpty() && password != confirmPassword) {
-                                        // Validation is handled via ViewModel or direct UI state
+                                        localError = strings.authErrorPasswordMismatch
+                                    } else {
+                                        localError = null
+                                        onSignUp(email, password, fullName)
                                     }
-                                    onSignUp(email, password, fullName)
                                 }
                             )
 
                             Spacer(modifier = Modifier.height(18.dp))
 
-                            // Or Divider
-                            OrDivider()
+                            OrDivider(strings.authOrDivider)
 
                             Spacer(modifier = Modifier.height(18.dp))
 
-                            // Google Sign In Button
                             GoogleSignInButton(
-                                onClick = {
-                                    focusManager.clearFocus()
-                                    onGoogleSignIn()
-                                }
+                                label = strings.authContinueGoogle,
+                                onClick = openGoogleOAuth
                             )
 
                             Spacer(modifier = Modifier.height(24.dp))
 
-                            // Switch to Sign In
                             Row(
                                 horizontalArrangement = Arrangement.Center,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Artıq hesabınız var? ",
+                                    text = strings.authHaveAccount,
                                     fontSize = 13.sp,
                                     color = Color.White.copy(alpha = 0.7f)
                                 )
                                 Text(
-                                    text = "Daxil olun",
+                                    text = strings.authLoginLink,
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = Color.White,
@@ -605,28 +625,26 @@ fun AuthScreen(
                         }
 
                         AuthScreenMode.FORGOT_PASSWORD -> {
-                            // Header
                             Text(
-                                text = "Şifrənin bərpası",
+                                text = strings.authResetTitle,
                                 fontSize = 20.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = Color.White,
                                 modifier = Modifier.padding(bottom = 6.dp)
                             )
                             Text(
-                                text = "Qeydiyyatdan keçdiyiniz e-poçt ünvanınızı daxil edin. Şifrənizi yeniləmək üçün bərpa linki göndərəcəyik.",
+                                text = strings.authResetBody,
                                 fontSize = 13.sp,
                                 textAlign = TextAlign.Center,
                                 color = Color.White.copy(alpha = 0.75f),
                                 modifier = Modifier.padding(bottom = 24.dp)
                             )
 
-                            // Email
                             AtelierTextField(
                                 value = email,
                                 onValueChange = { email = it },
-                                label = "E-poçt ünvanı",
-                                placeholder = "ad@example.com",
+                                label = strings.authEmailLabel,
+                                placeholder = strings.authEmailPlaceholder,
                                 leadingIcon = Icons.Outlined.Email,
                                 keyboardType = KeyboardType.Email,
                                 imeAction = ImeAction.Done,
@@ -638,9 +656,8 @@ fun AuthScreen(
 
                             Spacer(modifier = Modifier.height(24.dp))
 
-                            // Send Reset Button
                             AtelierPrimaryButton(
-                                text = "Bərpa linki göndər",
+                                text = strings.authResetCta,
                                 isLoading = isLoading,
                                 onClick = {
                                     focusManager.clearFocus()
@@ -650,7 +667,6 @@ fun AuthScreen(
 
                             Spacer(modifier = Modifier.height(20.dp))
 
-                            // Back to Sign In
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(20.dp))
@@ -660,7 +676,7 @@ fun AuthScreen(
                                     .padding(horizontal = 16.dp, vertical = 8.dp)
                             ) {
                                 Text(
-                                    text = "← Daxil olmaq üçün geri qayıdın",
+                                    text = strings.authBackToSignIn,
                                     fontSize = 13.5.sp,
                                     fontWeight = FontWeight.Medium,
                                     color = LiquidGlassPalette.BurgundyRimBright
@@ -820,6 +836,7 @@ private fun AtelierPrimaryButton(
  */
 @Composable
 private fun GoogleSignInButton(
+    label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -857,7 +874,7 @@ private fun GoogleSignInButton(
             GoogleBrandIcon(modifier = Modifier.size(20.dp))
             Spacer(modifier = Modifier.width(12.dp))
             Text(
-                text = "Google ilə davam et",
+                text = label,
                 fontSize = 14.5.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = LiquidGlassPalette.BurgundyDeep,
@@ -937,7 +954,7 @@ private fun GoogleBrandIcon(modifier: Modifier = Modifier) {
  * Editorial "və ya" Divider
  */
 @Composable
-private fun OrDivider() {
+private fun OrDivider(text: String) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
@@ -949,7 +966,7 @@ private fun OrDivider() {
                 .background(Color.White.copy(alpha = 0.22f))
         )
         Text(
-            text = "və ya",
+            text = text,
             fontSize = 12.sp,
             color = Color.White.copy(alpha = 0.5f),
             modifier = Modifier.padding(horizontal = 14.dp)

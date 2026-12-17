@@ -61,6 +61,7 @@ import com.tryon.app.ui.components.LiquidGlassPalette
 import com.tryon.app.ui.components.LiquidGlassSurface
 import com.tryon.app.ui.components.LiquidWaterBottomBar
 import com.tryon.app.ui.components.isDarkGlassTheme
+import com.tryon.app.ui.screens.AdminPanelScreen
 import com.tryon.app.ui.screens.AiStylistChatScreen
 import com.tryon.app.ui.screens.AuthScreen
 import com.tryon.app.ui.screens.GarmentSelectionScreen
@@ -133,12 +134,38 @@ fun TryOnAppRoot(
                             isLoading = uiState.authLoading,
                             errorMessage = uiState.authErrorMessage,
                             successMessage = uiState.authSuccessMessage,
+                            logoUrl = uiState.appConfig.logoUrl,
                             onSignIn = viewModel::signIn,
                             onSignUp = viewModel::signUp,
                             onForgotPassword = viewModel::sendPasswordReset,
-                            onGoogleSignIn = viewModel::signInWithGoogle,
                             onContinueAsGuest = viewModel::continueAsGuest,
                             onClearMessages = viewModel::clearAuthMessages
+                        )
+                    }
+
+                    uiState.showAdminPanel && uiState.userAccount.isAdmin -> {
+                        AdminPanelScreen(
+                            profiles = uiState.adminProfiles,
+                            payments = uiState.adminPayments,
+                            tickets = uiState.adminTickets,
+                            activeTicket = uiState.adminActiveTicket,
+                            activeTicketMessages = uiState.adminActiveTicketMessages,
+                            appConfig = uiState.appConfig,
+                            isLoading = uiState.adminLoading,
+                            statusMessage = uiState.adminStatusMessage,
+                            onBack = { viewModel.openAdminPanel(false) },
+                            onRefresh = viewModel::loadAdminDashboard,
+                            onUpdateUser = viewModel::adminUpdateUser,
+                            onOpenTicket = viewModel::adminOpenTicket,
+                            onCloseTicket = viewModel::adminCloseTicket,
+                            onRefreshTicketMessages = viewModel::adminRefreshTicketMessages,
+                            onReplyTicket = viewModel::adminReplyTicket,
+                            onToggleTicketStatus = viewModel::adminToggleTicketStatus,
+                            onSendNotification = { targetUserId, title, body ->
+                                viewModel.adminSendNotification(targetUserId, title, body)
+                            },
+                            onUploadBrandingAsset = viewModel::adminUploadBrandingAsset,
+                            onSavePricing = viewModel::adminSavePricingConfig
                         )
                     }
 
@@ -146,7 +173,14 @@ fun TryOnAppRoot(
                         SubscriptionPlansScreen(
                             currentPlan = uiState.subscriptionPlan,
                             freeRemaining = uiState.freeTryOnRemaining,
-                            onSelectPlan = viewModel::activateSubscriptionPlan,
+                            appConfig = uiState.appConfig,
+                            pendingPaymentOrderId = uiState.pendingPaymentOrderId,
+                            paymentLoading = uiState.paymentLoading,
+                            paymentStatusMessage = uiState.paymentStatusMessage,
+                            pendingRedirectUrl = uiState.pendingEpointRedirectUrl,
+                            onStartEpointPayment = viewModel::startEpointPayment,
+                            onConsumeRedirectUrl = viewModel::consumePendingEpointRedirectUrl,
+                            onVerifyPayment = { viewModel.verifyEpointPayment() },
                             onClose = { viewModel.openPaywall(false) }
                         )
                     }
@@ -294,16 +328,15 @@ fun TryOnAppRoot(
                                                 )
 
                                                 MainTab.CHAT -> AiStylistChatScreen(
-                                                    chatSessions = uiState.chatSessions,
-                                                    activeSession = uiState.activeChatSession,
-                                                    garments = uiState.garments,
-                                                    onSelectSession = viewModel::selectChatSession,
-                                                    onStartNewSession = viewModel::startNewChatSession,
-                                                    onSendMessage = viewModel::sendChatMessage,
-                                                    onBackToSessions = viewModel::closeActiveChatSession,
-                                                    onSelectGarmentForStudio = { garment ->
-                                                        viewModel.selectGarmentForStudio(garment, navigateToStudio = true)
-                                                    }
+                                                    tickets = uiState.supportTickets,
+                                                    activeTicket = uiState.activeSupportTicket,
+                                                    messages = uiState.activeTicketMessages,
+                                                    isLoading = uiState.supportLoading,
+                                                    onSelectTicket = viewModel::openSupportTicket,
+                                                    onCreateTicket = viewModel::createSupportTicket,
+                                                    onSendMessage = viewModel::sendUserSupportMessage,
+                                                    onRefreshMessages = viewModel::refreshActiveTicketMessages,
+                                                    onBackToTickets = viewModel::closeActiveSupportTicket
                                                 )
 
                                                 MainTab.WARDROBE -> WardrobeScreen(
@@ -326,11 +359,10 @@ fun TryOnAppRoot(
                                                     onBack = { viewModel.handleBackNavigation() },
                                                     onOpenPhotoSetup = { viewModel.openPhotoSetup(true) },
                                                     onOpenPlans = { viewModel.openPaywall(true) },
+                                                    onOpenAdminPanel = { viewModel.openAdminPanel(true) },
                                                     onSelectLanguage = viewModel::setLanguage,
-                                                    onSelectTheme = viewModel::setThemePreference,
                                                     onSelectAvatarPreset = viewModel::selectAvatarPreset,
                                                     onToggleAutoDelete24h = viewModel::toggleAutoDelete24h,
-                                                    onToggleAiConsent = viewModel::toggleAiConsent,
                                                     onUpgradeAccount = viewModel::upgradeToAuthenticatedAccount,
                                                     onClearAllPersonalData = viewModel::clearAllPersonalData,
                                                     onSignOut = viewModel::signOut

@@ -103,10 +103,49 @@ class KeystoreTokenStorage(context: Context) {
         prefs.edit()
             .putBoolean(KEY_IS_AUTHENTICATED, false)
             .remove(KEY_ACCESS_TOKEN)
+            .remove(KEY_REFRESH_TOKEN)
             .remove(KEY_USER_EMAIL)
             .remove(KEY_USER_DISPLAY_NAME)
+            .remove(KEY_IS_ADMIN)
+            .remove(KEY_PENDING_ORDER_ID)
+            .remove("free_tryon_remaining_v1")
+            .remove("subscription_plan_key_v1")
             .putString(KEY_AUTH_MODE, com.tryon.app.domain.model.AuthMode.GUEST.name)
             .apply()
+    }
+
+    fun saveRefreshToken(token: String?) {
+        if (token.isNullOrBlank()) {
+            prefs.edit().remove(KEY_REFRESH_TOKEN).apply()
+        } else {
+            val encrypted = encryptWithKeystoreOrRaw(token)
+            prefs.edit().putString(KEY_REFRESH_TOKEN, encrypted).apply()
+        }
+    }
+
+    fun getRefreshToken(): String? {
+        val stored = prefs.getString(KEY_REFRESH_TOKEN, null) ?: return null
+        return decryptWithKeystoreOrRaw(stored)
+    }
+
+    fun saveIsAdmin(isAdmin: Boolean) {
+        prefs.edit().putBoolean(KEY_IS_ADMIN, isAdmin).apply()
+    }
+
+    fun getIsAdmin(): Boolean {
+        return prefs.getBoolean(KEY_IS_ADMIN, false)
+    }
+
+    fun savePendingOrderId(orderId: String?) {
+        if (orderId.isNullOrBlank()) {
+            prefs.edit().remove(KEY_PENDING_ORDER_ID).apply()
+        } else {
+            prefs.edit().putString(KEY_PENDING_ORDER_ID, orderId).apply()
+        }
+    }
+
+    fun getPendingOrderId(): String? {
+        return prefs.getString(KEY_PENDING_ORDER_ID, null)
     }
 
     fun saveAccessToken(token: String) {
@@ -275,5 +314,8 @@ class KeystoreTokenStorage(context: Context) {
         private const val KEY_AVATAR_PRESET_INDEX = "user_avatar_preset_index"
         private const val KEY_DELETED_PORTRAIT_IDS = "deleted_portrait_ids"
         private const val KEY_DELETED_GARMENT_IDS = "deleted_garment_ids"
+        private const val KEY_REFRESH_TOKEN = "refresh_token"
+        private const val KEY_IS_ADMIN = "user_is_admin"
+        private const val KEY_PENDING_ORDER_ID = "pending_epoint_order_id"
     }
 }

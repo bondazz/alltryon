@@ -417,7 +417,7 @@ fun TryOnStudioScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "🔍 Tam ekranda böyütmək üçün toxunun",
+                            text = strings.studioTapZoomHint,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium,
                             color = Color.White.copy(alpha = 0.95f)
@@ -430,7 +430,7 @@ fun TryOnStudioScreen(
                             darkTinted = isSaved
                         ) {
                             Text(
-                                text = if (isSaved) "Saxlanıldı ✓" else "Yadda Saxla (R2)",
+                                text = if (isSaved) strings.studioSavedShort else strings.studioSaveShort,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = Color.White,
@@ -448,18 +448,18 @@ fun TryOnStudioScreen(
                     modifier = Modifier.fillMaxSize()
                 )
 
-                // Top Badge: "SINAQ STUDİYASI" (Burgundy Liquid Glass Pill)
+                // Top Badge: Localized Virtual Try-On Pill
                 LiquidGlassSurface(
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(12.dp),
                     shape = CircleShape,
                     cornerRadiusForMeniscus = 16.dp,
-                    elevation = 6.dp,
+                    elevation = 0.dp,
                     darkTinted = true
                 ) {
                     Text(
-                        text = "SINAQ STUDİYASI",
+                        text = strings.studioBadgeLabel,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = 0.5.sp,
@@ -482,7 +482,7 @@ fun TryOnStudioScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "Geyimləri yuxarıdan seçin və Virtual Sınağa Başlayın ✦",
+                        text = strings.studioStartHint,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         color = Color.White.copy(alpha = 0.95f)
@@ -508,7 +508,7 @@ fun TryOnStudioScreen(
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "AI Generasiya Xətası",
+                            text = strings.studioErrorTitle,
                             style = MaterialTheme.typography.titleMedium,
                             color = Color(0xFFFF5252)
                         )
@@ -531,20 +531,20 @@ fun TryOnStudioScreen(
 
         // Dominant Primary Action CTA Button: Generate Try-On
         AtelierPrimaryButton(
-            text = if (hasTryOnResult) "Yenidən Yarat ✦" else "Virtual Sınağa Başla ✦",
+            text = if (hasTryOnResult) strings.studioRegenerateCta else strings.studioStartCta,
             onClick = onGenerateTryOn,
             leadingIcon = Icons.Outlined.AutoAwesome,
             enabled = !isGenerating,
             modifier = Modifier.fillMaxWidth()
         )
 
-        // Action Buttons Row: Save to Wardrobe (R2) & Share
+        // Action Buttons Row: Save to Wardrobe & Share
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             AtelierSecondaryButton(
-                text = if (isSaved) strings.savedInWardrobeBadge else "Qarderobda Saxla (R2)",
+                text = if (isSaved) strings.savedInWardrobeBadge else strings.saveToWardrobeAction,
                 onClick = onSaveToWardrobe,
                 leadingIcon = if (isSaved) Icons.Outlined.Bookmark else Icons.Outlined.BookmarkBorder,
                 modifier = Modifier.weight(1f)
@@ -827,12 +827,12 @@ fun TryOnStudioScreen(
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Qalereyadan Şəkil Seç (Personal Archive)",
+                                text = strings.studioGalleryOptionTitle,
                                 style = MaterialTheme.typography.titleMedium,
                                 color = colors.primaryText
                             )
                             Text(
-                                text = "Telefon yaddaşındakı istənilən geyim şəklini dərhal yükləyin",
+                                text = strings.studioGalleryOptionSub,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = colors.secondaryText
                             )

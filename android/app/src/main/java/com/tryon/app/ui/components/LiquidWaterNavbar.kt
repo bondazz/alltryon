@@ -60,6 +60,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tryon.app.localization.LocalTryOnStrings
 import com.tryon.app.viewmodel.MainTab
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -89,14 +90,15 @@ fun LiquidWaterBottomBar(
     val haptic = LocalHapticFeedback.current
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
+    val strings = LocalTryOnStrings.current
 
-    val items = remember {
+    val items = remember(strings) {
         listOf(
-            WaterNavItem(MainTab.HOME, "Home", Icons.Outlined.Home),
-            WaterNavItem(MainTab.EXPLORE, "Explore", Icons.Outlined.Search),
-            WaterNavItem(MainTab.STUDIO, "Try On", Icons.Outlined.Checkroom),
-            WaterNavItem(MainTab.CHAT, "AI Chat", Icons.Outlined.ChatBubbleOutline),
-            WaterNavItem(MainTab.PROFILE, "Profile", Icons.Outlined.PersonOutline)
+            WaterNavItem(MainTab.HOME, strings.navHome, Icons.Outlined.Home),
+            WaterNavItem(MainTab.EXPLORE, strings.navExplore, Icons.Outlined.Search),
+            WaterNavItem(MainTab.STUDIO, strings.navStudio, Icons.Outlined.Checkroom),
+            WaterNavItem(MainTab.CHAT, strings.navChat, Icons.Outlined.ChatBubbleOutline),
+            WaterNavItem(MainTab.PROFILE, strings.navProfile, Icons.Outlined.PersonOutline)
         )
     }
 
